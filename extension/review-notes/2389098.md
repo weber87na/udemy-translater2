@@ -1,0 +1,44 @@
+# 翻譯審閱：Async API with ASP.NET Core & EF Core
+Codex直接翻為台灣繁中，保留時間軸與sourceHash。不使用翻譯API；未執行課程的程式、HTTP請求、資料庫、移轉與設定。
+- Event活動、Gig演出、Comedian喜劇演員、Venue場地；DTO資料傳輸物件、Repository儲存庫。保留類別/方法/API名稱。
+- 14918436關聯與刪除限制、DTO↔Entity方向逐句保留，不將喜劇演員不能刪的條件省略。
+- 14918760:14/32–33ASPNETCore2.2但29/35/44口述2.0反覆不一致，兩值都保留標明口述，不猜改程式碼版本；13–14HTTPS由跨句清楚發音還原；services.AddMvc/SetCompatibilityVersion/app.UseMvc清楚。
+- 14918780:22將DbContextOptions與可覆寫方法混稱、36DbSet derives from DbContext的技術錯誤保留為講師說法，不改寫目前EF教學。
+- 14918782:0OnModelCreating與2OnConfiguring當堂明確不同，標示開頭口述與實際建立方法；17ComedyEvent/38APIComedy為口述名稱正常駝峰，未造完整連線字串。Initial Catalog拼字錯後修正明確；53最後Next亦翻譯不略。
+
+- 14918784:53–55先誤寫VenueId，99–105作者明確更正EventId。兩階段完整保留，不預先幫講師修正。74/75/95的82/81是ID2/ID1的連讀，依已建立的兩場、兩位ID1/2與104–105同堂明確值校譯。講師人名88–91不可辨，譯為填入講師本人姓名，不猜錯拼字；92/96假電話1112223333/4445556666保留。
+- 14918786:31講師人名ASR另變Babar Ahmad she，未猜拼字，沿用講師本人；34–35演員ID81/82由31明確ID1/2以及36活動ID1校正。
+- 14918798:3–7interface與DI優點原講師說法，譯為服務設定而不宣稱interface天然避免物件重複建立。Task<bool>與Save實際儲存、其他方法僅變更Context區別保留。
+- 14918804:11–17單一Gig口述依EventId而非GigId，與總覽ID查單Gig有出入，先保留該堂口述，待實作堂是否明確自我更正；不默默換參數。14918808:8positive integer明顯pass an integer口述，譯傳入整數不加不存在正值驗證。
+
+- 14918814:33–44SaveChangesAsync>=0傳true、小於0false是講師簡化解釋，未驗證負數失敗說法；0無變更仍成功例保留，不改>0。
+- 14918820:31C++是c=>c口述ASR，不引入C++，譯Lambda依LastName；42query bottom依後續明確IQueryable型別校譯。集合轉陣列的原因按此課設計說明，不加JSON只能用array的絕對規定。
+- 14918822:1–3作者明確補GetEvent遺漏EventId，完整保留先前漏參數與本堂補正。IncludeVenue/選用Gigs+ThenIncludeComedian/Where/FirstOrDefaultAsync與集合ToArrayAsync完整。
+- 14918824:2–13作者明確更正前堂14918804的GetGigByEvent/EventId→GetGig/GigId，不回改前堂，保留教學自我修正。29–34先IncludeEvent，68–72末段又說只Gig/Comedian，且說Gig可無Event與前堂required模型矛盾，兩階段與講師原主張保留，不自行改成一致設計。
+
+- 14918872:1口述eventcontroller但24/31清楚api/events，以後續控制器語境正常化EventsController；ApiController/ControllerBase/Route api/[controller]清楚。14918878:26–29聲稱ApiController自動OK/無HttpGet亦預設GET保留為講師說法，沒有驗證框架規則。
+- 14918882:31連接埠5700、34口述57000保留並標明；64not formatted correctly與65–67完整格式/前述修正目標相矛盾，初譯明示來源not與後文成功，不僅憑常識反轉。AddScoped與ReferenceLoopHandling.Ignore具體設定清楚，不造額外設定。
+- 14918898:30/50StringLength最小20是講師口述，未將疑似實際maxLength參數更改成最大；非nullableEventDate選填同為原教學主張，未新增nullable修正。
+- 14918902:43–47DTO→Entity說法與5–6/48–49Entity results→DTO返回的目的矛盾，明示口述方向不一致，不造mapper泛型完整呼叫；套件AutoMapper.Extensions.Microsoft.DependencyInjection與IMapper/Map/AddAutoMapper清楚可還原，不作目前套件建議。
+
+- 14918916/search常數不加{}、query參數?與&、2019-05-19有效/2018無事件404精確保留；14918908 null單一與14918916!Any集合區別清楚。
+- 14918926:21–29明確目的DTO→Entity但23–27口述方向顛倒，依同堂目的區分並明示矛盾；50–52save後Entity→DTO返回清楚。LinkGenerator版本61先2.0後63明確2.2兩者保留；Created回應被講師說redirect，譯為講師形容而不改成實際302，不執行任何請求。初稿96/95斷言攔截未存，重讀對齊61–62後95/95保存。
+- 14918932保留偵錯ex.Message→InnerException.Message的進程，IDENTITY_INSERT OFF與誤新增Venue原因完整。14918938加入顯式FK才修正，未把前面示範預先改對。26DTO否定破碎但27明說DB models，標明不清不猜新增DTO驗證；30後文明說max20，與14918898min20不同，保留錄影更正結果。60–63nonexistent FK依55不存在ID2、58–59衝突/63valid明確證據修復來源existent遺漏non；66選單events依65明說選venue修復，未更改實際資料。
+
+- 14918942/14918950完整保留先錯誤映射Venue導致更新到場地，再新增Profile以ReverseMap().ForMember(Venue,Ignore)僅反向排除的教學流程。14918942:39now依null/noevent同句NotFound校譯null；99two a four依100NoContent明確204；37口述oldEvent→DTO但42明確DTO→oldEvent，譯為進行映射不假改原邏輯。
+- 14918950:25–28排除設定須放ReverseMap後，不能混成GET不回Venue。14918958:34–35刪活動不處理子實體是原講師說法，未據資料庫cascade臆補實際刪除行為；ID84/85/81依反覆ID1/4/5語境校譯。
+- 14918982同整數參數方法名稱碰撞，14918988路由端點碰撞，是不同層次錯誤，完整區分；先GetComediansByEvent後search query自我修正不回寫前堂。14918988講師名WilliamMarshall/powerMoshi多變，保持講師本人不猜拼字。
+- 14918992在Entity加FK標記、DTO只加ID不加ForeignKey由13–15明確說明，亦支持14918938:26–27對資料庫模型設定的說明。ReverseMap僅反向排除Event/Comedian完整保留。
+
+- 14918994假電話999222332是9位原值保留，不補第10位。201created明確，ID83→ID3由前後三位演員與下堂ID3明確重述支持。14919000姓名Edi/Murphi以描述d/y改i保留，不推測實際code大小寫；電話3331照原。
+- 14919006:28稱removeTask/ActionResult但非同步方法仍需Task；譯只移除DTO泛型結果，保留IActionResult概念，未造完整可能錯誤的簽章。22firstone被刪與15–17新建ID3明確，譯新建那位。
+- 14919016:80true回allgigs與61–79明確includeComedians矛盾，保留口述並說明前文參數用途，不默改來源。14919022:15comedian為同堂Gigid1/2測試口誤，標示口述而不將測試對象誤翻演員。
+- 14919032:18活動ID2不存在，依16/17GET實際只有1/5修正為5完整保留，不補造資料。27–38演出名稱講師名Pavel/Pablo多種ASR，譯講師名字/第二版不猜姓氏。
+- 14919036:24–28POST Venue直接NoContent且講師自承不理想，保留未重寫成201；33–47借Events取得Venue的缺點（無Event的Venue無法找）未憑空補功能。14919040:49–52示範已綁Event的Venue仍刪除成功，與前堂限制矛盾照來源結果，不造解除關聯/級聯/刪事件步驟。地址Cole/Coe/go street口述不一致，初值用可辨Cole，後變更譯地址第二版不猜新名。
+
+## 完成
+全課46影片2241句已逐堂完整讀來源後直接翻譯。1篇文章另列，不是假造字幕。已保留全部sourceHash、一對一非空句組；等待正式build/check與主代理逐章語意QA。
+
+- 正式build初版2旗標：14918878:15與14918882:59原先純英文字串與上句接續，語意檢查補回該句本身的500狀態/循環參照處理說明，而非僅為避旗標加裝飾文字。修訂重建async-api-v2。
+
+- 主代理逐章語意QA：8章全部46影片130個唯一句組（長句、末句、否定/false/替代條件）已讀過，null/Any、外鍵限制、DTO映射方向及ReverseMap排除範圍逐項確認。14918882:64最終保留not formatted correctly原義並說後面展示完整結果，不聲稱已聽到正確語音；14918938:26依14918992:13–15明確DTO不需ForeignKey標記補明，保留原字幕否定疑點。

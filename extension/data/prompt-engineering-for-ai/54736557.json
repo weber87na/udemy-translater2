@@ -1,0 +1,691 @@
+{
+  "courseId": "5238734",
+  "lectureId": "54736557",
+  "title": "Introduction to Hybrid Retrieval with SQL filtering & Embeddings - Coding",
+  "section": 9,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "f2f098535bb088f18b7967e2aa7343acd376862bd81d266dc8ab651f74edcd73",
+  "cues": [
+    {
+      "start": 0.06,
+      "end": 3.36,
+      "en": "You now have an understanding of how to use RAG and vectors.",
+      "zh": "現在你已經理解如何使用 RAG 和向量。"
+    },
+    {
+      "start": 3.36,
+      "end": 4.65,
+      "en": "We're working with LLMs.",
+      "zh": "我們正在搭配 LLM 操作。"
+    },
+    {
+      "start": 4.65,
+      "end": 7.98,
+      "en": "This notebook is going to run you through how you can start to combine.",
+      "zh": "這份 Notebook 會示範如何開始結合不同方式。"
+    },
+    {
+      "start": 7.98,
+      "end": 15.33,
+      "en": "Maybe you've got a Postgres database and category filters that you want to filter some RAG on, and also you want to mix that with vector embeddings.",
+      "zh": "也許你有 Postgres 資料庫，希望先依類別條件篩選 RAG 資料，再搭配嵌入向量。"
+    },
+    {
+      "start": 15.33,
+      "end": 21.66,
+      "en": "We're going to look and see how we can start to build up hybrid retrieval patterns so that you can mix different use cases.",
+      "zh": "看看如何逐步建立混合檢索模式，結合不同使用情境。"
+    },
+    {
+      "start": 21.66,
+      "end": 31.44,
+      "en": "So we're going to be using structured outputs from OpenAI, and also, we're going to be using word embeddings or vectors to create a hybrid retrieval pattern against a local SQLite database.",
+      "zh": "我們會使用 OpenAI 的結構化輸出，也利用詞嵌入或向量，對本機 SQLite 資料庫建立混合檢索模式。"
+    },
+    {
+      "start": 31.44,
+      "end": 36.75,
+      "en": "Install OpenAI, NumPy and SQLite 3, load up your imports, and set your API key.",
+      "zh": "安裝 OpenAI、NumPy 和 SQLite3，匯入需要的套件，再設定 API 金鑰。"
+    },
+    {
+      "start": 36.75,
+      "end": 40.44,
+      "en": "Use the embedding small model, with the text-embedding-3-small.",
+      "zh": "嵌入模型使用較小的 text-embedding-3-small。"
+    },
+    {
+      "start": 40.44,
+      "end": 43.5,
+      "en": "And the model that we're going to use is GPT-5 mini.",
+      "zh": "語言模型則使用 GPT-5 mini。"
+    },
+    {
+      "start": 43.5,
+      "end": 52.86,
+      "en": "Run these cells, build a toy dataset, connect in memory, and create a table called products, which is going to have name, category, price, description, in stock.",
+      "zh": "執行這些儲存格，建立示範資料集，連到記憶體資料庫，再建立 products 資料表，包含 name、category、price、description、in_stock。"
+    },
+    {
+      "start": 52.86,
+      "end": 54.99,
+      "en": "And embeddings are going to come as a blob.",
+      "zh": "嵌入向量則以 BLOB 儲存。"
+    },
+    {
+      "start": 54.99,
+      "end": 58.47,
+      "en": "If you're using Postgres, there is an extension called pgvector.",
+      "zh": "如果使用 Postgres，有個擴充功能叫 pgvector。"
+    },
+    {
+      "start": 58.47,
+      "end": 64.44,
+      "en": "Recommend using a specific data type column for Postgres, but for SQLite, a blob JSON is great for prototyping.",
+      "zh": "Postgres 建議使用專用資料型別欄位；SQLite 原型則可以用 BLOB 或 JSON。"
+    },
+    {
+      "start": 64.44,
+      "end": 68.37,
+      "en": "We're going to insert all these products into the table and run the commit.",
+      "zh": "將所有商品插入資料表，再執行 commit。"
+    },
+    {
+      "start": 68.37,
+      "end": 72.57,
+      "en": "We're then going to do a simple select and see that we have all of those products inserted.",
+      "zh": "接著做個簡單 SELECT，確認所有商品都已插入。"
+    },
+    {
+      "start": 72.57,
+      "end": 74.07,
+      "en": "So we've insert 15 products.",
+      "zh": "總共插入 15 個商品。"
+    },
+    {
+      "start": 74.07,
+      "end": 82.10300000000001,
+      "en": "The second thing that you're going to do after inserting your products is you're going to generate the embeddings, and you're going to convert these embedding to bytes, bytes to embedding.",
+      "zh": "插入商品後，第二步是產生嵌入向量，並實作嵌入向量與位元組之間的互轉。"
+    },
+    {
+      "start": 82.10300000000001,
+      "end": 87.9,
+      "en": "We're going to fetch all the text, generate the embedding for the text, and then store the embeddings back into SQLite.",
+      "zh": "取出所有文字、為文字產生嵌入向量，再把向量存回 SQLite。"
+    },
+    {
+      "start": 87.9,
+      "end": 92.16,
+      "en": "We're doing update products set embedding, where ID is equal to this.",
+      "zh": "執行 UPDATE products SET embedding，WHERE id 等於這個值。"
+    },
+    {
+      "start": 92.16,
+      "end": 94.41,
+      "en": "Generating the embeddings for these 15 products.",
+      "zh": "替這 15 個商品產生嵌入向量。"
+    },
+    {
+      "start": 94.41,
+      "end": 98.16,
+      "en": "Each embedding has 1,536 dimensions.",
+      "zh": "每個向量有 1,536 維。"
+    },
+    {
+      "start": 98.16,
+      "end": 101.22,
+      "en": "We've got our previous functions of cosine similarity.",
+      "zh": "這裡有之前的餘弦相似度函式。"
+    },
+    {
+      "start": 101.22,
+      "end": 105.45,
+      "en": "So we've got vector search, which will get the embeddings of a query.",
+      "zh": "vector_search 會先取得查詢的嵌入向量。"
+    },
+    {
+      "start": 105.45,
+      "end": 107.91,
+      "en": "It will load up a NumPy array.",
+      "zh": "載入 NumPy 陣列。"
+    },
+    {
+      "start": 107.91,
+      "end": 110.88,
+      "en": "It will then select that specific row.",
+      "zh": "再選取那個資料列。"
+    },
+    {
+      "start": 110.88,
+      "end": 118.893,
+      "en": "It will then select all the products, and it will loop through all of these, and it will calculate the cosine similarity against the query vec and against the product vec.",
+      "zh": "接著選出所有商品，逐一計算 query_vec 與 product_vec 的餘弦相似度。"
+    },
+    {
+      "start": 118.893,
+      "end": 122.97,
+      "en": "And then it will sort that based on the similarity, and it will return the top K.",
+      "zh": "依相似度排序，傳回前 k 筆。"
+    },
+    {
+      "start": 122.97,
+      "end": 123.803,
+      "en": "Let's test.",
+      "zh": "測試一下。"
+    },
+    {
+      "start": 123.803,
+      "end": 127.23,
+      "en": "We've got a query here that's testing it with something to listen to music with.",
+      "zh": "這裡的測試查詢是：想找用來聽音樂的東西。"
+    },
+    {
+      "start": 127.23,
+      "end": 128.73,
+      "en": "This is the query that we're doing.",
+      "zh": "就是這個查詢。"
+    },
+    {
+      "start": 128.73,
+      "end": 135.93,
+      "en": "The ones that we have that are the most relevant are the portable Bluetooth speaker, the noise-canceling headphones, wireless Bluetooth headphones.",
+      "zh": "最相關的結果是可攜式藍牙喇叭、降噪耳機、無線藍牙耳機。"
+    },
+    {
+      "start": 135.93,
+      "end": 137.76,
+      "en": "Go back up to the products.",
+      "zh": "回到商品資料。"
+    },
+    {
+      "start": 137.76,
+      "end": 140.43,
+      "en": "Maybe you will want something like hydration.",
+      "zh": "也許想查 hydration，補充水分。"
+    },
+    {
+      "start": 140.43,
+      "end": 142.98,
+      "en": "Let's go back down there and see if we could do that.",
+      "zh": "往下看看能不能這樣做。"
+    },
+    {
+      "start": 142.98,
+      "end": 146.16,
+      "en": "I'm going to go back here, and I'm going to put hydration.",
+      "zh": "回到這裡，輸入 hydration。"
+    },
+    {
+      "start": 146.16,
+      "end": 149.49,
+      "en": "You can see here you've got stainless steel water bottle is now there.",
+      "zh": "可以看到，不鏽鋼水瓶出現了。"
+    },
+    {
+      "start": 149.49,
+      "end": 151.92000000000002,
+      "en": "Waterproof rain jacket has also come in as well.",
+      "zh": "防水雨衣也出現。"
+    },
+    {
+      "start": 151.92000000000002,
+      "end": 155.28,
+      "en": "So things that are related to water are now coming back.",
+      "zh": "因此，與水相關的內容被傳回。"
+    },
+    {
+      "start": 155.28,
+      "end": 160.62,
+      "en": "So we've got vector search, and we can get semantically similar results based on purely our vector search.",
+      "zh": "所以我們有向量搜尋，單靠它就能取得語意相似的結果。"
+    },
+    {
+      "start": 160.62,
+      "end": 165.03,
+      "en": "We are pulling back all the rows, and there's a danger of doing that in production.",
+      "zh": "不過，我們取回了所有資料列，正式環境這樣做有風險。"
+    },
+    {
+      "start": 165.03,
+      "end": 174.09,
+      "en": "So in Postgres, you'll generally use the pgvector extension and use an embedding index to make sure that vector search is relatively fast.",
+      "zh": "因此，Postgres 通常使用 pgvector 擴充功能，加上嵌入向量索引，確保搜尋相對快速。"
+    },
+    {
+      "start": 174.09,
+      "end": 179.1,
+      "en": "For this example, it's fine to pull back the rows because you've got 15, but if you've got 100k rows, that's a no, no.",
+      "zh": "這個例子只有 15 列，全部取回沒關係；但如果有 10 萬列，就不應該。"
+    },
+    {
+      "start": 179.1,
+      "end": 184.41,
+      "en": "Next thing we want to do is create a wrapper around what columns we allow for product filtering.",
+      "zh": "接著要替商品篩選建立一層封裝，限定允許使用哪些欄位。"
+    },
+    {
+      "start": 184.41,
+      "end": 188.49,
+      "en": "We don't want to allow text-to-SQL because you could get SQL injection from prompts.",
+      "zh": "不想直接開放文字轉 SQL，因為提示詞可能帶來 SQL 注入。"
+    },
+    {
+      "start": 188.49,
+      "end": 193.17,
+      "en": "So we can create a Pydantic model which talks about what kind of filters we want to have.",
+      "zh": "可以建立 Pydantic 模型，描述允許哪些篩選條件。"
+    },
+    {
+      "start": 193.17,
+      "end": 199.14,
+      "en": "So for example, we've got a category which is a string, max price, minimum price, in stock only.",
+      "zh": "例如 category 是字串，還有 max_price、min_price、in_stock_only。"
+    },
+    {
+      "start": 199.14,
+      "end": 200.94,
+      "en": "And we have the search text.",
+      "zh": "以及 search_text。"
+    },
+    {
+      "start": 200.94,
+      "end": 209.79,
+      "en": "So if we can get the JSON schema out then we can use what we've learned before with structured outputs, where we take our client.responses. put the model in, and then we've got some instructions here.",
+      "zh": "取得 JSON Schema 後，就能使用前面學過的結構化輸出，呼叫 client.responses，放入模型，再提供這些指示。"
+    },
+    {
+      "start": 209.79,
+      "end": 213.3,
+      "en": "Add the database schema to the prompt.",
+      "zh": "把資料庫結構描述加入提示詞。"
+    },
+    {
+      "start": 213.3,
+      "end": 221.16,
+      "en": "That would get you better product filtering because then the prompt is aware of all the columns and the types of those columns.",
+      "zh": "這樣商品篩選效果會更好，因為提示詞知道有哪些欄位，以及各欄位的型別。"
+    },
+    {
+      "start": 221.16,
+      "end": 223.5,
+      "en": "So pause the video and go and do that.",
+      "zh": "請暫停影片，試著加入。"
+    },
+    {
+      "start": 223.5,
+      "end": 231.09,
+      "en": "And what the columns are in SQLite, this would be the sequel table, and you want the type equal to table.",
+      "zh": "SQLite 有哪些欄位，可以查看 sqlite 的結構資料表，限定 type='table'。"
+    },
+    {
+      "start": 231.09,
+      "end": 235.38,
+      "en": "Figure that out, and that is your task to make these instructions better.",
+      "zh": "自己找出方法，這是改善這些指示的練習。"
+    },
+    {
+      "start": 235.38,
+      "end": 241.29,
+      "en": "We put the user's query in, and we say that we want to get back a product filter, and we're returning back the output.",
+      "zh": "放入使用者查詢，指定要取得 ProductFilter，再傳回輸出。"
+    },
+    {
+      "start": 241.29,
+      "end": 243.66,
+      "en": "Now we can test this with some different queries.",
+      "zh": "現在可以用不同查詢測試。"
+    },
+    {
+      "start": 243.66,
+      "end": 246.45,
+      "en": "We can parse those and see what kind of filters those come back with.",
+      "zh": "剖析結果，看看產生什麼篩選條件。"
+    },
+    {
+      "start": 246.45,
+      "end": 248.88,
+      "en": "I want affordable headphones under $50.",
+      "zh": "我想要價格低於 50 美元的平價耳機。"
+    },
+    {
+      "start": 248.88,
+      "end": 258.18,
+      "en": "It comes back with a category: electronic, max: 50, min price: none, in stock only: false, search text: affordable headphones under $50.",
+      "zh": "結果是 category: electronics、max_price: 50、min_price: None、in_stock_only: False，search_text 是低於 50 美元的平價耳機。"
+    },
+    {
+      "start": 258.18,
+      "end": 260.28,
+      "en": "These are the product filters being generated.",
+      "zh": "這些就是產生的商品篩選條件。"
+    },
+    {
+      "start": 260.28,
+      "end": 270.96,
+      "en": "Now that we have product filters, we could build a SQL filter that takes in the filters as an argument, filters over all of these things and appends them as conditions.",
+      "zh": "有了 ProductFilter，就可以建立 SQL 篩選函式，接收篩選條件，逐一檢查並加入條件清單。"
+    },
+    {
+      "start": 270.96,
+      "end": 274.59000000000003,
+      "en": "Append category is equal to this, and we put the params here.",
+      "zh": "加入 category 等於某值，再把值放入 params。"
+    },
+    {
+      "start": 274.59000000000003,
+      "end": 277.35,
+      "en": "We have the filters category below.",
+      "zh": "下方取得 filters.category。"
+    },
+    {
+      "start": 277.35,
+      "end": 281.28,
+      "en": "Anytime there is something, add a condition and add the params for that.",
+      "zh": "只要有值，就加入條件及對應參數。"
+    },
+    {
+      "start": 281.28,
+      "end": 292.65,
+      "en": "Do this across all of the filters, have a where, do an and, and we join all of the conditions and we parse back the where clause and the params that need to be injected into this.",
+      "zh": "對所有篩選條件都這麼做，再建立 WHERE，以 AND 連接所有條件，傳回 WHERE 子句及需要帶入的參數。"
+    },
+    {
+      "start": 292.65,
+      "end": 301.89,
+      "en": "This gives us our build SQL filter for our where clause, and we execute the cursor with the query and parse in the params as a list.",
+      "zh": "這就是 build_sql_filter 產生的 WHERE 子句，再以 cursor 執行查詢，並以清單傳入 params。"
+    },
+    {
+      "start": 301.89,
+      "end": 305.22,
+      "en": "These params get assigned based on the index position.",
+      "zh": "這些參數按索引位置對應。"
+    },
+    {
+      "start": 305.22,
+      "end": 312.63,
+      "en": "Because we've done the same index position for the conditions as the parameters, each parameter will get assigned to the relevant condition.",
+      "zh": "因為條件和參數都維持相同順序，每個參數就會對應到正確條件。"
+    },
+    {
+      "start": 312.63,
+      "end": 314.4,
+      "en": "Then we can execute our query.",
+      "zh": "接著執行查詢。"
+    },
+    {
+      "start": 314.4,
+      "end": 324.27,
+      "en": "We have our results, product filter, category: electronics, max price: 50, in stock: true, search text: headphones, and we build our SQL filter.",
+      "zh": "這裡的 ProductFilter 是 category: electronics、max_price: 50、in_stock: True、search_text: headphones，接著建立 SQL 篩選。"
+    },
+    {
+      "start": 324.27,
+      "end": 326.61,
+      "en": "So let's go and run that and see what that gives us.",
+      "zh": "執行看看會得到什麼。"
+    },
+    {
+      "start": 326.61,
+      "end": 328.11,
+      "en": "Found three products matching this.",
+      "zh": "找到三個符合條件的商品。"
+    },
+    {
+      "start": 328.11,
+      "end": 333.81,
+      "en": "So you can see we've got wireless Bluetooth earbuds, a charging cable, and a portable Bluetooth speaker.",
+      "zh": "包括無線藍牙耳塞、充電線、可攜式藍牙喇叭。"
+    },
+    {
+      "start": 333.81,
+      "end": 342.33,
+      "en": "So we've built up a way of being able to get product filters, extract them from user queries, and we've also got vector search baked into SQLite.",
+      "zh": "我們建立了從使用者查詢擷取商品篩選條件的方式，也已將向量搜尋整合進 SQLite。"
+    },
+    {
+      "start": 342.33,
+      "end": 348.81,
+      "en": "The final thing that we're going to show you is how you can combine these techniques using hybrid retrieval with the SQL filters and vector ranking.",
+      "zh": "最後示範如何結合這些技巧，透過 SQL 篩選及向量排序進行混合檢索。"
+    },
+    {
+      "start": 348.81,
+      "end": 352.47,
+      "en": "Firstly, we parse the query, which gives us those product filters.",
+      "zh": "首先剖析查詢，取得 ProductFilter。"
+    },
+    {
+      "start": 352.47,
+      "end": 357.39,
+      "en": "After that, we're going to run the SQL filter search to get our list of candidate rows.",
+      "zh": "再執行 SQL 篩選，取得候選資料列清單。"
+    },
+    {
+      "start": 357.39,
+      "end": 359.79,
+      "en": "If there's no candidates, we're just going to return.",
+      "zh": "如果沒有候選項，就直接傳回。"
+    },
+    {
+      "start": 359.79,
+      "end": 361.2,
+      "en": "We then get a vector rank.",
+      "zh": "接著進行向量排序。"
+    },
+    {
+      "start": 361.2,
+      "end": 363.42,
+      "en": "So we get the embeddings for the filters.",
+      "zh": "先取得篩選條件中搜尋文字的嵌入向量。"
+    },
+    {
+      "start": 363.42,
+      "end": 371.16,
+      "en": "We create an embedding, and for each of the candidates, we get cosine similarity, and then we sort by the similarity, and we return the candidates.",
+      "zh": "建立查詢向量，再對各候選項計算餘弦相似度，依相似度排序並傳回。"
+    },
+    {
+      "start": 371.16,
+      "end": 379.11,
+      "en": "So what we've done is filtered the data by the categories and then ranking that filtered data by embeddings.",
+      "zh": "也就是先依類別等條件篩選，再以嵌入向量排序篩選後的資料。"
+    },
+    {
+      "start": 379.11,
+      "end": 386.88,
+      "en": "So rather than searching embeddings across the entire dataset, we're applying category filters, and then we're applying embeddings on top.",
+      "zh": "不對整份資料集做嵌入搜尋，而是先套用條件，再在結果上使用向量。"
+    },
+    {
+      "start": 386.88,
+      "end": 391.86,
+      "en": "So for example, if we've got, I want affordable headphones under $50, we can run our hybrid search.",
+      "zh": "例如，想找 50 美元以下的平價耳機，就能執行混合搜尋。"
+    },
+    {
+      "start": 391.86,
+      "end": 397.26,
+      "en": "Parsed filters, category: electronics, price range: none to 50, in stock only is false.",
+      "zh": "剖析後條件是 category: electronics、價格從 None 到 50，in_stock_only 是 False。"
+    },
+    {
+      "start": 397.26,
+      "end": 405.27,
+      "en": "Search text: affordable headphones, and the SQL filter is where category question mark and price is less than or equal to question mark.",
+      "zh": "search_text 是平價耳機，SQL 條件為 category = ?，以及 price <= ?。"
+    },
+    {
+      "start": 405.27,
+      "end": 409.68,
+      "en": "These are the values that have come back, and we've also sorted them by similarity.",
+      "zh": "這些是傳回的值，也已依相似度排序。"
+    },
+    {
+      "start": 409.68,
+      "end": 414.39,
+      "en": "We've got the high semantic search one here, and that is the one we wanted.",
+      "zh": "這裡語意相似度最高的，就是我們想要的結果。"
+    },
+    {
+      "start": 414.39,
+      "end": 419.37,
+      "en": "If we hadn't sorted by similarity, we may have ended up with the portable Bluetooth speaker.",
+      "zh": "如果沒有相似度排序，也許先拿到的是可攜式藍牙喇叭。"
+    },
+    {
+      "start": 419.37,
+      "end": 423.84,
+      "en": "Because we had this earbuds, that's quite semantically close to the headphones.",
+      "zh": "但 earbuds 和 headphones 的語意更接近。"
+    },
+    {
+      "start": 423.84,
+      "end": 432.9,
+      "en": "That's where the categorical filtering couldn't get us close enough, but semantic search was able to understand that headphones is very similar to earbuds.",
+      "zh": "類別篩選無法精確到這種程度，語意搜尋卻能理解耳機和耳塞很相似。"
+    },
+    {
+      "start": 432.9,
+      "end": 439.8,
+      "en": "So this is where you've got your traditional filtering that you're doing in SQL, and then you're stacking that with semantic search.",
+      "zh": "這就是傳統 SQL 篩選，再疊加語意搜尋。"
+    },
+    {
+      "start": 439.8,
+      "end": 443.07,
+      "en": "And that's where you can get some really powerful capabilities.",
+      "zh": "能產生非常強大的效果。"
+    },
+    {
+      "start": 443.07,
+      "end": 444.87,
+      "en": "Let's have another look at another example.",
+      "zh": "再看另一個例子。"
+    },
+    {
+      "start": 444.87,
+      "end": 446.85,
+      "en": "So you've got healthy snacks and drinks.",
+      "zh": "這裡查健康零食與飲料。"
+    },
+    {
+      "start": 446.85,
+      "end": 451.35,
+      "en": "So you can see this has ranked snack pack quite high because it's matching against snacks.",
+      "zh": "可以看到，零食組合包排名很高，因為它符合 snacks。"
+    },
+    {
+      "start": 451.35,
+      "end": 454.08,
+      "en": "Something cozy for my home under $25.",
+      "zh": "想找 25 美元以下、讓家裡舒適的東西。"
+    },
+    {
+      "start": 454.08,
+      "end": 456.15,
+      "en": "Affordable headphones under $50.",
+      "zh": "或者 50 美元以下的平價耳機。"
+    },
+    {
+      "start": 456.15,
+      "end": 459.87,
+      "en": "Pure vector search, no filters would give us noise canceling headphones.",
+      "zh": "如果只做向量搜尋、不加條件，可能會取得降噪耳機。"
+    },
+    {
+      "start": 459.87,
+      "end": 466.23,
+      "en": "But a hybrid search with SQL filters allows us to apply some ranking and then do vector ranking after that.",
+      "zh": "混合搜尋搭配 SQL 篩選，能先套用限制，再做向量排序。"
+    },
+    {
+      "start": 466.23,
+      "end": 473.79,
+      "en": "We've been able to solve the user's query a lot better because they gave us a constraint of they wanted headphones under a certain budget size.",
+      "zh": "因此更好地解決使用者需求，因為對方明確要求耳機必須在某個預算內。"
+    },
+    {
+      "start": 473.79,
+      "end": 477.21,
+      "en": "So this is where you're starting to see how all these things are starting to come together.",
+      "zh": "現在可以看見，這些方法如何逐步結合。"
+    },
+    {
+      "start": 477.21,
+      "end": 483.72,
+      "en": "So you now know how to build a hybrid retrieval system that can combine structured outputs with vector search.",
+      "zh": "你已知道如何建立混合檢索系統，結合結構化輸出與向量搜尋。"
+    },
+    {
+      "start": 483.72,
+      "end": 490.5,
+      "en": "You can store embeddings inside SQLite or you can use Postgres with the pgvector add-on and the pgvector extension.",
+      "zh": "可以把嵌入向量存在 SQLite，或使用 Postgres 加上 pgvector 擴充功能。"
+    },
+    {
+      "start": 490.5,
+      "end": 494.79,
+      "en": "You've used OpenAI structured outputs to extract type filters from natural language.",
+      "zh": "也利用 OpenAI 結構化輸出，從自然語言擷取有型別的篩選條件。"
+    },
+    {
+      "start": 494.79,
+      "end": 498.06,
+      "en": "Now I want you to have a go at some of these exercises.",
+      "zh": "接著試試這些練習。"
+    },
+    {
+      "start": 498.06,
+      "end": 500.64,
+      "en": "The first exercise is to add a rating field.",
+      "zh": "第一個，加入 rating 欄位。"
+    },
+    {
+      "start": 500.64,
+      "end": 503.91,
+      "en": "The second exercise is handle empty results gracefully.",
+      "zh": "第二個，妥善處理空結果。"
+    },
+    {
+      "start": 503.91,
+      "end": 509.67,
+      "en": "Make sure that you can build a version of hybrid search that automatically relaxes filters when no products match.",
+      "zh": "建立一個在沒有商品符合時，自動放寬條件的混合搜尋版本。"
+    },
+    {
+      "start": 509.67,
+      "end": 512.1,
+      "en": "The third one is multi-query expansions.",
+      "zh": "第三個是多查詢擴展。"
+    },
+    {
+      "start": 512.1,
+      "end": 517.74,
+      "en": "Run several queries through pure vector, pure SQL, hybrid, and compare which gives you the best results for each.",
+      "zh": "使用多個查詢，分別測試純向量、純 SQL 和混合方式，比較各自哪種結果最好。"
+    },
+    {
+      "start": 517.74,
+      "end": 524.43,
+      "en": "These exercises are optional, but I would recommend getting hands on and playing around with building up some of the product filters.",
+      "zh": "練習是可選的，但建議實際動手，試著建立各種商品篩選條件。"
+    },
+    {
+      "start": 524.43,
+      "end": 530.25,
+      "en": "Review this lesson, have a look at building the product filters up by scratch and combine that with vector search.",
+      "zh": "回顧這堂課，試著從頭建立 ProductFilter，再與向量搜尋結合。"
+    },
+    {
+      "start": 530.25,
+      "end": 532.163,
+      "en": "All right, I'll see you in the next video.",
+      "zh": "好，下一支影片見。"
+    }
+  ]
+}

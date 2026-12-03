@@ -1,0 +1,11 @@
+# Hangfire 2873706 翻譯與審閱
+由Codex直接閱讀完整講座後逐句翻譯，無翻譯API。
+
+## 第1章三堂98句
+明確ASR依API與情境校正Hangfire、ASP.NET Core、SQL Server、Cron、Postman、NuGet、Startup.cs、ConfigureServices、UseHangfireDashboard、AddHangfire、UseSqlServerStorage、UseRouting、launchSettings.json。保留.NET Core3.1/VS2019/SQLServer2019為錄製當時內容，並保留來源的latest限定錄製時間。可靠性/持續重試、分散式不需設定為講師簡化說法，未改寫實際重試政策。示範伺服器TR-Server大小寫字幕不明，路徑/DB名依連續語句呈現；未實際連線資料庫。原述@會ignore所有內容改以C#逐字字串的上下文譯出不做跳脫，沒有添加其他操作。
+
+## 第2章四堂183句
+全文閱讀直譯，Fire-and-forget即發即棄、Delayed延遲、Recurring週期性、Continuation接續一致。原標題Continuous jobs、口述continuous依ContinueJobWith與等待parent語意譯接續，不改目錄標題。Enqueue、Schedule、TimeSpan.FromSeconds、RecurringJob.AddOrUpdate、Cron.Minutely/MinuteInterval/Hourly、ContinueJobWith等清楚API識別字校正；保留舊版API，不現代化程式碼。保留原示範404、private→public例外、工作1/17/18、30秒、每月第一天與每5分鐘。18458372 cue29-31 delayed和deleted依明確前後刪除操作校正已刪除。18458362 cue20拼字口述碎片保留date/up，不猜完整打錯版本。未執行任何請求、寄信或修改資料庫。
+
+## 完整性驗收
+全部講座已完整讀取後直譯；各章程式識別字、否定與數字已於逐堂翻譯時核對。正規build/check驗證來源hash、句數、時間軸、VTT round-trip；auditFlags=0，無未處理旗標。未進行實際安裝外掛播放測試。

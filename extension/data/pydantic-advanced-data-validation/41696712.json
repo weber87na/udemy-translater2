@@ -1,0 +1,319 @@
+{
+  "courseId": "5732258",
+  "lectureId": "41696712",
+  "title": "Batching Requests With .mget()",
+  "section": 6,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "9b4d1277509f50408f53aae1dd9595b6e17d645e207c1bf8ef6b0a3c4b127ae2",
+  "cues": [
+    {
+      "start": 0.92,
+      "end": 1.46,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 1.46,
+      "end": 2.3,
+      "en": "Welcome back.",
+      "zh": "歡迎回來。"
+    },
+    {
+      "start": 2.6,
+      "end": 9.68,
+      "en": "Our objective in this lecture is to optimize the get all pose utility function that we defined in the",
+      "zh": "這堂課的目標，是最佳化上一堂定義的 get_all_polls 工具函式，"
+    },
+    {
+      "start": 9.68,
+      "end": 16.91,
+      "en": "previous lecture in order to use a batch request rather than many individual requests to Redis.",
+      "zh": "改用批次請求，而不是向 Redis 發送許多獨立請求。"
+    },
+    {
+      "start": 17.09,
+      "end": 25.46,
+      "en": "So if you recall, we implemented our get pulse method that returns all the polls from our Reddit database.",
+      "zh": "還記得，我們實作了取得資料庫中所有投票活動的方法。"
+    },
+    {
+      "start": 25.88,
+      "end": 33.35,
+      "en": "However, in the implementation, we can easily see that we're going to Redis too many times.",
+      "zh": "不過，從實作很容易看出，存取 Redis 的次數太多了。"
+    },
+    {
+      "start": 33.38,
+      "end": 36.02,
+      "en": "Imagine we have 100 polls.",
+      "zh": "想像一下，有 100 個投票活動。"
+    },
+    {
+      "start": 36.11,
+      "end": 47.33,
+      "en": "We get 100 keys in one go, but then for each key, we go back to Redis and request the poll object, Redis response or the next key.",
+      "zh": "一次取得 100 個鍵，但接著每個鍵都要再向 Redis 要一次 Poll 物件，收到回應後，再換下一個鍵。"
+    },
+    {
+      "start": 47.36,
+      "end": 50.12,
+      "en": "We do exactly the same thing, and on and on and on.",
+      "zh": "然後一樣的事情不斷重複。"
+    },
+    {
+      "start": 50.12,
+      "end": 60.11,
+      "en": "So there's significant overhead here that we can optimize by doing a single batched request for all",
+      "zh": "因此，這裡有很大的額外成本，可以透過一次批次請求，把所有"
+    },
+    {
+      "start": 60.11,
+      "end": 62.12,
+      "en": "the keys that we care about.",
+      "zh": "需要的鍵一起取回來最佳化。"
+    },
+    {
+      "start": 62.45,
+      "end": 67.91,
+      "en": "This is going to optimize what's known as the RTT, the round trip time.",
+      "zh": "這會改善所謂的 RTT，也就是往返時間。"
+    },
+    {
+      "start": 68.78,
+      "end": 70.34,
+      "en": "And a quick hint here.",
+      "zh": "這裡給一個簡單提示。"
+    },
+    {
+      "start": 70.34,
+      "end": 77.18,
+      "en": "If you want to explore this on your own, we can easily do that using the Mget for multiple get command.",
+      "zh": "如果想自己探索，可以使用 MGET，也就是 multiple get 命令，輕鬆做到。"
+    },
+    {
+      "start": 77.57,
+      "end": 81.59,
+      "en": "As always, pause the video right now if you want to treat this as a skill challenge.",
+      "zh": "和往常一樣，如果想當成練習挑戰，現在就暫停影片。"
+    },
+    {
+      "start": 81.59,
+      "end": 84.35,
+      "en": "If not, in a couple of moments, we'll go over it together.",
+      "zh": "不然，稍後我們會一起做。"
+    },
+    {
+      "start": 87.8,
+      "end": 88.1,
+      "en": "All right.",
+      "zh": "好。"
+    },
+    {
+      "start": 88.1,
+      "end": 92.27000000000001,
+      "en": "So let's carry on here I'm going to head over to utils LP.",
+      "zh": "繼續，我前往 utils.py。"
+    },
+    {
+      "start": 92.99000000000001,
+      "end": 98.24000000000001,
+      "en": "Most of these um I suppose most of these will stay the same.",
+      "zh": "這裡大部分內容應該都可以保持不變。"
+    },
+    {
+      "start": 99.02000000000001,
+      "end": 99.59,
+      "en": "But, uh.",
+      "zh": "不過，"
+    },
+    {
+      "start": 100.5,
+      "end": 102.66,
+      "en": "Maybe we can just comment out this part.",
+      "zh": "也許先把這段註解掉。"
+    },
+    {
+      "start": 102.66,
+      "end": 105.53999999999999,
+      "en": "I'm going to leave it in as a reference.",
+      "zh": "留下來作為參考。"
+    },
+    {
+      "start": 106.35,
+      "end": 115.11,
+      "en": "But in order to do the batching, we can simply call Redis client dot mget or multiple get.",
+      "zh": "要做批次取得，只需要呼叫 redis_client.mget，也就是 multiple get。"
+    },
+    {
+      "start": 115.71000000000001,
+      "end": 119.55,
+      "en": "And in there we want to spread all the keys.",
+      "zh": "在裡面，展開所有鍵。"
+    },
+    {
+      "start": 119.55,
+      "end": 123.63,
+      "en": "So we use the stat operators operator.",
+      "zh": "所以，使用星號運算子，"
+    },
+    {
+      "start": 123.63,
+      "end": 127.53,
+      "en": "And on the poll is list.",
+      "zh": "展開 poll_keys 清單。"
+    },
+    {
+      "start": 127.59,
+      "end": 137.7,
+      "en": "So this is going to this is equivalent to saying um it's equivalent to saying mget with all id one.",
+      "zh": "這相當於呼叫 mget，依序傳入 poll_id1、"
+    },
+    {
+      "start": 139.48,
+      "end": 141.07,
+      "en": "Apple ID two.",
+      "zh": "poll_id2、"
+    },
+    {
+      "start": 141.55,
+      "end": 143.47,
+      "en": "Apple ID three and on and on.",
+      "zh": "poll_id3，依此類推。"
+    },
+    {
+      "start": 143.62,
+      "end": 151.51,
+      "en": "Okay, so that's what we're doing by using the split operator here to spread the poll keys that we got in the first step.",
+      "zh": "好，所以這裡使用展開運算子，把第一步取得的 poll_keys 全部展開。"
+    },
+    {
+      "start": 151.93,
+      "end": 162.13,
+      "en": "So these may in a single call these will request and obtain retrieve for us all of the poll Jsons.",
+      "zh": "這個 mget 只用一次呼叫，就會為我們請求並取得所有 Poll JSON。"
+    },
+    {
+      "start": 162.7,
+      "end": 162.91,
+      "en": "Right.",
+      "zh": "對吧。"
+    },
+    {
+      "start": 165.11,
+      "end": 169.91,
+      "en": "But the deserialization is still our responsibility.",
+      "zh": "不過，反序列化仍然是我們自己的責任。"
+    },
+    {
+      "start": 169.91,
+      "end": 170.42000000000002,
+      "en": "In this case.",
+      "zh": "這個例子中，"
+    },
+    {
+      "start": 170.42000000000002,
+      "end": 174.38,
+      "en": "I'm going to use a list comprehension to do that in one go.",
+      "zh": "我會用串列推導式一次完成。"
+    },
+    {
+      "start": 175.71,
+      "end": 182.31,
+      "en": "I'm going to say poll dot model validate Json for each poll Json.",
+      "zh": "對每一份從 Redis 用戶端的 multiple get"
+    },
+    {
+      "start": 185.3,
+      "end": 190.79,
+      "en": "That we received from Redis client multiple.",
+      "zh": "取得的 poll_json，呼叫 Poll.model_validate_json。"
+    },
+    {
+      "start": 192.1,
+      "end": 195.91,
+      "en": "Obviously if and only if there is something to be returned.",
+      "zh": "當然，前提是確實有取得內容，"
+    },
+    {
+      "start": 198.39,
+      "end": 200.31,
+      "en": "It was obtained, I mean, okay.",
+      "zh": "我是說，確實取得值。"
+    },
+    {
+      "start": 201.06,
+      "end": 203.19,
+      "en": "So this is looking fine, I think.",
+      "zh": "好，我想看起來沒問題。"
+    },
+    {
+      "start": 203.19,
+      "end": 205.29,
+      "en": "Let's take a quick peek at our.",
+      "zh": "快速看一下我們的"
+    },
+    {
+      "start": 206.39,
+      "end": 208.88,
+      "en": "Console application startup complete.",
+      "zh": "主控台，應用程式啟動完成。"
+    },
+    {
+      "start": 209.62,
+      "end": 211.27,
+      "en": "Back to our swagger.",
+      "zh": "回到 Swagger。"
+    },
+    {
+      "start": 211.27,
+      "end": 212.71,
+      "en": "I'm going to do a refresh.",
+      "zh": "重新整理。"
+    },
+    {
+      "start": 213.5,
+      "end": 215.21,
+      "en": "At over to get pulse.",
+      "zh": "到 Get Polls。"
+    },
+    {
+      "start": 215.21,
+      "end": 216.44,
+      "en": "Try it out.",
+      "zh": "點 Try it out。"
+    },
+    {
+      "start": 216.71,
+      "end": 217.57999999999998,
+      "en": "Execute.",
+      "zh": "執行。"
+    },
+    {
+      "start": 218.65,
+      "end": 220.48,
+      "en": "Sure enough, we're still getting all the polls.",
+      "zh": "果然，仍然取得所有投票活動。"
+    },
+    {
+      "start": 220.48,
+      "end": 222.85,
+      "en": "So the refactoring was successful.",
+      "zh": "所以，重構成功了。"
+    },
+    {
+      "start": 222.85,
+      "end": 231.43,
+      "en": "And importantly, we've managed to optimize significantly the RTT here by batching all the requests",
+      "zh": "重要的是，我們透過單一呼叫，把所有請求一起批次處理，大幅改善了 RTT，"
+    },
+    {
+      "start": 231.43,
+      "end": 239.95,
+      "en": "in one single call, as opposed to going to Redis and back end times as many polls as we have.",
+      "zh": "而不是有多少個 Poll，就往返 Redis 多少次。"
+    }
+  ]
+}

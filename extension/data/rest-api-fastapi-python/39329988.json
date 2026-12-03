@@ -1,0 +1,613 @@
+{
+  "courseId": "5459810",
+  "lectureId": "39329988",
+  "title": "Writing our file upload endpoint",
+  "section": 10,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "8854661d4ec37bf937046ac91f6066ef2c9585ce7f0915d15a48a6a94d013add",
+  "cues": [
+    {
+      "start": 0.837,
+      "end": 1.937,
+      "en": "Hello and welcome back.",
+      "zh": "嗨，歡迎回來。"
+    },
+    {
+      "start": 2.237,
+      "end": 5.767,
+      "en": "In this video, let's start working on our upload endpoint.",
+      "zh": "這支影片開始撰寫上傳端點。"
+    },
+    {
+      "start": 5.767,
+      "end": 9.457,
+      "en": "We're going to go to routers and create upload.py.",
+      "zh": "到 routers，建立 upload.py。"
+    },
+    {
+      "start": 9.837,
+      "end": 14.767,
+      "en": "And in here, we're going to write another API router that will handle the file upload.",
+      "zh": "在裡面寫另一個 APIRouter，處理檔案上傳。"
+    },
+    {
+      "start": 15.556,
+      "end": 17.416,
+      "en": "I'll just bring in a few imports.",
+      "zh": "先加幾個匯入。"
+    },
+    {
+      "start": 17.426,
+      "end": 19.326,
+      "en": "We are going to use the logging module, of course.",
+      "zh": "當然會用 logging 模組。"
+    },
+    {
+      "start": 19.896,
+      "end": 21.586,
+      "en": "We're going to import tempfile.",
+      "zh": "也匯入 tempfile。"
+    },
+    {
+      "start": 21.606,
+      "end": 31.626,
+      "en": "This is a built in module in Python that allows us to create temporary files, which is where we're going to store the file that the user uploads or the client uploads.",
+      "zh": "這是 Python 內建模組，可以建立暫存檔，存放使用者或用戶端上傳的檔案。"
+    },
+    {
+      "start": 32.796,
+      "end": 37.906,
+      "en": "And then we're going to delete the file once we've taken that and put it into Backblaze B2.",
+      "zh": "把檔案送到 Backblaze B2 後，再刪除暫存檔。"
+    },
+    {
+      "start": 38.106,
+      "end": 47.946,
+      "en": "So the flow is going to be the client sends us the image to our server into a temp file, and then we send it to B2, and then we delete the temp file.",
+      "zh": "流程就是用戶端把圖片送到伺服器，存成暫存檔，再送到 B2，最後刪除暫存檔。"
+    },
+    {
+      "start": 48.716,
+      "end": 52.536,
+      "en": "That's basically going to be the flow for the file lifecycle.",
+      "zh": "這就是檔案的生命週期。"
+    },
+    {
+      "start": 53.506,
+      "end": 61.796,
+      "en": "We're going to import aiofiles because this allows us to deal with saving what the user sends us in an asynchronous fashion.",
+      "zh": "匯入 aiofiles，讓我們以非同步方式儲存使用者送來的內容。"
+    },
+    {
+      "start": 61.856,
+      "end": 64.056,
+      "en": "I'll show you exactly what that means when we code the endpoint.",
+      "zh": "寫端點時會確切說明。"
+    },
+    {
+      "start": 64.751,
+      "end": 67.391,
+      "en": "We'll also, of course, import a few things from FastAPI.",
+      "zh": "當然也從 fastapi 匯入幾項東西。"
+    },
+    {
+      "start": 67.691,
+      "end": 70.691,
+      "en": "And we're also gonna import our B2 upload file function.",
+      "zh": "還要匯入 b2_upload_file 函式。"
+    },
+    {
+      "start": 71.511,
+      "end": 80.381,
+      "en": "Important thing here is the upload file, which we're going to use from FastAPI to receive the file asynchronously.",
+      "zh": "這裡重要的是 UploadFile，用它從 FastAPI 非同步接收檔案。"
+    },
+    {
+      "start": 81.315,
+      "end": 87.855,
+      "en": "In order to receive a file asynchronously, the client will split up the file into chunks.",
+      "zh": "要非同步接收檔案，用戶端會把檔案拆成區塊。"
+    },
+    {
+      "start": 88.685,
+      "end": 91.355,
+      "en": "Each chunk is gonna be one megabyte.",
+      "zh": "每個區塊一 MB。"
+    },
+    {
+      "start": 92.435,
+      "end": 95.64500000000001,
+      "en": "Then the client sends us chunks one at a time.",
+      "zh": "再逐一送過來。"
+    },
+    {
+      "start": 96.473,
+      "end": 101.193,
+      "en": "And FastAPI has the asynchronous functionality to receive a chunk.",
+      "zh": "FastAPI 可以非同步接收區塊。"
+    },
+    {
+      "start": 101.943,
+      "end": 106.57300000000001,
+      "en": "And while the chunk is uploading, it can deal with a different request.",
+      "zh": "區塊上傳期間，也能處理其他請求。"
+    },
+    {
+      "start": 106.93299999999999,
+      "end": 116.053,
+      "en": "And then when the client finishes sending us the other chunk, it will handle the next chunk and then wait for the client to send us the following chunk.",
+      "zh": "用戶端送完一個區塊，就處理下一個，再等用戶端送後續區塊。"
+    },
+    {
+      "start": 116.32300000000001,
+      "end": 119.093,
+      "en": "And in that time, while it waits, it can deal with something else.",
+      "zh": "等待期間可以處理其他事。"
+    },
+    {
+      "start": 119.493,
+      "end": 124.293,
+      "en": "And that is the asynchronous file upload functionality that UploadFile is going to give us.",
+      "zh": "這就是 UploadFile 提供的非同步檔案上傳功能。"
+    },
+    {
+      "start": 125.136,
+      "end": 131.659,
+      "en": "Finally, when the client sends the last chunk, then FastAPI will finish",
+      "zh": "最後，用戶端送完最後一個區塊，FastAPI 就會完成"
+    },
+    {
+      "start": 131.849,
+      "end": 142.829,
+      "en": "putting all the chunks together into the temporary file and upload it to Backblaze B2, and then we'll delete the temporary file that contains all of the chunks.",
+      "zh": "把所有區塊組成暫存檔，上傳到 Backblaze B2，再刪除包含全部區塊的暫存檔。"
+    },
+    {
+      "start": 143.546,
+      "end": 146.186,
+      "en": "That's the lifecycle of our upload endpoint.",
+      "zh": "這就是上傳端點的生命週期。"
+    },
+    {
+      "start": 146.586,
+      "end": 151.256,
+      "en": "The first thing we have to define is the chunk size that we want to allow the client to send us.",
+      "zh": "首先定義允許用戶端傳送的區塊大小。"
+    },
+    {
+      "start": 151.546,
+      "end": 155.136,
+      "en": "And we're going to define 1 megabyte, which is 1024 times 1024.",
+      "zh": "定為一 MB，也就是 1024 * 1024。"
+    },
+    {
+      "start": 155.726,
+      "end": 157.80599999999998,
+      "en": "That's how we define 1 megabyte.",
+      "zh": "一 MB 就是這樣定義。"
+    },
+    {
+      "start": 158.636,
+      "end": 162.126,
+      "en": "And then we're gonna say @ router dot post upload.",
+      "zh": "接著加 @router.post(\"/upload\")。"
+    },
+    {
+      "start": 162.766,
+      "end": 164.55599999999998,
+      "en": "And the status code is gonna be 201.",
+      "zh": "status_code 設為 201。"
+    },
+    {
+      "start": 165.506,
+      "end": 167.39600000000002,
+      "en": "Async def upload file.",
+      "zh": "定義 async def upload_file。"
+    },
+    {
+      "start": 167.876,
+      "end": 170.696,
+      "en": "And we need the file that's being uploaded.",
+      "zh": "需要正在上傳的 file。"
+    },
+    {
+      "start": 171.11599999999999,
+      "end": 175.70600000000002,
+      "en": "And remember that this file here may not be the complete file in one go.",
+      "zh": "記得這裡可能不會一次拿到完整檔案。"
+    },
+    {
+      "start": 175.70600000000002,
+      "end": 177.766,
+      "en": "It may be chunks of a file.",
+      "zh": "可能只拿到檔案區塊。"
+    },
+    {
+      "start": 178.393,
+      "end": 185.023,
+      "en": "In order to get the next chunk, we do file dot read chunk size.",
+      "zh": "取得下一個區塊，呼叫 file.read(CHUNK_SIZE)。"
+    },
+    {
+      "start": 185.683,
+      "end": 197.281,
+      "en": "And this is an asynchronous method of the uploadfile class, and essentially it reads the chunk that has already been uploaded if a chunk has finished uploading.",
+      "zh": "這是 UploadFile 的非同步方法；如果區塊已上傳完成，就讀取該區塊。"
+    },
+    {
+      "start": 197.681,
+      "end": 206.261,
+      "en": "So for as long as the chunk is still uploading from the client, the data is still reaching our server, this doesn't do anything.",
+      "zh": "只要區塊還在從用戶端上傳，資料仍在抵達伺服器，這裡就等待。"
+    },
+    {
+      "start": 206.591,
+      "end": 215.891,
+      "en": "When the data finally all reaches our server the whole one megabyte then this will handle that chunk or it will read it and give us a variable",
+      "zh": "當完整一 MB 資料都抵達，就會處理、讀取該區塊，給我們一個變數，"
+    },
+    {
+      "start": 215.891,
+      "end": 217.571,
+      "en": "that we can then store in a file.",
+      "zh": "讓我們存入檔案。"
+    },
+    {
+      "start": 218.567,
+      "end": 226.599,
+      "en": "So first we're gonna put this in a try catch, and we're going to say with tempfile dot NamedTemporaryFile as tempfile.",
+      "zh": "先放進 try/except，寫 with tempfile.NamedTemporaryFile() as temp_file。"
+    },
+    {
+      "start": 226.599,
+      "end": 230.429,
+      "en": "This is going to create a temporary file in our file system.",
+      "zh": "在檔案系統建立暫存檔。"
+    },
+    {
+      "start": 231.06900000000002,
+      "end": 234.889,
+      "en": "And at the end of this context manager, it's going to delete the temporary file.",
+      "zh": "內容管理器結束時，會刪除暫存檔。"
+    },
+    {
+      "start": 235.00900000000001,
+      "end": 241.299,
+      "en": "So within this context manager, we're going to get the different chunks that the client is uploading, and we're going to save them.",
+      "zh": "所以在裡面取得用戶端上傳的各區塊，並儲存。"
+    },
+    {
+      "start": 241.319,
+      "end": 243.529,
+      "en": "And then we're going to put it in Backblaze B2 when we're done.",
+      "zh": "全部完成後，送到 Backblaze B2。"
+    },
+    {
+      "start": 244.119,
+      "end": 245.189,
+      "en": "And then the file is going to get deleted.",
+      "zh": "然後檔案就會刪除。"
+    },
+    {
+      "start": 246.074,
+      "end": 249.674,
+      "en": "So we'll say filename is tempfile dot name.",
+      "zh": "令 filename = temp_file.name。"
+    },
+    {
+      "start": 250.527,
+      "end": 253.497,
+      "en": "Then we're going to add some logging because this is going to be pretty handy.",
+      "zh": "再加一些日誌，會很有幫助。"
+    },
+    {
+      "start": 253.697,
+      "end": 257.834,
+      "en": "Saving uploaded file temporarily to filename.",
+      "zh": "內容是把上傳檔案暫存到 filename。"
+    },
+    {
+      "start": 258.434,
+      "end": 267.235,
+      "en": "This can be handy in case something goes wrong and you have to check the temporary files and see if they are being created successfully in your file system and what's happening with them.",
+      "zh": "如果出問題，需要檢查暫存檔是否在檔案系統成功建立，以及發生什麼，這就很有用。"
+    },
+    {
+      "start": 268.153,
+      "end": 276.823,
+      "en": "Then we'll say async with aiofiles dot open filename, and we are going to write, so we'll say w.",
+      "zh": "再 async with aiofiles.open(filename)，因為要寫入，模式先用 w。"
+    },
+    {
+      "start": 277.223,
+      "end": 286.288,
+      "en": "But we're not going to write text, we're going to write whatever it is that the client is sending us, we're going to write chunks of binary data.",
+      "zh": "但不是寫文字，而是寫入用戶端送來的內容，也就是二進位資料區塊。"
+    },
+    {
+      "start": 286.288,
+      "end": 294.038,
+      "en": "So we say wb for write binary as f, and now we'll say something very modern in Python.",
+      "zh": "所以改 wb，表示寫入二進位，as f；接著使用 Python 很新的語法。"
+    },
+    {
+      "start": 294.648,
+      "end": 300.528,
+      "en": "We're going to grab the chunk so we can say chunk is a weight file read chunk size.",
+      "zh": "先取得區塊，chunk = await file.read(CHUNK_SIZE)。"
+    },
+    {
+      "start": 300.528,
+      "end": 308.038,
+      "en": "But we need to be able to do this over and over for as long as the chunk is not none.",
+      "zh": "但只要 chunk 不是 None，就得不斷重複。"
+    },
+    {
+      "start": 309.028,
+      "end": 320.291,
+      "en": "So you could do while chunk, then await f dot write chunk and chunk is equal await file read chunk size.",
+      "zh": "可以寫 while chunk，再 await f.write(chunk)，接著 chunk = await file.read(CHUNK_SIZE)。"
+    },
+    {
+      "start": 320.851,
+      "end": 327.595,
+      "en": "But this duplication here in these two lines and Python has a brilliant, new syntax for doing exactly this.",
+      "zh": "但這兩行重複了，Python 有個很棒的新語法，正好處理這種事。"
+    },
+    {
+      "start": 328.225,
+      "end": 337.195,
+      "en": "So we'll say while chunk, which is equal to await file dot read of chunk size, exists.",
+      "zh": "寫 while (chunk := await file.read(CHUNK_SIZE))，只要取得區塊，"
+    },
+    {
+      "start": 337.865,
+      "end": 342.825,
+      "en": "Then we do await f dot write chunk and we can get rid of those two lines.",
+      "zh": "就 await f.write(chunk)，再刪掉那兩行。"
+    },
+    {
+      "start": 343.545,
+      "end": 344.815,
+      "en": "This is the walrus operator.",
+      "zh": "這是海象運算子。"
+    },
+    {
+      "start": 345.21500000000003,
+      "end": 352.46500000000003,
+      "en": "And I don't use it a lot to be honest, but it comes in handy in this specific instance so we're going to keep it for that.",
+      "zh": "老實說我不常用，但這個情況很適合，所以保留。"
+    },
+    {
+      "start": 352.895,
+      "end": 362.915,
+      "en": "And then once all of the chunks have been read in an asynchronous fashion, doing other things while the data uploads, the chunk will be equal to none.",
+      "zh": "當所有區塊都非同步讀完、資料上傳時也能做其他事，最後 chunk 就會是 None。"
+    },
+    {
+      "start": 363.155,
+      "end": 366.455,
+      "en": "This while loop will exit because we've written everything to the file.",
+      "zh": "因為所有內容已寫入檔案，while 迴圈就會結束。"
+    },
+    {
+      "start": 366.801,
+      "end": 370.411,
+      "en": "Then the file is ready to be uploaded to Backblaze B2.",
+      "zh": "檔案準備好上傳到 Backblaze B2。"
+    },
+    {
+      "start": 370.551,
+      "end": 373.881,
+      "en": "So we'll say file url is B2 upload file.",
+      "zh": "令 file_url = b2_upload_file。"
+    },
+    {
+      "start": 374.661,
+      "end": 381.231,
+      "en": "Local file is file name and the file name is file dot file name.",
+      "zh": "local_file=filename，file_name=file.filename。"
+    },
+    {
+      "start": 381.887,
+      "end": 390.307,
+      "en": "The file name here is the temporary file's file name, which is the actual stuff that we want to upload that's stored in our computer until it is deleted.",
+      "zh": "這裡 filename 是暫存檔名，也就是實際要上傳、在刪除前存於電腦的資料。"
+    },
+    {
+      "start": 391.352,
+      "end": 396.902,
+      "en": "But we want to tell Backblaze B2 that when the user uploaded the file, it had a name.",
+      "zh": "但想告訴 Backblaze B2，使用者上傳時原本的檔名。"
+    },
+    {
+      "start": 397.242,
+      "end": 406.412,
+      "en": "If you uploaded, for example, wallpaper.png, you want wallpaper.png to end up in Backblaze B2.",
+      "zh": "例如上傳 wallpaper.png，就希望在 Backblaze B2 也叫 wallpaper.png。"
+    },
+    {
+      "start": 406.602,
+      "end": 411.585,
+      "en": "Not some random string of numbers and characters that is used for the temporary file name.",
+      "zh": "不是暫存檔名使用的隨機數字和字元字串。"
+    },
+    {
+      "start": 412.015,
+      "end": 415.015,
+      "en": "So that's why we're passing these two things, and that's why they're different.",
+      "zh": "所以傳入這兩個值，而且它們不同。"
+    },
+    {
+      "start": 415.668,
+      "end": 420.144,
+      "en": "Alright, so if there's an exception , then we're just going to raise a 500.",
+      "zh": "好了，如果出現例外，就拋出 500。"
+    },
+    {
+      "start": 420.144,
+      "end": 423.274,
+      "en": "If something goes wrong here, we're just going to say, you know, crash.",
+      "zh": "這裡出問題，就直接說失敗了。"
+    },
+    {
+      "start": 423.364,
+      "end": 425.694,
+      "en": "Like we can't deal with this because we're not sure what went wrong.",
+      "zh": "因為不確定哪裡出錯，無法處理。"
+    },
+    {
+      "start": 426.064,
+      "end": 427.434,
+      "en": "So we say, raise a HTTP exception.",
+      "zh": "所以拋出 HTTPException。"
+    },
+    {
+      "start": 428.274,
+      "end": 432.134,
+      "en": "The status code is going to be status 500.",
+      "zh": "status_code 是 500。"
+    },
+    {
+      "start": 433.343,
+      "end": 437.563,
+      "en": "And the detail is going to be, there was an error uploading the file.",
+      "zh": "detail 是「上傳檔案時發生錯誤」。"
+    },
+    {
+      "start": 439.093,
+      "end": 445.097,
+      "en": "Finally, if that doesn't happen, we are going to return that the upload was successful.",
+      "zh": "最後，如果沒出錯，就回傳上傳成功。"
+    },
+    {
+      "start": 446.367,
+      "end": 455.13,
+      "en": "And of course, we want to send back the file URL, so that the users can then use it for subsequent requests, or maybe just save it somewhere",
+      "zh": "當然也想回傳 file_url，讓使用者可以用在後續請求，或存到某處，"
+    },
+    {
+      "start": 455.40999999999997,
+      "end": 460.37,
+      "en": "so that they can keep their photos or files stored in our server.",
+      "zh": "讓照片或檔案能保存在我們的伺服器。"
+    },
+    {
+      "start": 461.07,
+      "end": 468.24,
+      "en": "Imagine that you were using something very similar to this for users of your application to send you a profile picture.",
+      "zh": "想像用類似方法，讓應用程式使用者上傳個人頭像。"
+    },
+    {
+      "start": 469.28499999999997,
+      "end": 471.845,
+      "en": "That's a very common piece of functionality to implement.",
+      "zh": "這是很常見的功能。"
+    },
+    {
+      "start": 472.46500000000003,
+      "end": 483.875,
+      "en": "You would do exactly this, but instead of responding with the file URL, and that's it, you would probably save the file URL into your user's model profile picture URL.",
+      "zh": "做法相同，只是不會只回傳 file_url，而可能把網址存到使用者模型的 profile_picture_url。"
+    },
+    {
+      "start": 484.465,
+      "end": 487.945,
+      "en": "And then you would use that throughout your application to display their profile picture.",
+      "zh": "再在整個應用程式使用它，顯示頭像。"
+    },
+    {
+      "start": 488.865,
+      "end": 494.295,
+      "en": "So you could do something like user dot profile picture URL is file URL.",
+      "zh": "例如 user.profile_picture_url = file_url。"
+    },
+    {
+      "start": 494.775,
+      "end": 496.555,
+      "en": "And then you would save that to the database.",
+      "zh": "再存進資料庫。"
+    },
+    {
+      "start": 497.265,
+      "end": 500.895,
+      "en": "And then your users would have a new profile picture uploaded.",
+      "zh": "使用者就上傳了新頭像。"
+    },
+    {
+      "start": 501.805,
+      "end": 502.925,
+      "en": "So that's a very common thing.",
+      "zh": "這很常見。"
+    },
+    {
+      "start": 503.085,
+      "end": 511.348,
+      "en": "Similarly, if you were creating items in a store and you wanted pictures to be able to be uploaded, then you would associate those download URLs with the",
+      "zh": "同樣地，如果建立商店商品，想允許上傳圖片，就把這些下載網址關聯到"
+    },
+    {
+      "start": 511.378,
+      "end": 517.478,
+      "en": "item that you're selling, and those pictures would then be accessible by any client once they have the download URL.",
+      "zh": "販售的商品；任何用戶端拿到網址，就能存取那些圖片。"
+    },
+    {
+      "start": 518.451,
+      "end": 523.4110000000001,
+      "en": "Now that we've got our upload endpoint, we need to go into main.py and register it.",
+      "zh": "有了上傳端點，得進 main.py 註冊。"
+    },
+    {
+      "start": 523.421,
+      "end": 533.432,
+      "en": "So we'll just copy that and we'll say upload import router as upload router and then we will register it down here, include router, upload router.",
+      "zh": "複製這段，從 upload 匯入 router as upload_router，再在下方 include_router(upload_router)。"
+    },
+    {
+      "start": 534.812,
+      "end": 535.152,
+      "en": "And that's it.",
+      "zh": "完成。"
+    },
+    {
+      "start": 535.172,
+      "end": 537.532,
+      "en": "Now we can upload photos.",
+      "zh": "現在可以上傳照片。"
+    },
+    {
+      "start": 538.027,
+      "end": 542.267,
+      "en": "Make sure to add your variables to the dot env file.",
+      "zh": "記得把變數加到 .env。"
+    },
+    {
+      "start": 542.717,
+      "end": 550.647,
+      "en": "This is the first time that we're going to need to go into config and the B2 key ID, B2 application key and B2 bucket name with the dev in front.",
+      "zh": "這是第一次需要 config 裡的 B2_KEY_ID、B2_APPLICATION_KEY 和 B2_BUCKET_NAME，前面加 DEV_。"
+    },
+    {
+      "start": 551.007,
+      "end": 558.787,
+      "en": "You need to add those to the dot env file and then you're ready to try out the upload and make sure that those end up in Backblaze B2.",
+      "zh": "加到 .env 後，就能試上傳，確認檔案進到 Backblaze B2。"
+    },
+    {
+      "start": 559.418,
+      "end": 560.898,
+      "en": "Thank you very much for joining me in this video.",
+      "zh": "非常感謝觀看。"
+    },
+    {
+      "start": 561.038,
+      "end": 563.318,
+      "en": "I hope you've enjoyed it and I'll see you in the next one.",
+      "zh": "希望你喜歡，下支影片見。"
+    }
+  ]
+}

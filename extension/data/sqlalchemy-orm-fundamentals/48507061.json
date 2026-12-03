@@ -1,0 +1,505 @@
+{
+  "courseId": "6450541",
+  "lectureId": "48507061",
+  "title": "Introducing SQLAlchemy Event Listeners",
+  "section": 3,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "4e8aba1f4d51e85f294b733b5992eb92ea9a0cf8f475a24fd21eb45697af7056",
+  "cues": [
+    {
+      "start": 0.12,
+      "end": 5.32,
+      "en": "In the previous tutorial, we discussed application and database level constraints, and we took a look",
+      "zh": "上一堂教學中，我們討論了應用程式層級與資料庫層級的限制條件，也看過"
+    },
+    {
+      "start": 5.36,
+      "end": 12.8,
+      "en": "at how to apply database level constraints by defining them within our SQL alchemy models.",
+      "zh": "如何在 SQLAlchemy 模型中定義資料庫層級限制條件，將它們套用到資料庫。"
+    },
+    {
+      "start": 13.6,
+      "end": 21.76,
+      "en": "If you haven't watched the previous tutorial, it would be advantageous as it adds context to what we are going to be discussing in this tutorial.",
+      "zh": "如果還沒看過上一堂教學，建議先看，因為能幫助你理解這堂課的討論背景。"
+    },
+    {
+      "start": 22,
+      "end": 24.32,
+      "en": "SQL alchemy Event listeners.",
+      "zh": "接下來是 SQLAlchemy 事件監聽器。"
+    },
+    {
+      "start": 25.48,
+      "end": 35.48,
+      "en": "SQL alchemy provides an event system that allows us to hook into various points in the ORM and core engine lifecycle.",
+      "zh": "SQLAlchemy 提供事件系統，讓我們能掛接到 ORM 與 Core 引擎生命週期的不同時點。"
+    },
+    {
+      "start": 35.68,
+      "end": 44.68,
+      "en": "So these event listeners enables us to execute custom logic when certain actions occur, such as before",
+      "zh": "這些事件監聽器，讓我們能在特定動作發生時執行自訂邏輯，例如在"
+    },
+    {
+      "start": 44.68,
+      "end": 48.96,
+      "en": "inserting a record or maybe after a connection is created.",
+      "zh": "新增紀錄之前，或在連線建立之後。"
+    },
+    {
+      "start": 49.84,
+      "end": 55.48,
+      "en": "The SQL alchemy event system is built on the SQL alchemy event module.",
+      "zh": "SQLAlchemy 的事件系統，以 sqlalchemy.event 模組為基礎。"
+    },
+    {
+      "start": 55.76,
+      "end": 62.8,
+      "en": "Okay, so this allows us to listen for changes at different levels, such as ORM events.",
+      "zh": "因此，可以監聽不同層級的變化，例如 ORM 事件。"
+    },
+    {
+      "start": 63.04,
+      "end": 67.46,
+      "en": "So that's related to life cycles of mapped objects.",
+      "zh": "這與已對應物件的生命週期有關。"
+    },
+    {
+      "start": 67.5,
+      "end": 70.38,
+      "en": "So before insert, after delete and so on.",
+      "zh": "例如 before_insert、after_delete 等等。"
+    },
+    {
+      "start": 70.53999999999999,
+      "end": 71.62,
+      "en": "Mapper events.",
+      "zh": "還有 Mapper 事件，"
+    },
+    {
+      "start": 71.62,
+      "end": 75.14,
+      "en": "This is related to class mappings to database tables.",
+      "zh": "它與類別對應到資料庫資料表的過程有關。"
+    },
+    {
+      "start": 75.14,
+      "end": 78.14,
+      "en": "Session events so related to transactions.",
+      "zh": "Session 事件，則與交易相關。"
+    },
+    {
+      "start": 78.18,
+      "end": 83.62,
+      "en": "Flush events and commits which we haven't necessarily spoken about just yet but we will do in this course.",
+      "zh": "包括 flush 與 commit；目前不一定已經介紹過，但這門課會說明。"
+    },
+    {
+      "start": 83.86,
+      "end": 84.94,
+      "en": "Engine events.",
+      "zh": "還有 Engine 事件，"
+    },
+    {
+      "start": 84.94,
+      "end": 90.82,
+      "en": "So this is related to connections and transactions at the database level and DDL.",
+      "zh": "與資料庫層級的連線及交易有關。另外是 DDL，"
+    },
+    {
+      "start": 90.86,
+      "end": 93.74000000000001,
+      "en": "Events related to schema level changes.",
+      "zh": "也就是與結構層級變更有關的事件。"
+    },
+    {
+      "start": 94.86,
+      "end": 96.7,
+      "en": "So there is quite a lot to this.",
+      "zh": "因此，這裡其實有很多內容。"
+    },
+    {
+      "start": 96.74000000000001,
+      "end": 97.94,
+      "en": "And my intention is not to.",
+      "zh": "我的目的並不是"
+    },
+    {
+      "start": 97.97999999999999,
+      "end": 104.3,
+      "en": "Cover this in any detail, but just to whet the appetite for you to then research further should you wish to.",
+      "zh": "詳細涵蓋所有功能，而是先引起你的興趣，讓你之後能依需要進一步研究。"
+    },
+    {
+      "start": 105.58,
+      "end": 108.82,
+      "en": "So let's take a look at how we can register an event listener.",
+      "zh": "先看看如何註冊事件監聽器。"
+    },
+    {
+      "start": 108.86,
+      "end": 111.14,
+      "en": "Now there are a few different approaches here.",
+      "zh": "這裡有幾種不同的方式。"
+    },
+    {
+      "start": 111.22,
+      "end": 117.5,
+      "en": "We may traditionally register an event listener using the events function.",
+      "zh": "一般可能會使用 event.listen 函式註冊事件監聽器。"
+    },
+    {
+      "start": 118.18,
+      "end": 120.9,
+      "en": "In this tutorial, we're going to create a small example.",
+      "zh": "這堂教學會建立一個小範例。"
+    },
+    {
+      "start": 120.9,
+      "end": 132.15,
+      "en": "Instead of using or manually calling the event listener function, we are going to use the event listener for Declarator to attach an event listener to a target.",
+      "zh": "我們不手動呼叫事件監聽函式，而是使用 event.listens_for 裝飾器，將事件監聽器附加到目標。"
+    },
+    {
+      "start": 133.27,
+      "end": 141.39,
+      "en": "In my opinion, using the event listener decorators is a cleaner and more readable way to register SQLAlchemy event listeners.",
+      "zh": "在我看來，使用事件監聽裝飾器，註冊 SQLAlchemy 事件監聽器的方式更簡潔，也更容易閱讀。"
+    },
+    {
+      "start": 141.63,
+      "end": 144.39,
+      "en": "So let's build an event listener for the category.",
+      "zh": "接著替 Category 建立事件監聽器。"
+    },
+    {
+      "start": 144.43,
+      "end": 149.82999999999998,
+      "en": "Now this doesn't have to be within the category class or the any model class.",
+      "zh": "它不一定需要放在 Category 類別，或任何模型類別內。"
+    },
+    {
+      "start": 150.07,
+      "end": 153.15,
+      "en": "So I will add this below the category.",
+      "zh": "因此，我會將它加在 Category 類別下方。"
+    },
+    {
+      "start": 153.95,
+      "end": 157.71,
+      "en": "So let's go ahead and add the event listener.",
+      "zh": "我們來加入事件監聽器。"
+    },
+    {
+      "start": 157.75,
+      "end": 169.63,
+      "en": "What we're going to do here is create an event listener so that anytime we save or update data in the category table, we are going to perform some sort of action.",
+      "zh": "要做的是：每當在 category 資料表儲存或更新資料，就執行某種動作。"
+    },
+    {
+      "start": 169.63,
+      "end": 180.15,
+      "en": "In this case, we are simply going to format the name and slug string that is being inserted or updated in the category table to all lowercase.",
+      "zh": "這個例子很簡單，會將新增或更新到 category 資料表的 name 與 slug 字串，全部轉換成小寫。"
+    },
+    {
+      "start": 182.03,
+      "end": 186.75,
+      "en": "So we want to perform an action before insert and before update.",
+      "zh": "因此，我們想在新增之前，以及更新之前執行動作。"
+    },
+    {
+      "start": 187.07,
+      "end": 197.45,
+      "en": "So we're going to set up a a decorator event dot dot dot listen for.",
+      "zh": "我們會設定一個 @event.listens_for 裝飾器。"
+    },
+    {
+      "start": 198.49,
+      "end": 201.89,
+      "en": "And we're going to then specify the model.",
+      "zh": "接著指定模型，"
+    },
+    {
+      "start": 202.93,
+      "end": 204.21,
+      "en": "It's going to be category.",
+      "zh": "也就是 Category。"
+    },
+    {
+      "start": 204.53,
+      "end": 207.89,
+      "en": "And then we need to specify when the action needs to take place.",
+      "zh": "然後指定動作需要在哪個時點發生。"
+    },
+    {
+      "start": 207.89,
+      "end": 214.13,
+      "en": "So in this case it's going to be before insert okay.",
+      "zh": "這個例子是 before_insert。"
+    },
+    {
+      "start": 214.17000000000002,
+      "end": 217.45,
+      "en": "And let's do the same for update.",
+      "zh": "更新時也做相同設定。"
+    },
+    {
+      "start": 217.45,
+      "end": 219.73,
+      "en": "So before update.",
+      "zh": "也就是 before_update。"
+    },
+    {
+      "start": 221.09,
+      "end": 224.49,
+      "en": "So these decorators are going to be above a function.",
+      "zh": "這些裝飾器會放在函式上方。"
+    },
+    {
+      "start": 224.97,
+      "end": 233.21,
+      "en": "So these decorators tell SQL alchemy to call the function before inserting and before updating the category object.",
+      "zh": "它們告訴 SQLAlchemy，在新增與更新 Category 物件之前，呼叫這個函式。"
+    },
+    {
+      "start": 233.21,
+      "end": 239.49,
+      "en": "So let's create our function I'm going to call this lowercase category.",
+      "zh": "接著建立函式，我會把它叫做 lowercase_category"
+    },
+    {
+      "start": 241.53,
+      "end": 242.21,
+      "en": "Fields.",
+      "zh": "_fields。"
+    },
+    {
+      "start": 243.33,
+      "end": 249.05,
+      "en": "So this is going to be a simple function that will take the data that's being inserted or updated in",
+      "zh": "這是一個簡單函式，會取得即將新增或更新到"
+    },
+    {
+      "start": 249.05,
+      "end": 258.46,
+      "en": "the category table, and then format the data in the name and slug field to all lowercase.",
+      "zh": "category 資料表中的資料，再將 name 與 slug 欄位的內容，全部轉成小寫。"
+    },
+    {
+      "start": 260.46,
+      "end": 268.86,
+      "en": "This function will accept the mapper so the SQLAlchemy mapper object handles the category model.",
+      "zh": "函式會接收 mapper，也就是處理 Category 模型的 SQLAlchemy Mapper 物件。"
+    },
+    {
+      "start": 269.42,
+      "end": 270.46,
+      "en": "The connection.",
+      "zh": "還有 connection，"
+    },
+    {
+      "start": 271.18,
+      "end": 273.3,
+      "en": "So this is the database connection in use.",
+      "zh": "也就是目前使用的資料庫連線。"
+    },
+    {
+      "start": 273.5,
+      "end": 275.58,
+      "en": "And then the target.",
+      "zh": "以及 target，"
+    },
+    {
+      "start": 275.58,
+      "end": 279.54,
+      "en": "So that's the actual category instance being inserted or updated.",
+      "zh": "也就是實際上即將新增或更新的 Category 實例。"
+    },
+    {
+      "start": 281.06,
+      "end": 289.26,
+      "en": "So with the data that's being used to update a category or insert a new category, we are going to run a basic if statement.",
+      "zh": "對於這些要用來更新類別，或新增類別的資料，我們會執行一個基本 if 陳述式。"
+    },
+    {
+      "start": 289.26,
+      "end": 294.9,
+      "en": "So we're going to need to target in the target we want to access the name data.",
+      "zh": "需要透過 target，存取其中的 name 資料。"
+    },
+    {
+      "start": 295.58,
+      "end": 301.38,
+      "en": "So for that we want to target dot name equals.",
+      "zh": "因此，設定 target.name 等於，"
+    },
+    {
+      "start": 301.38,
+      "end": 305.7,
+      "en": "And that's going to be then target target dot name dot.",
+      "zh": "接著是 target.name，"
+    },
+    {
+      "start": 305.82,
+      "end": 317.14,
+      "en": "And then let's just use the lower function to convert the data that's been saved or updated in the name field to all lowercase.",
+      "zh": "再使用 lower()，將儲存或更新到 name 欄位的資料，全部轉成小寫。"
+    },
+    {
+      "start": 317.3,
+      "end": 319.46,
+      "en": "So we can do the same for the slug.",
+      "zh": "slug 也可以做相同處理。"
+    },
+    {
+      "start": 319.46,
+      "end": 323.64,
+      "en": "This is of course just a simple example of what you might like to do.",
+      "zh": "這當然只是你可能會想做的簡單範例。"
+    },
+    {
+      "start": 323.64,
+      "end": 326.28,
+      "en": "So let's go ahead and change the slug.",
+      "zh": "接著將這裡改成 slug。"
+    },
+    {
+      "start": 330.48,
+      "end": 331.04,
+      "en": "There we go.",
+      "zh": "這樣就好了。"
+    },
+    {
+      "start": 331.76,
+      "end": 337.6,
+      "en": "We will need to finally import the event, and we can probably do that from the quick.",
+      "zh": "最後還需要匯入 event，或許可以透過 Quick Fix。"
+    },
+    {
+      "start": 339.15999999999997,
+      "end": 339.84000000000003,
+      "en": "No we can't.",
+      "zh": "不行，沒辦法。"
+    },
+    {
+      "start": 339.88,
+      "end": 340.28,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 340.32,
+      "end": 341,
+      "en": "So let's go ahead.",
+      "zh": "我們就直接，"
+    },
+    {
+      "start": 341,
+      "end": 345.56,
+      "en": "And from SQL alchemy let's import event.",
+      "zh": "從 sqlalchemy 匯入 event。"
+    },
+    {
+      "start": 347.56,
+      "end": 348.48,
+      "en": "So where is.",
+      "zh": "至於，"
+    },
+    {
+      "start": 348.48,
+      "end": 355.56,
+      "en": "In the previous tutorial we saw an example of constraints being executed at the database level.",
+      "zh": "上一堂教學中，我們看過在資料庫層級執行限制條件的範例。"
+    },
+    {
+      "start": 355.56,
+      "end": 362.08,
+      "en": "This was just a simple example where we can apply application level constraints because it enforces",
+      "zh": "這堂只是個簡單範例，展示如何套用應用程式層級的限制，因為它會強制進行"
+    },
+    {
+      "start": 362.08,
+      "end": 371.08,
+      "en": "data transformation, in this case lowercase for the name and slug data within the application code before committing changes to the database.",
+      "zh": "資料轉換；這裡是在將變更提交到資料庫之前，由應用程式程式碼，將 name 與 slug 轉成小寫。"
+    },
+    {
+      "start": 371.52,
+      "end": 373.4,
+      "en": "It does not enforce this constraint.",
+      "zh": "它不會在"
+    },
+    {
+      "start": 373.44,
+      "end": 376.48,
+      "en": "That's important to remember at the database level.",
+      "zh": "資料庫層級強制套用這個限制，這一點很重要。"
+    },
+    {
+      "start": 377.2,
+      "end": 388.69,
+      "en": "What's important to remember is that if you do have multiple applications connecting and working with the data in your database, you need to make sure that if you are working at the application level,",
+      "zh": "如果有多個應用程式連接資料庫並操作資料，要記得：若採用應用程式層級的處理，"
+    },
+    {
+      "start": 388.69,
+      "end": 399.21,
+      "en": "that all the applications that connect to that database have the same setup to ensure that the data is consistently saved and updated in your database in this case.",
+      "zh": "就需要確認所有連接資料庫的應用程式，都有相同設定，才能確保資料一致地儲存與更新。"
+    },
+    {
+      "start": 400.73,
+      "end": 404.93,
+      "en": "Hopefully that's given you some insight into SQLAlchemy event listeners.",
+      "zh": "希望這讓你初步了解 SQLAlchemy 事件監聽器。"
+    },
+    {
+      "start": 405.13,
+      "end": 412.61,
+      "en": "To summarize, event listeners automate tasks in SQLAlchemy by hooking into life cycle events.",
+      "zh": "總結來說，事件監聽器透過掛接生命週期事件，在 SQLAlchemy 中自動執行工作。"
+    },
+    {
+      "start": 413.05,
+      "end": 421.53,
+      "en": "We typically use the event listener for for static listeners and the event listener function for dynamic events.",
+      "zh": "靜態監聽器通常使用 event.listens_for，動態事件則使用 event.listen 函式。"
+    },
+    {
+      "start": 421.77,
+      "end": 427.13,
+      "en": "They can be applied to our models, sessions, and database connections.",
+      "zh": "它們可以套用到模型、Session，以及資料庫連線。"
+    },
+    {
+      "start": 427.29,
+      "end": 433.01,
+      "en": "What's important to remember is that they don't enforce constraints at the database level.",
+      "zh": "重要的是，它們不會在資料庫層級強制套用限制條件。"
+    },
+    {
+      "start": 433.01,
+      "end": 435.05,
+      "en": "They work at the application level.",
+      "zh": "它們是在應用程式層級運作。"
+    },
+    {
+      "start": 435.05,
+      "end": 440.97,
+      "en": "So if you do have multiple applications connecting to your database, you need to remember to ensure",
+      "zh": "因此，如果有多個應用程式連接資料庫，就需要記得確認，"
+    },
+    {
+      "start": 440.97,
+      "end": 449.45,
+      "en": "to enforce these constraints on all applications connecting to the database if you are going to work at the application level.",
+      "zh": "所有連接資料庫的應用程式，都有套用這些限制條件，前提是你選擇在應用程式層級處理。"
+    }
+  ]
+}

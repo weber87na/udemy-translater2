@@ -1,0 +1,643 @@
+{
+  "courseId": "6450541",
+  "lectureId": "48879783",
+  "title": "Composable Queries",
+  "section": 7,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "83743757af95c0988c1dc067aad0f1d88654891c7fbf768dcafaebdb4176a833",
+  "cues": [
+    {
+      "start": 0.12,
+      "end": 3.04,
+      "en": "In the previous module we discussed class methods.",
+      "zh": "上一章討論了類別方法。"
+    },
+    {
+      "start": 3.04,
+      "end": 8.12,
+      "en": "So we're going to build upon that knowledge and discuss composable queries.",
+      "zh": "現在以那些知識為基礎，討論可組合的查詢。"
+    },
+    {
+      "start": 8.44,
+      "end": 18.08,
+      "en": "What I mean here by composable queries is that we're going to dynamically build complex SQL statements by chaining different query components.",
+      "zh": "所謂可組合查詢，是透過串接不同的查詢元件，動態建立複雜的 SQL 陳述式。"
+    },
+    {
+      "start": 18.6,
+      "end": 23.28,
+      "en": "So this approach can make queries more modular, readable and maintainable.",
+      "zh": "這種做法能讓查詢更模組化、更易讀，也更容易維護。"
+    },
+    {
+      "start": 24.16,
+      "end": 32.92,
+      "en": "Now, if we take a look through our database ERD within each table, within many tables we've added this is active flag.",
+      "zh": "查看資料庫 ERD，會發現我們在許多資料表中都加入了 is_active 標記。"
+    },
+    {
+      "start": 32.96,
+      "end": 41.32,
+      "en": "This is active field a Boolean field which will allow us to flag potentially whether the category should be included in results.",
+      "zh": "這個 is_active 布林欄位，可以標示例如某個分類是否應包含在結果中。"
+    },
+    {
+      "start": 41.4,
+      "end": 43.92,
+      "en": "So let's imagine we created a Christmas category.",
+      "zh": "假設我們建立一個聖誕節分類。"
+    },
+    {
+      "start": 44.32,
+      "end": 47.6,
+      "en": "Now we don't want that category to be active all year.",
+      "zh": "不希望這個分類全年都啟用。"
+    },
+    {
+      "start": 47.6,
+      "end": 53.28,
+      "en": "So we may set this to in is is active false until it gets nearer to Christmas.",
+      "zh": "因此，可以先設為 is_active=False，直到接近聖誕節。"
+    },
+    {
+      "start": 53.28,
+      "end": 57.32,
+      "en": "And then we can activate it by changing is active equals to true for example.",
+      "zh": "再例如改成 is_active=True，將它啟用。"
+    },
+    {
+      "start": 57.32,
+      "end": 60.68,
+      "en": "Or maybe we have some old categories that we're not using anymore.",
+      "zh": "或者有些舊分類已經不再使用。"
+    },
+    {
+      "start": 60.8,
+      "end": 63.97,
+      "en": "So we disable them or else we may be building a category.",
+      "zh": "就把它們停用；也可能正在建立一個分類，"
+    },
+    {
+      "start": 64.01,
+      "end": 67.85,
+      "en": "A new category, and we haven't finished populating it yet with other products.",
+      "zh": "新的分類還沒加入完整的商品。"
+    },
+    {
+      "start": 68.69,
+      "end": 71.09,
+      "en": "So we just disable that until it's ready.",
+      "zh": "就先停用，等準備好再啟用。"
+    },
+    {
+      "start": 71.09,
+      "end": 74.21000000000001,
+      "en": "So there's a number of number of different ways we can utilize is active.",
+      "zh": "因此，is_active 有許多不同的使用方式。"
+    },
+    {
+      "start": 74.77,
+      "end": 76.69,
+      "en": "Let's jump back into our models.",
+      "zh": "回到模型。"
+    },
+    {
+      "start": 76.93,
+      "end": 82.37,
+      "en": "And we are currently residing in the in the product model.",
+      "zh": "我們目前位於 Product 模型。"
+    },
+    {
+      "start": 82.57,
+      "end": 87.89,
+      "en": "So down the end here after the last class method, let's go ahead and create a new class method.",
+      "zh": "在這裡最後一個類別方法後面，再建立新的類別方法。"
+    },
+    {
+      "start": 88.37,
+      "end": 92.37,
+      "en": "And this time instead of returning results we're going to return.",
+      "zh": "這次不是直接傳回查詢結果，而是傳回，"
+    },
+    {
+      "start": 93.85,
+      "end": 97.57,
+      "en": "We're going to return a query or part of a query.",
+      "zh": "一個查詢，或查詢的一部分。"
+    },
+    {
+      "start": 97.85,
+      "end": 102.28999999999999,
+      "en": "So let's call this active query.",
+      "zh": "就叫作 active_query。"
+    },
+    {
+      "start": 102.77000000000001,
+      "end": 105.57,
+      "en": "And let's pass in CLS that's required.",
+      "zh": "傳入必要的 cls。"
+    },
+    {
+      "start": 106.45,
+      "end": 110.93,
+      "en": "And now we can build our statement that we want to return.",
+      "zh": "現在可以建立要傳回的陳述式。"
+    },
+    {
+      "start": 110.93,
+      "end": 115.57,
+      "en": "So that's going to equal select um in this case CLS.",
+      "zh": "設定為 select，這裡使用 cls。"
+    },
+    {
+      "start": 116.00999999999999,
+      "end": 124.15,
+      "en": "So that's referring to the product model and dot where And this is going to be close.",
+      "zh": "它指的是 Product 模型，再接 .where，條件使用 cls，"
+    },
+    {
+      "start": 125.23,
+      "end": 127.71,
+      "en": "A model product dot is active.",
+      "zh": "也就是 Product 模型的 is_active。"
+    },
+    {
+      "start": 127.71,
+      "end": 129.59,
+      "en": "So that's going to look very familiar.",
+      "zh": "這看起來應該很熟悉。"
+    },
+    {
+      "start": 129.59,
+      "end": 134.23,
+      "en": "If you've been watching this course and you have been following through the tutorial.",
+      "zh": "如果你一直跟著這門課和教學做下來。"
+    },
+    {
+      "start": 134.23,
+      "end": 139.87,
+      "en": "So this is just a simple select all from whatever model.",
+      "zh": "這只是簡單地從某個模型選取所有欄位。"
+    },
+    {
+      "start": 139.87,
+      "end": 150.07,
+      "en": "In this case it's going to be the product model where our product models or product table rows is active",
+      "zh": "這裡就是 Product 模型，要求 product 資料表各列的 is_active"
+    },
+    {
+      "start": 150.27,
+      "end": 151.63,
+      "en": "equals true.",
+      "zh": "等於 True。"
+    },
+    {
+      "start": 151.79,
+      "end": 159.03,
+      "en": "So it's going to select all from products where any record is active is set to true okay.",
+      "zh": "所以從 Product 選取 is_active=True 的紀錄。"
+    },
+    {
+      "start": 159.07,
+      "end": 161.95,
+      "en": "So that is our our query.",
+      "zh": "這就是查詢。"
+    },
+    {
+      "start": 162.39,
+      "end": 165.39,
+      "en": "And we simply now need to just return that.",
+      "zh": "現在只需要把它傳回。"
+    },
+    {
+      "start": 166.55,
+      "end": 170.67000000000002,
+      "en": "So now we have that set up anytime we want to filter out.",
+      "zh": "設定完成後，任何時候希望篩選，"
+    },
+    {
+      "start": 170.67000000000002,
+      "end": 176.27,
+      "en": "And we anytime we are running a query on in this case the product table.",
+      "zh": "也就是對這裡的 product 資料表執行查詢時，"
+    },
+    {
+      "start": 176.43,
+      "end": 183.04,
+      "en": "And we want to filter out and ensure that we only return products that are set to is active.",
+      "zh": "只想傳回 is_active 為 True 的商品，"
+    },
+    {
+      "start": 183.08,
+      "end": 187.6,
+      "en": "We could potentially utilize this to compose our query.",
+      "zh": "就可以利用它來組合查詢。"
+    },
+    {
+      "start": 188.48,
+      "end": 196.32,
+      "en": "So if we go back into our example here, let's utilize that now to build our query.",
+      "zh": "回到這個例子，利用它建立查詢。"
+    },
+    {
+      "start": 197.16,
+      "end": 199.8,
+      "en": "So let's bring that in.",
+      "zh": "把它拿過來。"
+    },
+    {
+      "start": 199.84,
+      "end": 200.76,
+      "en": "The class method in.",
+      "zh": "把類別方法加入。"
+    },
+    {
+      "start": 200.76,
+      "end": 202.36,
+      "en": "So that's going to be product.",
+      "zh": "所以是 Product。"
+    },
+    {
+      "start": 202.4,
+      "end": 203.72,
+      "en": "We just need to specify it.",
+      "zh": "只需要指定，"
+    },
+    {
+      "start": 203.72,
+      "end": 205.12,
+      "en": "So active query.",
+      "zh": "active_query。"
+    },
+    {
+      "start": 205.32,
+      "end": 210.4,
+      "en": "And essentially what we have there is our query set.",
+      "zh": "基本上，這裡就是查詢了。"
+    },
+    {
+      "start": 212.28,
+      "end": 215.84,
+      "en": "So we could quickly test that by executing that query.",
+      "zh": "可以快速執行，測試看看。"
+    },
+    {
+      "start": 216.28,
+      "end": 217.96,
+      "en": "So session execute as per normal.",
+      "zh": "和平常一樣，用 session.execute。"
+    },
+    {
+      "start": 217.96,
+      "end": 219.12,
+      "en": "And we use scalers.",
+      "zh": "再使用 scalars。"
+    },
+    {
+      "start": 219.36,
+      "end": 223.72,
+      "en": "And we're just going to print out the product name to see that we actually return something.",
+      "zh": "只印出商品名稱，確認有資料傳回。"
+    },
+    {
+      "start": 223.92000000000002,
+      "end": 226.56,
+      "en": "So let's just give that a go and see if that works.",
+      "zh": "試試看能不能運作。"
+    },
+    {
+      "start": 226.56,
+      "end": 232.68,
+      "en": "And that would just confirm the fact that we can use a class method to return part of a query.",
+      "zh": "這也能確認，我們可以用類別方法傳回查詢的一部分。"
+    },
+    {
+      "start": 232.92000000000002,
+      "end": 234.44,
+      "en": "So this is going to be eight.",
+      "zh": "這是第 8 個例子。"
+    },
+    {
+      "start": 235.76,
+      "end": 247.46,
+      "en": "So that should return all the products that or the products that the is active is set to true.",
+      "zh": "應該會傳回 is_active 設為 True 的所有商品。"
+    },
+    {
+      "start": 247.46,
+      "end": 250.78,
+      "en": "And of course, that looks like we've got some sort of error here.",
+      "zh": "當然，這裡看起來有某種錯誤。"
+    },
+    {
+      "start": 251.82,
+      "end": 253.18,
+      "en": "So we've done something wrong.",
+      "zh": "所以我們做錯了什麼。"
+    },
+    {
+      "start": 256.22,
+      "end": 258.82,
+      "en": "Okay, so I've noticed here that I'm not calling it correctly.",
+      "zh": "我注意到了，沒有正確呼叫它。"
+    },
+    {
+      "start": 258.82,
+      "end": 260.22,
+      "en": "So I need the parentheses here.",
+      "zh": "這裡需要括號。"
+    },
+    {
+      "start": 260.22,
+      "end": 260.74,
+      "en": "Right.",
+      "zh": "對。"
+    },
+    {
+      "start": 260.94,
+      "end": 262.94,
+      "en": "So let's try that out again.",
+      "zh": "再試一次。"
+    },
+    {
+      "start": 263.74,
+      "end": 266.26,
+      "en": "This time it should be successful.",
+      "zh": "這次應該會成功。"
+    },
+    {
+      "start": 266.58,
+      "end": 267.18,
+      "en": "There we go.",
+      "zh": "果然如此。"
+    },
+    {
+      "start": 267.34,
+      "end": 269.14,
+      "en": "So you can see what we have returned.",
+      "zh": "可以看到，傳回的"
+    },
+    {
+      "start": 269.18,
+      "end": 277.22,
+      "en": "Here is all of the products that is set to true.",
+      "zh": "是所有設定為 True 的商品。"
+    },
+    {
+      "start": 277.22,
+      "end": 278.65999999999997,
+      "en": "Now we can test that.",
+      "zh": "可以再測試一下。"
+    },
+    {
+      "start": 278.94,
+      "end": 280.7,
+      "en": "Let's go into our products here.",
+      "zh": "進入商品資料。"
+    },
+    {
+      "start": 281.06,
+      "end": 282.74,
+      "en": "And let's just make sure.",
+      "zh": "確認，"
+    },
+    {
+      "start": 283.22,
+      "end": 289.82,
+      "en": "So the iPhone is not included in this list because it is set to is active false.",
+      "zh": "iPhone 沒包含在清單，因為 is_active 設為 False。"
+    },
+    {
+      "start": 290.14,
+      "end": 293.5,
+      "en": "And you can see that hasn't been included in the list.",
+      "zh": "可以看到，清單確實沒有它。"
+    },
+    {
+      "start": 293.5,
+      "end": 298.02,
+      "en": "So let's just set that to true just to confirm really a sanity check.",
+      "zh": "先改成 True，做個簡單確認。"
+    },
+    {
+      "start": 298.38,
+      "end": 303.23,
+      "en": "So if we run that again this time it should now be included in the list returned.",
+      "zh": "重新執行，這次應該包含在傳回清單中。"
+    },
+    {
+      "start": 303.23,
+      "end": 303.87,
+      "en": "And it is.",
+      "zh": "確實有了。"
+    },
+    {
+      "start": 304.43,
+      "end": 314.39,
+      "en": "So we definitely have now a way of potentially creating queries, setting up queries within our product",
+      "zh": "因此，現在有一種方式，能在 Product"
+    },
+    {
+      "start": 314.39,
+      "end": 318.75,
+      "en": "model, which we can then utilize within our code.",
+      "zh": "模型中建立、設定查詢，再於程式碼中使用。"
+    },
+    {
+      "start": 319.59,
+      "end": 323.95,
+      "en": "Now, of course, what we can also do is we can now extend this.",
+      "zh": "當然，現在也可以繼續延伸。"
+    },
+    {
+      "start": 324.63,
+      "end": 328.11,
+      "en": "So remember what we're returning isn't a an object.",
+      "zh": "記得，我們傳回的並不是資料物件，"
+    },
+    {
+      "start": 328.39,
+      "end": 332.75,
+      "en": "It is essentially a a query statement or part of a query statement.",
+      "zh": "本質上是查詢陳述式，或查詢陳述式的一部分。"
+    },
+    {
+      "start": 332.75,
+      "end": 334.99,
+      "en": "So we can extend like we would do.",
+      "zh": "所以可以像平常一樣擴充。"
+    },
+    {
+      "start": 334.99,
+      "end": 344.31,
+      "en": "So we can further select and then we can say product let's go for product name is or let's go for product price.",
+      "zh": "例如進一步 select，再指定 Product，改成商品名稱，或者用商品價格。"
+    },
+    {
+      "start": 344.90999999999997,
+      "end": 349.55,
+      "en": "Product price is more than say a thousand.",
+      "zh": "商品價格大於 1000。"
+    },
+    {
+      "start": 352.47,
+      "end": 355.55,
+      "en": "So what we've done here is we have.",
+      "zh": "所以這裡的做法是，"
+    },
+    {
+      "start": 357.71,
+      "end": 364.96,
+      "en": "Extended our initial query with this additional select.",
+      "zh": "透過額外的 select 延伸原本查詢。"
+    },
+    {
+      "start": 365.72,
+      "end": 367.2,
+      "en": "Now I was just trying to confuse you there.",
+      "zh": "這裡只是刻意讓你困惑一下。"
+    },
+    {
+      "start": 367.24,
+      "end": 369.4,
+      "en": "Of course we cannot chain select.",
+      "zh": "當然，我們不能這樣串接 select。"
+    },
+    {
+      "start": 369.92,
+      "end": 372.36,
+      "en": "And that was really the point that I was trying to make here.",
+      "zh": "這正是想強調的重點。"
+    },
+    {
+      "start": 372.36,
+      "end": 375.92,
+      "en": "So select cannot be changed in this case.",
+      "zh": "在這個情況下，select 不能這樣串接。"
+    },
+    {
+      "start": 375.92,
+      "end": 378.8,
+      "en": "And of course we are trying to use a where here in actual fact.",
+      "zh": "實際上，這裡應該使用 where。"
+    },
+    {
+      "start": 378.84,
+      "end": 379.08,
+      "en": "Right.",
+      "zh": "對。"
+    },
+    {
+      "start": 379.12,
+      "end": 384.92,
+      "en": "So to extend so by using a where that obviously extends our query.",
+      "zh": "使用 where 延伸，顯然就能擴充查詢。"
+    },
+    {
+      "start": 385.08,
+      "end": 391.12,
+      "en": "And of course now we return all the products where the price is more than 1000.",
+      "zh": "現在會傳回所有價格大於 1000 的商品。"
+    },
+    {
+      "start": 391.4,
+      "end": 394.72,
+      "en": "And of course the product must be active.",
+      "zh": "而且商品必須是啟用狀態。"
+    },
+    {
+      "start": 396,
+      "end": 406.8,
+      "en": "So what we have here is a scenario where we will potentially want to run a lot of queries, but only on products that are set to active.",
+      "zh": "因此，這裡的情境是，我們可能經常要執行各種查詢，但只針對啟用的商品。"
+    },
+    {
+      "start": 406.84000000000003,
+      "end": 415.88,
+      "en": "Typically, if we are going to show products to customers or perform any operations on products that customers will see, we want to make sure that our products are active.",
+      "zh": "通常，要向顧客顯示商品，或執行顧客會看到的商品相關操作時，都要確保商品已啟用。"
+    },
+    {
+      "start": 416.24,
+      "end": 419.36,
+      "en": "Else potentially they are set to active.",
+      "zh": "否則，商品可能被設為 is_active，"
+    },
+    {
+      "start": 419.36,
+      "end": 422.48,
+      "en": "False because they may be temporary or unavailable.",
+      "zh": "False，因為暫時不可用。"
+    },
+    {
+      "start": 422.52,
+      "end": 424.06,
+      "en": "We may not have any stock.",
+      "zh": "可能沒有庫存。"
+    },
+    {
+      "start": 424.06,
+      "end": 427.86,
+      "en": "We may not want to show those products yet to the to the customer.",
+      "zh": "也可能還不想向顧客顯示那些商品。"
+    },
+    {
+      "start": 428.14,
+      "end": 432.06,
+      "en": "So any operations we perform typically we don't want to include those products.",
+      "zh": "所以一般執行操作時，不希望包含它們。"
+    },
+    {
+      "start": 432.06,
+      "end": 435.62,
+      "en": "So this is just an example of how we can filter those out.",
+      "zh": "這只是示範如何將它們篩除。"
+    },
+    {
+      "start": 435.66,
+      "end": 438.86,
+      "en": "Of course, that isn't the only use case of something like this.",
+      "zh": "當然，這並不是唯一的使用情境。"
+    },
+    {
+      "start": 438.9,
+      "end": 448.7,
+      "en": "You can see that we can set up parts of queries or queries, simple queries that we want to utilize in our application in multiple instances.",
+      "zh": "可以看到，我們能建立查詢的一部分，或簡單查詢，在應用程式的多個地方使用。"
+    },
+    {
+      "start": 449.5,
+      "end": 456.42,
+      "en": "We've seen how they can be easily dropped into the application to be utilized or potentially extended.",
+      "zh": "也看到如何輕鬆放進應用程式，直接使用或進一步延伸。"
+    },
+    {
+      "start": 458.7,
+      "end": 462.22,
+      "en": "So there we have it, a basic example of composable queries.",
+      "zh": "這就是可組合查詢的基本例子。"
+    },
+    {
+      "start": 462.22,
+      "end": 471.46,
+      "en": "We've seen in this tutorial that in actual fact, we can define our query statements within our models and they can be utilized anywhere within our application.",
+      "zh": "這堂課看到，我們能在模型內定義查詢陳述式，並在應用程式任何地方使用。"
+    },
+    {
+      "start": 471.46,
+      "end": 478.82,
+      "en": "But not only that, we can set it so that they can be extendable, making it more flexible in how we",
+      "zh": "不僅如此，還可以讓它們能夠擴充，使我們在"
+    },
+    {
+      "start": 478.82,
+      "end": 483.66,
+      "en": "can create, build and utilize queries within our application.",
+      "zh": "建立、組合和使用查詢時更有彈性。"
+    }
+  ]
+}

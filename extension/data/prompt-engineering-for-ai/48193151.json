@@ -1,0 +1,331 @@
+{
+  "courseId": "5238734",
+  "lectureId": "48193151",
+  "title": "Parallelization - Coding",
+  "section": 11,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "d58fb5bdf0710d439f37256dd218efb7d6b8493aa455124d8406055a13cf772d",
+  "cues": [
+    {
+      "start": 0,
+      "end": 0.9,
+      "en": "-: Hey, welcome back.",
+      "zh": "嗨，歡迎回來。"
+    },
+    {
+      "start": 0.9,
+      "end": 4.47,
+      "en": "And in this video we're gonna have a look at a technique called parallelization.",
+      "zh": "這支影片會介紹平行處理。"
+    },
+    {
+      "start": 4.47,
+      "end": 7.65,
+      "en": "This is basically where you have some prompt inputs.",
+      "zh": "基本上，先有一些提示詞輸入。"
+    },
+    {
+      "start": 7.65,
+      "end": 10.2,
+      "en": "You send that out to multiple LLM call providers.",
+      "zh": "再送到多個大型語言模型呼叫端。"
+    },
+    {
+      "start": 10.2,
+      "end": 19.8,
+      "en": "So in this example we've got one, two, three call providers, which are happening in parallel, and then we're using an LLM or some type of functional aggregator to aggregate these results",
+      "zh": "這個範例有一、二、三個呼叫，會平行進行，再用大型語言模型或某種彙整函式整合結果。"
+    },
+    {
+      "start": 19.8,
+      "end": 21.72,
+      "en": "and then producing a output.",
+      "zh": "最後產生輸出。"
+    },
+    {
+      "start": 21.72,
+      "end": 33.48,
+      "en": "So good examples of these is where you're like asking an LLM to generate multiple answers and then synthesizing a new answer, or reviewing a piece of code for both security vulnerabilities and stylistic improvements",
+      "zh": "例如，讓大型語言模型產生多個答案，再綜合成新答案；或同時從安全漏洞與程式風格改善兩個方向。"
+    },
+    {
+      "start": 33.48,
+      "end": 34.56,
+      "en": "at the same time.",
+      "zh": "審查同一段程式碼。"
+    },
+    {
+      "start": 34.56,
+      "end": 42.69,
+      "en": "Or maybe analyzing some text for emotional tone, intent, and potential biases, with each aspect handled by a different dedicated LLM.",
+      "zh": "也可以分析文字的情緒語氣、意圖與潛在偏見，每個面向交給不同的專用大型語言模型。"
+    },
+    {
+      "start": 42.69,
+      "end": 47.82,
+      "en": "So firstly, we're gonna import both OpenAI, Pydantic, and also nest-asyncio.",
+      "zh": "首先匯入 OpenAI、Pydantic，以及 nest_asyncio。"
+    },
+    {
+      "start": 47.82,
+      "end": 53.49,
+      "en": "We are using Nest-asyncio here because we're gonna run some async code inside of the Jupyter notebook.",
+      "zh": "使用 nest_asyncio，是因為要在 Jupyter notebook 裡執行非同步程式碼。"
+    },
+    {
+      "start": 53.49,
+      "end": 62.1,
+      "en": "We also are importing Asyncio, the OS package, typing for literal, a pedantic base model, and an Async OpenAI client.",
+      "zh": "也匯入 asyncio、os、typing 的 Literal、Pydantic 的 BaseModel，以及 AsyncOpenAI client。"
+    },
+    {
+      "start": 62.1,
+      "end": 64.8,
+      "en": "Then you'll just need to update your OpenAI key here.",
+      "zh": "再更新這裡的 OpenAI 金鑰。"
+    },
+    {
+      "start": 64.8,
+      "end": 67.8,
+      "en": "And then we also have the client and the model that we'll be using.",
+      "zh": "另外設定 client 和要使用的模型。"
+    },
+    {
+      "start": 67.8,
+      "end": 70.28999999999999,
+      "en": "So I'm just gonna run all these imports.",
+      "zh": "先執行這些匯入。"
+    },
+    {
+      "start": 70.28999999999999,
+      "end": 80.37,
+      "en": "Now, the first thing that we're gonna do is we're gonna have a LLM analyze the decision of what we're currently doing and deciding and helping with our future direction.",
+      "zh": "首先，讓大型語言模型分析我們目前的決策，並協助判斷未來方向。"
+    },
+    {
+      "start": 80.37,
+      "end": 83.01,
+      "en": "So think of business coach or an executive coach.",
+      "zh": "可以想成商業教練或高階主管教練。"
+    },
+    {
+      "start": 83.01,
+      "end": 93,
+      "en": "The way that we're gonna do that is we're gonna have a function called analyze decision, and then we're gonna put a role, which is a string, and we're also gonna have the context,",
+      "zh": "做法是建立 analyze_decision 函式，接收 str 型別的 role，以及 context。"
+    },
+    {
+      "start": 93,
+      "end": 94.41,
+      "en": "which will be a string.",
+      "zh": "context 也是 str。"
+    },
+    {
+      "start": 94.41,
+      "end": 96.663,
+      "en": "And then what this will return is a string.",
+      "zh": "傳回值為 str。"
+    },
+    {
+      "start": 97.83,
+      "end": 100.2,
+      "en": "We're also gonna have an aggregator function.",
+      "zh": "另外建立彙整函式。"
+    },
+    {
+      "start": 100.2,
+      "end": 110.94,
+      "en": "We're going to call this aggregate to a final answer, which is going to take a roll of string, context of string, and a list of answers,",
+      "zh": "命名為 aggregate_to_final_answer，接收 str 型別的 role、str 型別的 context，以及一份答案清單。"
+    },
+    {
+      "start": 110.94,
+      "end": 114.39,
+      "en": "which have previously happened before, and it's going to return a string.",
+      "zh": "也就是先前產生的答案，最後傳回 str。"
+    },
+    {
+      "start": 114.39,
+      "end": 122.34,
+      "en": "Now we're also gonna have a entry point into this, which will be an async def main function, and we're just gonna put pass there for now.",
+      "zh": "再建立進入點 async def main，目前先寫 pass。"
+    },
+    {
+      "start": 122.34,
+      "end": 124.59,
+      "en": "So let's work on the analyze decision.",
+      "zh": "先來處理 analyze_decision。"
+    },
+    {
+      "start": 124.59,
+      "end": 128.52,
+      "en": "So we're gonna have a prompt, and our prompt is gonna be an F-string.",
+      "zh": "建立 prompt，使用 f-string。"
+    },
+    {
+      "start": 129.93,
+      "end": 132.33,
+      "en": "And inside of our prompt, you're gonna say you, are a role.",
+      "zh": "在提示詞裡寫：你是一位指定角色。"
+    },
+    {
+      "start": 132.33,
+      "end": 133.47,
+      "en": "Who's analyzing the decision?",
+      "zh": "負責分析這項決策。"
+    },
+    {
+      "start": 133.47,
+      "end": 135.6,
+      "en": "The context is the context.",
+      "zh": "上下文如下，並填入 context。"
+    },
+    {
+      "start": 135.6,
+      "end": 144.5,
+      "en": "We're gonna say you are analyzing the potential for a user and helping them like a career coach.",
+      "zh": "再說明：你正在分析使用者的潛力，像職涯教練一樣協助他。"
+    },
+    {
+      "start": 146.88,
+      "end": 149.02,
+      "en": "Then we're gonna set up our chat response",
+      "zh": "接著設定聊天回應。"
+    },
+    {
+      "start": 151.65,
+      "end": 157.64,
+      "en": "and we're going use the await client.beta.chat completions.pass.",
+      "zh": "使用 await client.beta.chat.completions.parse。"
+    },
+    {
+      "start": 159.87,
+      "end": 165.18,
+      "en": "We're gonna pass in the model and the messages, and then we're gonna return the content.",
+      "zh": "傳入 model 和 messages，再傳回 content。"
+    },
+    {
+      "start": 165.18,
+      "end": 169.82999999999998,
+      "en": "Now for the aggregation, we're gonna do something similar, but we now have the answers.",
+      "zh": "彙整部分也類似，不過現在有了多份答案。"
+    },
+    {
+      "start": 169.82999999999998,
+      "end": 175.12,
+      "en": "So we'll say this is the context, the answers are, and then we'll say",
+      "zh": "所以說明：以下是上下文，以下是各個答案。"
+    },
+    {
+      "start": 177.32999999999998,
+      "end": 187.083,
+      "en": "in some, or we'll say here, your job is to aggregate the answers and to provide a final answer.",
+      "zh": "你的工作是彙整答案，並提供最終答案。"
+    },
+    {
+      "start": 188.88,
+      "end": 191.58,
+      "en": "And then what we need to do is then put, use this prompt.",
+      "zh": "接著要使用這份提示詞。"
+    },
+    {
+      "start": 191.58,
+      "end": 193.47,
+      "en": "So we're then gonna use that prompt.",
+      "zh": "在這裡帶入提示詞。"
+    },
+    {
+      "start": 193.47,
+      "end": 199.17000000000002,
+      "en": "After that, then we are going to have a function in main, which is gonna provide some context.",
+      "zh": "之後在 main 函式提供一些上下文。"
+    },
+    {
+      "start": 199.17000000000002,
+      "end": 201.3,
+      "en": "So they're looking for a job.",
+      "zh": "例如，這個人正在找工作。"
+    },
+    {
+      "start": 201.3,
+      "end": 205.32,
+      "en": "The role is career coach, and we're gonna add some additional context here.",
+      "zh": "角色是職涯教練，再加入其他背景。"
+    },
+    {
+      "start": 205.32,
+      "end": 215.54,
+      "en": "So for example, like they currently have Next.js experience for two years and SQL experience for three years.",
+      "zh": "例如，目前有兩年 Next.js 經驗，以及三年 SQL 經驗。"
+    },
+    {
+      "start": 216.54,
+      "end": 223.95,
+      "en": "They are thinking about whether to apply to a SQL role or a Next.js role.",
+      "zh": "他正在考慮應徵 SQL 職位，還是 Next.js 職位。"
+    },
+    {
+      "start": 223.95,
+      "end": 228.03,
+      "en": "And then we also then need to specifically run our main function.",
+      "zh": "接著需要實際執行 main。"
+    },
+    {
+      "start": 228.03,
+      "end": 234.543,
+      "en": "So rather than just running it like this, we are going to use asyncio.run main.",
+      "zh": "不要直接這樣呼叫，而是使用 asyncio.run(main())。"
+    },
+    {
+      "start": 235.92000000000002,
+      "end": 247.44,
+      "en": "And then what's happening here is we have a context, we have a role, and then we are using asyncio.gather to basically run three LLM calls in parallel.",
+      "zh": "這裡提供 context 和 role，再透過 asyncio.gather，平行執行三次大型語言模型呼叫。"
+    },
+    {
+      "start": 247.44,
+      "end": 255.06,
+      "en": "And then once all of those come back, we are then aggregating all of those answers into a final answer and printing that out.",
+      "zh": "等全部傳回後，再將答案彙整成最終答案，並印出。"
+    },
+    {
+      "start": 255.06,
+      "end": 264.27,
+      "en": "So the idea here is that you have a series of steps that are being run in parallel, not sequentially, and then you take the outputs of all of those",
+      "zh": "概念是，這些步驟以平行方式執行，而不是依序執行，然後取得所有輸出。"
+    },
+    {
+      "start": 264.27,
+      "end": 267.87,
+      "en": "and you aggregate that with another LM or another function.",
+      "zh": "再交給另一個大型語言模型或其他函式彙整。"
+    },
+    {
+      "start": 267.87,
+      "end": 275.01,
+      "en": "And you can see here it's decided some information here and giving us some aggregated and synthesized response.",
+      "zh": "這裡可以看到，它做出一些判斷，並提供彙整與綜合後的回應。"
+    },
+    {
+      "start": 275.01,
+      "end": 284.27,
+      "en": "So the idea here is that you're really trying to do lots of separate tasks in parallel and then synthesize those into a final output with another LLM.",
+      "zh": "所以主要目標是平行進行多項獨立任務，再用另一個大型語言模型綜合成最終輸出。"
+    },
+    {
+      "start": 284.27,
+      "end": 293.90999999999997,
+      "en": "In the next video, we'll have a look at how we can use LLMs to be orchestration workers and to dynamically create tasks at runtime, which will then be handled and executed.",
+      "zh": "下一支影片會介紹如何讓大型語言模型擔任協調者，在執行時動態建立任務，再交給工作者處理與執行。"
+    },
+    {
+      "start": 293.90999999999997,
+      "end": 295.65999999999997,
+      "en": "Cool. I'll see you in the next one.",
+      "zh": "好，我們下一堂見。"
+    }
+  ]
+}

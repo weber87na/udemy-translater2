@@ -1,0 +1,41 @@
+# 翻譯審閱：Manage spatial data with Microsoft SQL Server
+Codex直接台灣繁中；無Google/iAI/其他翻譯API；不執行課程安裝、SQL、資料刪改或查詢。時間軸/sourceHash/來源檔不改。
+- sequel/askwell/Eskil→SQL、genius/G-I--/Jiah→GIS由標題及反覆資料庫/GIS脈絡校譯；geometry幾何、spatial空間、nearestneighbor最近鄰、variogram變異函數圖。
+- 7464094保留錄影時SQLServer2012Express與WindowsAuthentication，52原900或600MB不選一個假確定值；帳戶名稱MSSQL$片段不猜電腦特有後綴。
+- 7464964:10DOD aka為備份檔口述不清，不猜完整副檔名，保留Annapolis備份；9資料夾SQL_Server_Training依清楚SQLserver underscoretraining口述正常化，未實際存取。FIRM與CA依同句完整展開，不臆補資料。
+- 7465024全課概覽是地理/資料庫教學，不依現行產品資訊改寫舊課；肥胖州資料只是分析例，不提供醫療建議。
+
+- 7468704:17–30Express功能/單CPU/記憶體/併發與商業限制為舊課講師說法，未查核或當成現行產品建議；25的24GB原數保留。73Radian Studio依可辨口述，不改新產品名；88ST展開spatialtransform與後堂spatialtype不同，兩者保留明確講師敘述。98–108為講師引用他人反對SQL的意見，不當我們本身結論。初稿118/117被assert攔截未存，82–83多斷一句重對齊為117/117。
+- 7468898:14/19ANSI1986/ISO1987是原課內容；22九成可移植/54三十年/61銀行近100%/64OracleSQLServer等是講師概括觀點，未成現況統計；45不是programminglanguage照講師區分，未改定義。158分區a in a辨識不清以可辨A保留，165X500/X清楚；133155筆/159777筆原值保留。初稿171/170被assert攔截未存，122/123分行多一列，最終使用明確cueID逐筆對齊170/170。
+
+- 7471640:30/33/99總價值欄位FM/TTL/VL前綴多變不猜完整SQL識別字；35房貸欄名同理保留功能，AccountId/geometry/acres清楚。80口述4.45與83/85的45%及90.45不一致，以後文明確門檻.45並明示首處ASR不清。138/139別名拼字不清，不造別名，執行由140結果明確。162原AB缺同堂明確AE證據，待最終QA保留原AB。117變異係數解釋/價值高因果為講師說法，不以統計常識改寫。
+- 7471690:22OR landuse not equal與23residential同堂矛盾，完整保留口述不強改否定；大於/小於/<=由逐步變更保留，不將23混亂比較式拼成可執行SQL。19口述1200/24 12000保留。
+
+- 同堂即時QA修復7471640:162初稿不應猜AB為AE，已恢復原AB；91none of these原說保留，未自行加「不符合條件」限制來替講師修邏輯。
+
+- 7472446:14第三到第五但長度2、27從1再5共6字元與28–29改4得到solo矛盾，保留原講師算錯且標示；15CATHE、16Catherine/Cathedral、26字串片段非完整街名，不猜所有原名。73樣式欄名DCSTYL等多變，不補完整識別字；CHARINDEX第2參數找第1/找不到0/97>0保留，92第四→十四自我更正保留。
+- 7472468:18TRADAT來源清楚，但49新日期欄名TRANDT/trenddate多種變體不猜完整SQL；21/22日期19930401/19980825/20070608保留。56九月3與58九月→六月3原口述不一皆標示；99先2007後2017-07-31也保留，不造唯一SQL常數。DATEDIFF日期順序決定正負/區間year與15months例完整保留；66『2000 to』依後文July3辨識2002年，未從現況改年。
+
+- 7478124:12ODBC依10–11明確OpenGeospatialConsortium/geometry方法名校譯OGC；16先geometry後同句boolean的自我更正保留；STIntersects回bit與STIntersection回geometry全堂反覆清楚區分。113/116把不相交結果稱null（可能其實EMPTY）保留為講師說法。132縣名Rundell不猜全名，155一千incidents精確數不明不造；165分區代碼easily不猜AE。434筆、32秒/不到1秒照原。
+- 7482722:44原70percent但27/28/36/39/41/43明確17且同一OR條件，因此校譯17，不是依常識改數。89A/90AE分區不一致標明。61–62comma join=sequentialsearch/slowest為講師說法，不當現行SQL優化規則。21肥胖欄名B_1995/V_1995來源口述變動，不猜完整SQL識別字。
+
+- 7482830:20–21/37–42土地描述欄名ASR多變且價值欄比住宅為原口誤，不拼造整段for-loop。32各分類筆數保留，66acres卻稱squaremeters照講師標明，11480分區不猜AE。UnionAggregate是幾何聯集/可多部分，與SUM/AVG概念類比、GROUPBY兩欄/欄位函式結果分組完整；152類別代號不清不猜製造業/空白。
+- 7482990:30–34門檻1..100000、100001..500000與乘1.07/1.09/1.11完整；37parks與23/36AccountId/地產價值脈絡明顯辨識錯，標明源字並用地籍；40數字51,500/11,500/67,000破碎不擅自推導更正。CASE..WHEN..THEN..ELSE..END都翻出。
+
+- 7483282:24原obesity/average依20明確standarddeviation/average校譯，不把變異係數翻成比例除自己。26two records但同句samecolumns/27Year+CV清楚是兩欄，校譯欄。2009/2000/1995的資料為原課歷史分析，26.5%、標準差約6%、38/46of48/7三次等值均保留，不當現行健康統計。102–105把BETWEEN類比嚴格>12/<16，與端點包含標準語義可能不同，明示講師類比不改為>=/<=。UNIONALL結果欄數同、IN子查詢vs寫死OR、三年代TOP10出現次數完整保留，不造州縮寫欄名。
+
+- 7483504泳池新表名parcelwithpools/Poolesparcelswith多變，不造完整CREATE/DROP命令及實際新表名；30geometrycol別名champions/challenge不可辨不猜；63Regular...specialistU按上下文只保留一般/空間SQL說明。INSERT先AccountId、UPDATE10、子查詢C按AccountId更新geometry/name、DELETEownerM32列、DROPtable的不同效果完整保留。所有SQL只是字幕未執行。
+- 7484302Touches鄰接、selfjoinA/B先錯取NY後改B.Name、Buffer零/1000/10000/30000/200000與Contains完全包含、Intersects部分相交與Distance精確區分；154300feet/162166300meters不一，均明示原口述不偷偷換算；138距離皆meters為當時投影資料範例敘述，不以常識加新SRID設定。103–115操作重寫破碎，不補造A/B完整公式，只依116–119明確結果譯查詢流程。
+- 7484472UnionAll僅串接結果表，與前堂UnionAggregate幾何聯集不同；STBoundary/質心/STConvexHull/起終點/STX/STY完整保留。SRID2248（兩次明說）與2796（一次）照口述，不猜改州資料SRID；SQLServer不重投影是來源歷史教學主張，未驗證現行規格。
+
+- 7499624標題NearestNeighborIndex但實作平均最近鄰距離，不造期待距離或ClarkEvans比值。21/35換算乘數0.12362/0.0062明顯可疑但來源沒明確正確值，照原數標示，不改0.000621...；54–65公園.63/.73/mean.669、71城市41.5mi保留。城市地名Edenton/Eatontown/in town多變，不猜拼字；37排除自己名稱相同完整。
+- 7499868Huff模型：33–42先口述乘distance而59–61清楚attraction*(1/distance²)，保留前段口述並以後段明確說反距離權重；alpha忽略/beta2/+1避零/339customers/29+20+51與224/303例保留。134第二storeday不猜A，D400000/另一家396000保留，114原617000也不改成新值。
+- 7502008半變異數口述24平均差/2可能漏平方，原文沒說square，不補完整統計公式。51positive relationship與差異隨距離增大是講師解釋，保留不重寫成統計教科書。距離50mi級距、100mi差4–5days、500mi轉隨機均為原課資料觀察，未查核或當普遍氣候定律。
+
+- 7502012Crisfield由15/17明確拼字校譯前文Chrisfield，18Leider由洪水模型/高程資料脈絡校譯LiDAR，不造原始檔案路徑/戶號。GridCode>6代表至少2feet為這份資料映射，不改成水深<2；第一次COUNT16498但全鎮約2000→DISTINCT276完整保留，去重AccountId+價值+土地類別避免SUM重複。79口述sumfield破碎只說可辨加總意義不造整段SQL。MAXGridCode個別戶號例保留，未實際查戶號/災害資訊。
+- 7499500gisadvisor.com/artlembo.com兩網址依清楚字母口述，不訪問、不替講師發訊息或買課；30veryhappy/streamsinuniversity無法確定，不猜variogram/學校名，保留工作坊範例可辨內容。原始語音辨識局部疑點均有記錄，整體可靠完成。
+
+## 完成
+全22影片2348句已逐堂完整讀英文上下文並直接翻譯。原始VTT、work、sourceHash與時間軸未修改。等待正式build/check及逐章語意QA，文章另列不假造字幕。
+
+- 主代理全課已直接讀完且另做7章、全部22影片62個唯一雙語抽樣，否定/長句/末句均核對。最終7471640:48恢復講師所稱percentprofitability，不用模糊比率掩蓋原課錯稱；0原始修改、0翻譯API、0實際軟體/SQL操作。重新build/check sqlserver-spatial-v2。

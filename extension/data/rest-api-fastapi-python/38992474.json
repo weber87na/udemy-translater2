@@ -1,0 +1,535 @@
+{
+  "courseId": "5459810",
+  "lectureId": "38992474",
+  "title": "Identifying logs from the same request: Correlation ID",
+  "section": 6,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "37fdfb82acc1b9296df14af08070f61a87f4344808174e45f0f75055a91fef28",
+  "cues": [
+    {
+      "start": 0.826,
+      "end": 2.236,
+      "en": "Hi, and welcome back.",
+      "zh": "嗨，歡迎回來。"
+    },
+    {
+      "start": 2.246,
+      "end": 9.666,
+      "en": "In this video, we're going to look at how we can tell that multiple logs have been generated from the same user request.",
+      "zh": "這支影片來看如何判斷多筆日誌來自同一個使用者請求。"
+    },
+    {
+      "start": 10.538,
+      "end": 20.41,
+      "en": "Earlier on in the course, I mentioned that when multiple users are making requests, you may not be able to tell which logs belong to which execution path.",
+      "zh": "前面提過，多個使用者發出請求時，可能無法知道哪些日誌屬於哪條執行路徑。"
+    },
+    {
+      "start": 20.76,
+      "end": 28.64,
+      "en": "So for example, if you have two users making requests at the exact same time, you may see creating post twice in a row.",
+      "zh": "例如兩個使用者同時發出請求，可能連續看到兩次「建立貼文」。"
+    },
+    {
+      "start": 28.97,
+      "end": 36.678,
+      "en": "So two info levels of creating post immediately, followed by two debug logs of inserting into the posts table.",
+      "zh": "也就是先連續兩則建立貼文的 INFO，接著兩則新增到 posts 資料表的 DEBUG。"
+    },
+    {
+      "start": 36.988,
+      "end": 44.393,
+      "en": "And you're not going to be able to tell whether the first info or the second info go with the first debug or the second debug.",
+      "zh": "你無法判斷第一則或第二則 INFO，對應第一則還是第二則 DEBUG。"
+    },
+    {
+      "start": 45.143,
+      "end": 54.743,
+      "en": "So we're going to fix that in this video so that whenever you have multiple logs being printed out, you can tell they're all from the same user request.",
+      "zh": "這支影片就來解決，讓多筆日誌印出時，能判斷它們來自同一個使用者請求。"
+    },
+    {
+      "start": 55.653,
+      "end": 57.763,
+      "en": "To do that, we need a new requirement.",
+      "zh": "為此需要新增相依套件。"
+    },
+    {
+      "start": 58.163,
+      "end": 59.536,
+      "en": "Let me hide this console for now.",
+      "zh": "先隱藏主控台。"
+    },
+    {
+      "start": 60.066,
+      "end": 63.726,
+      "en": "And that is asgi-correlation-id.",
+      "zh": "套件是 asgi-correlation-id。"
+    },
+    {
+      "start": 64.54,
+      "end": 70.075,
+      "en": "And then we bring back the terminal and we're going to do pip install dash r requirements dot txt.",
+      "zh": "再開啟終端機，執行 pip install -r requirements.txt。"
+    },
+    {
+      "start": 70.825,
+      "end": 79.195,
+      "en": "Make sure that's installed, hide the terminal again, and then let's go into main.py and we're going to add this as a middleware for FastAPI.",
+      "zh": "確認安裝後，再隱藏終端機，到 main.py，把它加為 FastAPI 的中介軟體。"
+    },
+    {
+      "start": 79.581,
+      "end": 85.035,
+      "en": "We'll say from asgi correlation ID import correlation ID middleware.",
+      "zh": "寫 from asgi_correlation_id import CorrelationIdMiddleware。"
+    },
+    {
+      "start": 85.905,
+      "end": 88.555,
+      "en": "And then after we define the app, we'll say app.",
+      "zh": "然後在定義 app 之後，呼叫 app."
+    },
+    {
+      "start": 88.635,
+      "end": 93.705,
+      "en": "add middleware and we'll pass in the correlation ID middleware we've imported.",
+      "zh": "add_middleware，傳入剛匯入的 CorrelationIdMiddleware。"
+    },
+    {
+      "start": 94.575,
+      "end": 97.61500000000001,
+      "en": "Okay, so this is the setup that we need to do in this bit of code.",
+      "zh": "這部分程式碼需要做的設定就這樣。"
+    },
+    {
+      "start": 97.955,
+      "end": 102.485,
+      "en": "Now we can go to logging conf.py and we're going to add a couple of things here.",
+      "zh": "接著到 logging_conf.py，加上幾項設定。"
+    },
+    {
+      "start": 103.283,
+      "end": 105.463,
+      "en": "First, we need a filter.",
+      "zh": "首先需要一個 filter。"
+    },
+    {
+      "start": 105.663,
+      "end": 113.563,
+      "en": "Just before formatters, although the order doesn't matter, we're going to add filters, and this is another dictionary, and this is going to be correlation ID.",
+      "zh": "在 formatters 前面加入 filters，不過順序不重要；它也是字典，裡面定義 correlation_id。"
+    },
+    {
+      "start": 114.07300000000001,
+      "end": 118.513,
+      "en": "It adds a new variable to the formatter that can be displayed there.",
+      "zh": "它會新增一個變數，供 formatter 顯示。"
+    },
+    {
+      "start": 118.733,
+      "end": 124.643,
+      "en": "And the variable that it adds is a generated string that is unique for each request.",
+      "zh": "新增的變數是自動產生的字串，每個請求都有獨一無二的值。"
+    },
+    {
+      "start": 124.713,
+      "end": 130.673,
+      "en": "So when multiple logs are printed out from the same request, they will all have the same ID generated for them.",
+      "zh": "因此同一請求印出的多筆日誌，都會有相同的 ID。"
+    },
+    {
+      "start": 131.41,
+      "end": 133.19,
+      "en": "Okay, so this is a dictionary.",
+      "zh": "這裡是一個字典。"
+    },
+    {
+      "start": 133.55,
+      "end": 136.038,
+      "en": "And now to configure the filter is a bit weird.",
+      "zh": "設定 filter 的方式有點奇怪。"
+    },
+    {
+      "start": 136.038,
+      "end": 139.648,
+      "en": "The first thing that we need is a pair of brackets as the key.",
+      "zh": "第一個鍵需要使用一對小括號，也就是 \"()\"。"
+    },
+    {
+      "start": 140.338,
+      "end": 146.818,
+      "en": "And then the class name correlation ID dot correlation ID filter.",
+      "zh": "值則是類別名稱 asgi_correlation_id.CorrelationIdFilter。"
+    },
+    {
+      "start": 147.578,
+      "end": 156.853,
+      "en": "Now what happens when we use this pair of brackets is any configuration parameters that we put in this dictionary after this one will be passed as",
+      "zh": "使用這對括號時，在字典中放於它後面的設定參數，都會當成"
+    },
+    {
+      "start": 156.983,
+      "end": 159.69299999999998,
+      "en": "keyword arguments to this constructor.",
+      "zh": "關鍵字引數傳給這個建構子。"
+    },
+    {
+      "start": 160.803,
+      "end": 165.59300000000002,
+      "en": "So if you were creating this in Python code like this, like filtered is this.",
+      "zh": "如果直接在 Python 程式碼建立，就像這裡令 filter 等於這個物件，"
+    },
+    {
+      "start": 166.34300000000002,
+      "end": 172.441,
+      "en": "Any key and value pairs that we put after this would be passed as keyword arguments to that.",
+      "zh": "後面的鍵值對都會以關鍵字引數傳入。"
+    },
+    {
+      "start": 172.451,
+      "end": 174.381,
+      "en": "So I'll just add them here.",
+      "zh": "先加到這裡。"
+    },
+    {
+      "start": 174.731,
+      "end": 183.781,
+      "en": "First one is uuid length, and we're going to do eight if isinstance config of dev config else 32.",
+      "zh": "第一個是 uuid_length，設為 8 if isinstance(config, DevConfig) else 32。"
+    },
+    {
+      "start": 184.608,
+      "end": 187.618,
+      "en": "And default value is just a dash.",
+      "zh": "default_value 就是一個連字號。"
+    },
+    {
+      "start": 188.468,
+      "end": 190.748,
+      "en": "And don't forget your comma at the end there.",
+      "zh": "記得結尾的逗號。"
+    },
+    {
+      "start": 191.143,
+      "end": 194.433,
+      "en": "So before I explain what these do, this is what this would look like.",
+      "zh": "在解釋用途前，先看看對應的寫法。"
+    },
+    {
+      "start": 194.433,
+      "end": 199.633,
+      "en": "uuid length is eight and default value is dash.",
+      "zh": "uuid_length 是 8，default_value 是連字號。"
+    },
+    {
+      "start": 200.073,
+      "end": 209.86599999999999,
+      "en": "This is what this is doing, and this is why we use the pair of brackets here when configuring our filter, so that these can be passed as keyword arguments to this constructor.",
+      "zh": "這就是它的作用，也就是設定 filter 時使用這對括號的原因，好讓這些值以關鍵字引數傳給建構子。"
+    },
+    {
+      "start": 210.006,
+      "end": 212.046,
+      "en": "And this is simply how it needs to be done.",
+      "zh": "規定的寫法就是如此。"
+    },
+    {
+      "start": 212.386,
+      "end": 215.506,
+      "en": "When you use class, it works in a different way.",
+      "zh": "使用 class 時，運作方式不同。"
+    },
+    {
+      "start": 215.506,
+      "end": 219.55599999999998,
+      "en": "It doesn't pass these as keyword arguments to logging dot formatter.",
+      "zh": "它不會把這些值當成關鍵字引數傳給 logging.Formatter。"
+    },
+    {
+      "start": 220.026,
+      "end": 223.073,
+      "en": "So I know this is a bit confusing, but that's simply how we have to do it.",
+      "zh": "我知道有點混亂，但就是得這麼寫。"
+    },
+    {
+      "start": 223.813,
+      "end": 225.913,
+      "en": "Let me delete that and I'll explain what these two do.",
+      "zh": "把示範刪掉，再解釋這兩個值的用途。"
+    },
+    {
+      "start": 226.796,
+      "end": 235.621,
+      "en": "Every string that is generated for a request so that it can be displayed in the logs is a uuid, a universally unique identifier.",
+      "zh": "每個請求產生、供日誌顯示的字串，都是 UUID，也就是通用唯一識別碼。"
+    },
+    {
+      "start": 236.261,
+      "end": 241.086,
+      "en": "uuid are just strings that are pretty much guaranteed to be unique.",
+      "zh": "UUID 是一種幾乎保證不會重複的字串。"
+    },
+    {
+      "start": 241.316,
+      "end": 249.336,
+      "en": "And by setting uuid length, we ask this library to generate a uuid of eight characters, if we are in dev.",
+      "zh": "設定 uuid_length，就是請函式庫在開發環境產生八個字元的 UUID。"
+    },
+    {
+      "start": 249.64600000000002,
+      "end": 258.827,
+      "en": "Otherwise, if we're in prod, it's going to generate 32 characters, the longer the uuid, the less likely that two uuid that are identical will be generated.",
+      "zh": "否則正式環境會產生三十二個字元；UUID 越長，產生兩個相同值的機率就越低。"
+    },
+    {
+      "start": 259.818,
+      "end": 270.638,
+      "en": "And finally, default value, so that if we are not in a request, then no uuid is generated and the dash will be used instead of using a uuid.",
+      "zh": "最後是 default_value：不在請求內時不會產生 UUID，這時用連字號代替。"
+    },
+    {
+      "start": 271.118,
+      "end": 272.748,
+      "en": "I'll show you all of this in a second.",
+      "zh": "等等就會示範。"
+    },
+    {
+      "start": 273.928,
+      "end": 281.123,
+      "en": "Now, in our console formatter, we're going to add this new variable that this filter allows us to use.",
+      "zh": "現在在 console formatter 加上這個 filter 提供的新變數。"
+    },
+    {
+      "start": 281.153,
+      "end": 290.273,
+      "en": "We're going to put a pair of brackets and a space, and inside the brackets, we're going to do percent bracket correlation id s.",
+      "zh": "加一對括號和空白，括號裡寫 %(correlation_id)s。"
+    },
+    {
+      "start": 291.153,
+      "end": 294.573,
+      "en": "The brackets are purely for looks, they're not necessary.",
+      "zh": "外面的括號純粹為了外觀，並非必要。"
+    },
+    {
+      "start": 294.58299999999997,
+      "end": 299.263,
+      "en": "The ones at the start and at the end, so you could delete them if you wanted to, but I like the look of them.",
+      "zh": "也就是最前和最後這兩個，想刪除也可以，只是我喜歡這個樣子。"
+    },
+    {
+      "start": 299.683,
+      "end": 303.163,
+      "en": "And the correlation ID is the new variable that gets added by this filter.",
+      "zh": "correlation_id 則是這個 filter 新增的變數。"
+    },
+    {
+      "start": 303.608,
+      "end": 305.768,
+      "en": "And it is the uuid that is generated.",
+      "zh": "內容就是產生的 UUID。"
+    },
+    {
+      "start": 306.336,
+      "end": 310.686,
+      "en": "Now in the file, we're also going to add the correlation ID.",
+      "zh": "檔案格式也加上 correlation_id。"
+    },
+    {
+      "start": 310.716,
+      "end": 315.606,
+      "en": "So I'll just do exactly the same thing, but I'm going to put it inside square brackets.",
+      "zh": "完全一樣，只是放在中括號內。"
+    },
+    {
+      "start": 315.806,
+      "end": 316.966,
+      "en": "Correlation ID.",
+      "zh": "這裡是 correlation_id。"
+    },
+    {
+      "start": 317.089,
+      "end": 318.999,
+      "en": "I think that just looks a little bit nicer.",
+      "zh": "我覺得這樣比較好看。"
+    },
+    {
+      "start": 319.479,
+      "end": 321.805,
+      "en": "And again, the square brackets, they're just for looks.",
+      "zh": "同樣，中括號也只是為了外觀。"
+    },
+    {
+      "start": 321.825,
+      "end": 322.955,
+      "en": "They're not needed.",
+      "zh": "不是必要的。"
+    },
+    {
+      "start": 323.704,
+      "end": 324.844,
+      "en": "Now there's one more thing that we have to do.",
+      "zh": "還有一件事要做。"
+    },
+    {
+      "start": 325.064,
+      "end": 326.064,
+      "en": "We have to tell our handlers.",
+      "zh": "必須告訴 handler，"
+    },
+    {
+      "start": 326.389,
+      "end": 330.159,
+      "en": "to use this filter so that the variables are added correctly.",
+      "zh": "使用這個 filter，變數才會正確加入。"
+    },
+    {
+      "start": 330.579,
+      "end": 338.399,
+      "en": "So here under formatter, we're going to say filters and then passing a list of filters of which we've only got one, which is correlation ID.",
+      "zh": "所以在 formatter 下方寫 filters，傳入 filter 串列，目前只有 correlation_id 一個。"
+    },
+    {
+      "start": 338.884,
+      "end": 341.954,
+      "en": "And then in the rotating file, we'll do the same thing.",
+      "zh": "rotating_file 也做一樣的設定。"
+    },
+    {
+      "start": 342.84000000000003,
+      "end": 351.09000000000003,
+      "en": "This has been a lot of changes for something that maybe isn't very clear what it does to you right now, but I'll show you what it does and it will all be much clearer.",
+      "zh": "為了目前可能還不太清楚的功能，改了不少東西；示範實際效果後就會清楚多了。"
+    },
+    {
+      "start": 351.09000000000003,
+      "end": 351.98,
+      "en": "And let me run the app.",
+      "zh": "來執行應用程式。"
+    },
+    {
+      "start": 352.68,
+      "end": 358.98,
+      "en": "And now you can see the first thing that when we use our logs, we get this brackets and dash in between.",
+      "zh": "首先可以看到，日誌裡出現括號，中間是一個連字號。"
+    },
+    {
+      "start": 359.83,
+      "end": 363.24,
+      "en": "What this means is we are not currently in a request.",
+      "zh": "表示目前不在請求之中。"
+    },
+    {
+      "start": 363.52,
+      "end": 369.78,
+      "en": "So no uuid has been generated because this is just like application startup logic.",
+      "zh": "所以沒有產生 UUID，因為這只是應用程式啟動的邏輯。"
+    },
+    {
+      "start": 369.84,
+      "end": 371.79,
+      "en": "It's not a request that we're handling.",
+      "zh": "並不是正在處理某個請求。"
+    },
+    {
+      "start": 372.27,
+      "end": 381.033,
+      "en": "But if we go over to Insomnia and we get a list of posts, for example, now you can see that these three logs that are all relevant to the same request",
+      "zh": "但如果到 Insomnia 取得貼文清單，就會看到同屬一個請求的這三筆日誌，"
+    },
+    {
+      "start": 381.493,
+      "end": 384.243,
+      "en": "have the same uuid at the beginning.",
+      "zh": "開頭都是同一個 UUID。"
+    },
+    {
+      "start": 385.133,
+      "end": 395.838,
+      "en": "If you have multiple users making requests at the same time and you have the same log printed out multiple times in a row, you would be able to tell that they are from different requests.",
+      "zh": "如果多個使用者同時發出請求，同樣的日誌連續印出好幾次，也能看出它們來自不同請求。"
+    },
+    {
+      "start": 396.128,
+      "end": 400.068,
+      "en": "And it's not that you've got a bug in your application that's printing logs multiple times.",
+      "zh": "而不是應用程式有 bug，重複印出日誌。"
+    },
+    {
+      "start": 400.498,
+      "end": 405.028,
+      "en": "And this will make it much easier to see in which request things went wrong.",
+      "zh": "這會更容易判斷是哪個請求出錯，"
+    },
+    {
+      "start": 405.363,
+      "end": 406.603,
+      "en": "If something did go wrong.",
+      "zh": "假如真的出問題的話。"
+    },
+    {
+      "start": 407.39,
+      "end": 410.18,
+      "en": "This is basically essential for a web application.",
+      "zh": "這對 Web 應用程式基本上是必要功能。"
+    },
+    {
+      "start": 410.22,
+      "end": 414.907,
+      "en": "If not, it's impossible to read your logs so this is a really simple.",
+      "zh": "否則根本看不懂日誌，所以這是很簡單的做法。"
+    },
+    {
+      "start": 414.947,
+      "end": 423.747,
+      "en": "Although I know it's not simple in the traditional sense, but it's actually fairly simple to add this using this asgi correlation ID.",
+      "zh": "我知道不是一般意義上的簡單，但用 asgi-correlation-id 加上這功能，其實相當容易。"
+    },
+    {
+      "start": 423.787,
+      "end": 425.897,
+      "en": "All we had to do is a couple of configuration settings.",
+      "zh": "只需幾項設定。"
+    },
+    {
+      "start": 426.462,
+      "end": 426.952,
+      "en": "And that's it.",
+      "zh": "就完成了。"
+    },
+    {
+      "start": 426.992,
+      "end": 430.462,
+      "en": "We don't have to track the requests ourselves or do anything like that.",
+      "zh": "不必自己追蹤請求，也不用做其他事情。"
+    },
+    {
+      "start": 430.998,
+      "end": 436.95799999999997,
+      "en": "It's actually fairly straightforward, all things considered to add this really essential piece of information.",
+      "zh": "整體來說，要加上這項極為重要的資訊，其實相當直接。"
+    },
+    {
+      "start": 437.73199999999997,
+      "end": 438.992,
+      "en": "So thank you for joining me in this video.",
+      "zh": "感謝觀看這支影片。"
+    },
+    {
+      "start": 439.04200000000003,
+      "end": 444.372,
+      "en": "I know it's been quite a complex thing, but hopefully you've learned something and you've enjoyed it.",
+      "zh": "我知道內容有點複雜，希望你有所收穫，也看得愉快。"
+    },
+    {
+      "start": 444.892,
+      "end": 446.172,
+      "en": "And I'll see you in the next one.",
+      "zh": "下支影片見。"
+    }
+  ]
+}

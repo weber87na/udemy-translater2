@@ -1,0 +1,733 @@
+{
+  "courseId": "5732258",
+  "lectureId": "41696680",
+  "title": "Storing And Retrieving Votes In Redis Hashsets",
+  "section": 6,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "52346ac2be1b98214f109d853faf2ed99153174794bd1e0cf452c8665440f819",
+  "cues": [
+    {
+      "start": 0.97,
+      "end": 1.39,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 1.39,
+      "end": 3.52,
+      "en": "Let's continue on in this lecture.",
+      "zh": "繼續這堂課。"
+    },
+    {
+      "start": 3.55,
+      "end": 10.18,
+      "en": "Our objective is to define the saving and retrieval utilities for our votes.",
+      "zh": "目標是定義選票的儲存與讀取工具函式。"
+    },
+    {
+      "start": 10.18,
+      "end": 19.12,
+      "en": "And I'm thinking we're going to store them as hash sets or Redis hashes, which is a special data type",
+      "zh": "我想把它們儲存成 hash set，也就是 Redis hash，這是一種特殊的資料型別，"
+    },
+    {
+      "start": 19.12,
+      "end": 24.04,
+      "en": "that represents a collection of unique field value pairs.",
+      "zh": "代表由不重複欄位與值配對構成的集合。"
+    },
+    {
+      "start": 24.25,
+      "end": 26.35,
+      "en": "I'm going to come back and talk about that in a bit.",
+      "zh": "稍後會再回來說明。"
+    },
+    {
+      "start": 26.92,
+      "end": 33.52,
+      "en": "Um, but uh, it all comes down to, um, using h stat and h get.",
+      "zh": "不過，主要就是使用 hset 與 hget，"
+    },
+    {
+      "start": 34.65,
+      "end": 40.59,
+      "en": "Um, that says for hash instead of the set and get that we've worked with so far.",
+      "zh": "h 代表 hash，取代目前用過的 set 與 get。"
+    },
+    {
+      "start": 40.95,
+      "end": 41.43,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 41.64,
+      "end": 50.31,
+      "en": "So ultimately the point is to be able to save a vote object, um, alongside the voters email.",
+      "zh": "最終目標，是能儲存 Vote 物件，搭配投票者的 email，"
+    },
+    {
+      "start": 50.76,
+      "end": 58.59,
+      "en": "Um, as well as the full uh, vote Json under a votes colon poll ID be.",
+      "zh": "以及完整的 Vote JSON，放在 votes:poll_id 這個鍵底下。"
+    },
+    {
+      "start": 59.01,
+      "end": 59.25,
+      "en": "Right.",
+      "zh": "對吧。"
+    },
+    {
+      "start": 59.25,
+      "end": 70.44,
+      "en": "So remember when we worked with, uh, uh, so far, when we worked with persisting polls in Redis, we used a set and that was set a key.",
+      "zh": "記得，目前把 Poll 儲存到 Redis 時，使用的是 set，也就是設定一個鍵，"
+    },
+    {
+      "start": 70.8,
+      "end": 71.01,
+      "en": "Um.",
+      "zh": "嗯，"
+    },
+    {
+      "start": 71.93,
+      "end": 72.86,
+      "en": "Value pair.",
+      "zh": "以及它的值。"
+    },
+    {
+      "start": 72.98,
+      "end": 77.78,
+      "en": "And then on the get side we we said something similar.",
+      "zh": "讀取時，也做類似的事。"
+    },
+    {
+      "start": 77.81,
+      "end": 81.02,
+      "en": "Get um, the value for my key.",
+      "zh": "取得這個鍵所對應的值。"
+    },
+    {
+      "start": 82.19,
+      "end": 91.34,
+      "en": "Um, so this is basic readings, but as we mentioned at the introduction readings, has any data structures",
+      "zh": "這是 Redis 的基本用法；不過，介紹時提過，Redis 還有許多資料結構，"
+    },
+    {
+      "start": 91.34,
+      "end": 96.97999999999999,
+      "en": "that are, um, quite helpful in, in various use cases.",
+      "zh": "在不同使用情境中特別有幫助。"
+    },
+    {
+      "start": 97.13,
+      "end": 106.03999999999999,
+      "en": "Um, in, in our case here, I think a hash set, um, would be ideal because, um, it will allow us",
+      "zh": "在我們這個例子裡，我覺得 hash 很適合，因為它能讓我們"
+    },
+    {
+      "start": 106.03999999999999,
+      "end": 112.37,
+      "en": "to retrieve um, called the voter was without needing to go and parse the Json and serialize it.",
+      "zh": "取得投票者對應的資料，不必先取回並解析整份 JSON。"
+    },
+    {
+      "start": 112.37,
+      "end": 121.4,
+      "en": "So a headset is essentially a key with a bunch of, uh, um, uh, key, a field value pairs.",
+      "zh": "hash 基本上就是一個鍵，底下有一組欄位與值的配對。"
+    },
+    {
+      "start": 121.4,
+      "end": 121.94,
+      "en": "Right.",
+      "zh": "對吧。"
+    },
+    {
+      "start": 122.06,
+      "end": 126.44,
+      "en": "So you can think of them as value one, value two, or what have you.",
+      "zh": "可以把它想成 value1、value2 等等。"
+    },
+    {
+      "start": 126.44,
+      "end": 132.14,
+      "en": "But technically they are field value pairs, right?",
+      "zh": "不過，嚴格說來，它們是欄位與值的配對，對吧？"
+    },
+    {
+      "start": 132.14,
+      "end": 134.03,
+      "en": "So, um.",
+      "zh": "所以，"
+    },
+    {
+      "start": 134.96,
+      "end": 137.57,
+      "en": "This offers multiple advantages.",
+      "zh": "這有幾個好處。"
+    },
+    {
+      "start": 137.66,
+      "end": 144.17000000000002,
+      "en": "Um, it allows us to logically group, uh, related fields under a single key.",
+      "zh": "它讓我們能把相關欄位，在邏輯上分組到同一個鍵底下，"
+    },
+    {
+      "start": 144.41,
+      "end": 147.56,
+      "en": "Uh, which makes, uh, data management more organized.",
+      "zh": "讓資料管理更有組織。"
+    },
+    {
+      "start": 147.56,
+      "end": 157.82,
+      "en": "And my favorite feature is that it's suitable for scenarios where the number of these, uh, values may grow over time.",
+      "zh": "我最喜歡的特性，是它適合那些值的數量會隨時間成長的情境。"
+    },
+    {
+      "start": 158.21,
+      "end": 163.97,
+      "en": "So we don't actually need to refactor what we've previously stored.",
+      "zh": "也就是說，如果需要在同一個鍵底下，"
+    },
+    {
+      "start": 163.97,
+      "end": 170.93,
+      "en": "If we need to throw in another type of value alongside, um, um, the same key.",
+      "zh": "加入另一個值，不必重構先前儲存的內容。"
+    },
+    {
+      "start": 171.14,
+      "end": 174.41,
+      "en": "So we can, we can kind of build forward, if you will.",
+      "zh": "可以直接繼續往上擴充。"
+    },
+    {
+      "start": 174.53,
+      "end": 179.09,
+      "en": "But, uh, I think that's that's all we need to know about hash sets.",
+      "zh": "不過，關於 hash，知道這些就夠了。"
+    },
+    {
+      "start": 179.39,
+      "end": 189.86,
+      "en": "Um, just a type of data type in red, Redis, that represents a collection of unique field value pairs, similar to a dictionary or map in many programming languages.",
+      "zh": "它是 Redis 的一種資料型別，代表不重複欄位與值配對的集合，類似許多程式語言中的字典或 map。"
+    },
+    {
+      "start": 189.86,
+      "end": 197.27,
+      "en": "And they are particularly useful for storing objects or complex data structures within a single Redis key.",
+      "zh": "它特別適合把物件或複雜的資料結構，儲存在單一 Redis 鍵底下。"
+    },
+    {
+      "start": 197.78,
+      "end": 207.23,
+      "en": "Okay, so in our case, we want our hash set that represents the vault to have a vault to have a key of um.",
+      "zh": "所以，在這個例子裡，代表選票的 hash，會有一個鍵，像是，"
+    },
+    {
+      "start": 208.35,
+      "end": 209.22,
+      "en": "Even like votes.",
+      "zh": "votes，"
+    },
+    {
+      "start": 209.22,
+      "end": 219.36,
+      "en": "Colin ABC you know the Uuid for the vote, call it vote Uuid and then the other value would be the voter",
+      "zh": "冒號，再接 abc 之類的 UUID，也就是投票活動的 UUID；其中一個欄位則是投票者"
+    },
+    {
+      "start": 219.36,
+      "end": 225.15,
+      "en": "email, and the other value would be the full Json for the vote.",
+      "zh": "的 email，而對應的值是完整的 Vote JSON。"
+    },
+    {
+      "start": 225.15,
+      "end": 229.65,
+      "en": "So vote instance serialized okay.",
+      "zh": "也就是序列化後的 Vote 實例。"
+    },
+    {
+      "start": 230.01,
+      "end": 232.71,
+      "en": "So these would be our uh, hash.",
+      "zh": "這就是我們的 hash。"
+    },
+    {
+      "start": 235.25,
+      "end": 236.81,
+      "en": "All you need to do to persist.",
+      "zh": "要儲存"
+    },
+    {
+      "start": 236.81,
+      "end": 244.49,
+      "en": "This kind of thing is called h set for hash set instead of set key value as we were doing before.",
+      "zh": "這種內容，只需要呼叫 hset，而不是像先前一樣，使用 set 設定單一鍵值。"
+    },
+    {
+      "start": 245,
+      "end": 248.27,
+      "en": "So if you want to give this a shot on your own, pause the video right now.",
+      "zh": "如果想自己試試看，現在就暫停影片。"
+    },
+    {
+      "start": 248.66,
+      "end": 251.03,
+      "en": "In a few seconds, we'll do it together.",
+      "zh": "幾秒鐘後，我們會一起做。"
+    },
+    {
+      "start": 254.92,
+      "end": 255.25,
+      "en": "All right.",
+      "zh": "好。"
+    },
+    {
+      "start": 255.25,
+      "end": 258.43,
+      "en": "So let's head over to utils.py.",
+      "zh": "前往 utils.py。"
+    },
+    {
+      "start": 259.59,
+      "end": 260.22,
+      "en": "And.",
+      "zh": "然後，"
+    },
+    {
+      "start": 261.71,
+      "end": 265.46,
+      "en": "Begin by defining save vote.",
+      "zh": "先定義 save_vote。"
+    },
+    {
+      "start": 266.63,
+      "end": 272.65999999999997,
+      "en": "And that's going to take poll ID be Uuid as well as the vote instance.",
+      "zh": "它會接收 UUID 型別的 poll_id，以及 Vote 實例。"
+    },
+    {
+      "start": 273.53,
+      "end": 275.69,
+      "en": "And will return none.",
+      "zh": "傳回值是 None。"
+    },
+    {
+      "start": 276.59000000000003,
+      "end": 277.52,
+      "en": "So.",
+      "zh": "所以，"
+    },
+    {
+      "start": 278.65999999999997,
+      "end": 283.46,
+      "en": "Let's start by dumping that model dump based on.",
+      "zh": "先把模型轉成 JSON，也就是 model_dump_json。"
+    },
+    {
+      "start": 284.15999999999997,
+      "end": 293.64,
+      "en": "Want to serialize this because the um h set method, I forgot to say, supports strings for these values.",
+      "zh": "需要先序列化，因為忘了說，hset 的這些值支援的是字串。"
+    },
+    {
+      "start": 294.83,
+      "end": 300.08,
+      "en": "So both Json is our instance.",
+      "zh": "所以，vote_json 就是實例"
+    },
+    {
+      "start": 300.59,
+      "end": 301.61,
+      "en": "Our serialized.",
+      "zh": "序列化之後的結果。"
+    },
+    {
+      "start": 307.4,
+      "end": 313.67,
+      "en": "And all we want to do is get a handle on the reddest client and then say H set.",
+      "zh": "接著，只需要透過 Redis 用戶端呼叫 hset。"
+    },
+    {
+      "start": 314.47,
+      "end": 316.63,
+      "en": "Two boats.",
+      "zh": "指定 votes，"
+    },
+    {
+      "start": 316.96,
+      "end": 325.75,
+      "en": "Colon pole ID again, we have an F string here because we want this to be dynamically changed depending on the pole ID that is being saved.",
+      "zh": "冒號再接 poll_id；同樣使用 f-string，因為要依正在儲存的 poll_id 動態改變。"
+    },
+    {
+      "start": 326.65,
+      "end": 338.68,
+      "en": "And as for the other, um, key value fields, we want vote dot voter email to be saved as the second",
+      "zh": "其他欄位值的部分，我們希望把 vote.voter.email 當作"
+    },
+    {
+      "start": 338.68,
+      "end": 339.49,
+      "en": "value.",
+      "zh": "第二個值，也就是欄位名稱，"
+    },
+    {
+      "start": 339.49,
+      "end": 342.55,
+      "en": "And then finally the entire vote based on.",
+      "zh": "最後則是整份 vote_json。"
+    },
+    {
+      "start": 343.12,
+      "end": 345.55,
+      "en": "Okay, but we have this, um.",
+      "zh": "好，不過，這個"
+    },
+    {
+      "start": 347.07,
+      "end": 349.05,
+      "en": "Cause it's not in our.",
+      "zh": "Vote 還不在"
+    },
+    {
+      "start": 351.99,
+      "end": 352.40999999999997,
+      "en": "Scope.",
+      "zh": "目前作用域中。"
+    },
+    {
+      "start": 352.40999999999997,
+      "end": 355.02,
+      "en": "Right now we have an important so from models.",
+      "zh": "因為還沒匯入，所以，從 models"
+    },
+    {
+      "start": 356.84000000000003,
+      "end": 357.92,
+      "en": "Do call it votes.",
+      "zh": "的 votes，"
+    },
+    {
+      "start": 357.92,
+      "end": 359.27,
+      "en": "Import vote.",
+      "zh": "匯入 Vote。"
+    },
+    {
+      "start": 364.61,
+      "end": 366.14,
+      "en": "Why this is being underlined.",
+      "zh": "為什麼這裡有底線？"
+    },
+    {
+      "start": 366.17,
+      "end": 367.22,
+      "en": "It is, uh.",
+      "zh": "這是，"
+    },
+    {
+      "start": 368.45,
+      "end": 369.44,
+      "en": "We have reddis.",
+      "zh": "我們有 Redis，"
+    },
+    {
+      "start": 369.44,
+      "end": 371.33,
+      "en": "Yeah, we do have reddis client.",
+      "zh": "對，確實有 redis_client。"
+    },
+    {
+      "start": 373.94,
+      "end": 374.21,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 374.21,
+      "end": 378.08,
+      "en": "Anyway, probably something funky going on with VS code.",
+      "zh": "總之，可能是 VS Code 有點異常。"
+    },
+    {
+      "start": 378.26,
+      "end": 378.56,
+      "en": "All right.",
+      "zh": "好。"
+    },
+    {
+      "start": 378.56,
+      "end": 381.56,
+      "en": "So save vote is defined.",
+      "zh": "save_vote 已經定義好了。"
+    },
+    {
+      "start": 381.56,
+      "end": 385.13,
+      "en": "Let's also, um define get vote.",
+      "zh": "再來定義 get_vote。"
+    },
+    {
+      "start": 386.47,
+      "end": 387.22,
+      "en": "Get both.",
+      "zh": "Get Vote。"
+    },
+    {
+      "start": 387.64,
+      "end": 389.83,
+      "en": "It will be by all ID.",
+      "zh": "它會依 poll_id 取得。"
+    },
+    {
+      "start": 394.71,
+      "end": 396.03,
+      "en": "All we want to do.",
+      "zh": "我們要做的，"
+    },
+    {
+      "start": 396.15,
+      "end": 399.36,
+      "en": "Actually, we also need the email, right?",
+      "zh": "其實，還需要 email，對吧？"
+    },
+    {
+      "start": 400.26,
+      "end": 410.55,
+      "en": "Um, because a vote binds a choice, um, a poll ID, a choice within a poll ID with a voter.",
+      "zh": "因為一張選票會把某個投票活動、其中的一個選項，和某個投票者綁在一起。"
+    },
+    {
+      "start": 410.55,
+      "end": 411,
+      "en": "Right?",
+      "zh": "對吧？"
+    },
+    {
+      "start": 411.21,
+      "end": 413.55,
+      "en": "And that is identified by email.",
+      "zh": "而投票者是由 email 識別的。"
+    },
+    {
+      "start": 414.75,
+      "end": 415.65,
+      "en": "So.",
+      "zh": "所以，"
+    },
+    {
+      "start": 418.5,
+      "end": 418.98,
+      "en": "Um.",
+      "zh": "嗯。"
+    },
+    {
+      "start": 418.98,
+      "end": 421.44,
+      "en": "All we want to do here is.",
+      "zh": "這裡只需要，"
+    },
+    {
+      "start": 422.91,
+      "end": 424.47,
+      "en": "From our Redis client.",
+      "zh": "透過 Redis 用戶端，"
+    },
+    {
+      "start": 425.01,
+      "end": 425.58,
+      "en": "Just.",
+      "zh": "直接，"
+    },
+    {
+      "start": 426.29,
+      "end": 427.01,
+      "en": "Get.",
+      "zh": "get。"
+    },
+    {
+      "start": 427.01,
+      "end": 430.34,
+      "en": "But again, because the setting was, uh.",
+      "zh": "不過，由於先前儲存時是使用 hset，"
+    },
+    {
+      "start": 431.55,
+      "end": 438.54,
+      "en": "Set, restoring multiple key key value fields alongside a single key.",
+      "zh": "把多組欄位值配對存放在單一鍵底下，"
+    },
+    {
+      "start": 439.17,
+      "end": 441.78,
+      "en": "They are getting also needs to be a hashcat.",
+      "zh": "讀取時也必須使用 hget。"
+    },
+    {
+      "start": 442.65,
+      "end": 447.99,
+      "en": "And in here we simply specify the key.",
+      "zh": "這裡先指定"
+    },
+    {
+      "start": 449.21,
+      "end": 454.43,
+      "en": "That we want to retrieve, but we can also throw in other fields.",
+      "zh": "想取得的鍵，也可以再指定其他欄位。"
+    },
+    {
+      "start": 454.43,
+      "end": 460.73,
+      "en": "And in this case, we want to, um, narrow it down by email.",
+      "zh": "在這個例子中，要依 email 縮小範圍。"
+    },
+    {
+      "start": 461.09000000000003,
+      "end": 466.46,
+      "en": "And so we want the vote under that poll ID specifically pertaining to that email.",
+      "zh": "所以，我們要的是該 poll_id 底下，特定 email 所對應的選票。"
+    },
+    {
+      "start": 466.85,
+      "end": 467.15,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 468.12,
+      "end": 469.08,
+      "en": "So.",
+      "zh": "所以，"
+    },
+    {
+      "start": 469.88,
+      "end": 472.15999999999997,
+      "en": "It's going to give us both.",
+      "zh": "這會得到 vote，"
+    },
+    {
+      "start": 473.97,
+      "end": 478.5,
+      "en": "Case on right, because that's how it was persisted as a Json string.",
+      "zh": "也就是 JSON，對吧？因為先前就是儲存成 JSON 字串。"
+    },
+    {
+      "start": 479.32,
+      "end": 486.52,
+      "en": "Um, obviously there's a possibility that saving failed or it was subsequently deleted somehow.",
+      "zh": "當然，也可能先前儲存失敗，或後來因某種原因被刪掉。"
+    },
+    {
+      "start": 486.52,
+      "end": 496.48,
+      "en": "So we want to check whether we actually got anything back and importantly, whether it is actually valid for our model.",
+      "zh": "因此，要檢查是否真的取得內容，而且重要的是，它是否符合我們的模型。"
+    },
+    {
+      "start": 497.21,
+      "end": 498.11,
+      "en": "So.",
+      "zh": "所以，"
+    },
+    {
+      "start": 498.91,
+      "end": 502.51,
+      "en": "That's, uh, deserialize it and return it.",
+      "zh": "把它反序列化，再傳回。"
+    },
+    {
+      "start": 504.63,
+      "end": 509.01,
+      "en": "If we did not get anything, then we want to return none.",
+      "zh": "如果什麼都沒取得，就傳回 None。"
+    },
+    {
+      "start": 510.37,
+      "end": 511.03,
+      "en": "That's our say.",
+      "zh": "這樣，save，"
+    },
+    {
+      "start": 511.03,
+      "end": 512.71,
+      "en": "Vote and get vote.",
+      "zh": "也就是 save_vote 與 get_vote，"
+    },
+    {
+      "start": 512.74,
+      "end": 514.63,
+      "en": "Utilities defined.",
+      "zh": "兩個工具函式就定義好了。"
+    },
+    {
+      "start": 515.5,
+      "end": 517.72,
+      "en": "Um, we miss anything here.",
+      "zh": "這裡有漏掉什麼嗎？"
+    },
+    {
+      "start": 517.75,
+      "end": 518.62,
+      "en": "Quick check.",
+      "zh": "快速檢查一下。"
+    },
+    {
+      "start": 519.89,
+      "end": 521.15,
+      "en": "The four objects.",
+      "zh": "Vote 物件。"
+    },
+    {
+      "start": 522.41,
+      "end": 524.48,
+      "en": "Yeah, yeah, I think we're good.",
+      "zh": "對，我想沒問題。"
+    },
+    {
+      "start": 524.51,
+      "end": 527.45,
+      "en": "We just need to integrate this with our roots, because, uh.",
+      "zh": "只需要把它整合到路由，因為，"
+    },
+    {
+      "start": 528.29,
+      "end": 533.57,
+      "en": "Uh, right now there is no saving going on, right?",
+      "zh": "目前並沒有真正儲存，對吧？"
+    },
+    {
+      "start": 533.57,
+      "end": 539.24,
+      "en": "So we're creating the object, but we're not actually persisting it to the database.",
+      "zh": "雖然建立了物件，卻還沒有把它儲存到資料庫。"
+    },
+    {
+      "start": 539.69,
+      "end": 543.11,
+      "en": "Technically, this wasn't part of the objective here.",
+      "zh": "嚴格來說，這不是這堂課目標的一部分。"
+    },
+    {
+      "start": 543.11,
+      "end": 544.16,
+      "en": "I forgot to mention it.",
+      "zh": "我忘了提到。"
+    },
+    {
+      "start": 544.16,
+      "end": 546.23,
+      "en": "So let's leave that for the next lecture.",
+      "zh": "所以，把它留到下一堂課。"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+# GDAL 726912翻譯校閱
+Codex直接讀完整講座逐組翻台灣繁中，無翻譯API。術語向量、網格、圖層、座標參考系統、重新投影、圖徵、等高線、坡度/坡向、網格化/向量化、地圖代數、裁切、合併一致。
+
+## 前兩堂179句
+ASR的GDAL/OGR/ogr2ogr/ogrinfo、ArcGIS/Manifold/QGIS/PostGIS/PostgreSQL、OSGeo4W64/OSGeo4W.bat、GRASS/SAGA、GeoJSON/KML/Shapefile、ArcInfo/ArcSDE/ERDAS/USGS DEM、SOSI、Douglas–Peucker等由同堂上下文與明確用途恢復。原課Windows/DOS與資料庫指令只翻譯，未執行。
+4347738 cue0破損的朋友建議與「沒時間折騰」依後文fast-forward才開始使用推定，未聲稱影音核實。Lindau's Chemical廠名ASR不明，先保留原字幕音譯，後面指同一化學工廠未另造名稱。cue41 5000公尺、46 500公尺來源衝突，均原樣保留；UTM第18帶與後面EPSG32617不相符也保留，不改成32618。merged_ag等檔名按口述表示，未檢查畫面。4347740列出GDAL命令那句完整glob辨識不清，僅譯列出GDAL開頭檔案，未捏造旗標；其餘OSGeo4W.bat/more等可確定者保留。來源「幾乎所有格式/比商用強」為講師說法，不作現況驗證或授權建議。
+
+## 網格指令兩堂252句
+全文直譯gdalinfo/gdal_merge/gdal_contour/gdaldem/gdal_calc.py/gdalmanage。合併後像素20m對原10m、等高距20m/10m、屬性-a/三維-3d、hillshade方位315/高度45改30、坡度>10、A*(A>10)與1*(A>10)、A*B、15.8及高程420依來源保留。T27/T28完整檔名ASR殘缺，僅用可辨前綴+DEM，不捏造全名；其他mymerge/mycontours10/slope_bin/high_elev1依同堂重複脈絡恢復，未核對畫面。-o/-of/-ps清楚參數保留；JSON/stats選項原口述拼字不清，因此用選項功能說明，不擅自補旗標拼法。ELEV名稱依elev音/高程屬性語境推定。5045106 cue87number/NoData疑似辨識錯，依二值遮罩的1與未定值語境譯NoData，原前面0/1說法另保留；未替換原網格nodata政策。所有刪檔/命令僅翻譯，不執行。
+
+## 網格棲地專題與批次：178句
+兩堂完整直譯；mythical Ithaca vole依紐約Ithaca+後續vole反覆脈絡恢復虛構田鼠。坡向>90且<270、坡度<15、高程>350、4DEM、NoData=-32767/-n、顯示0–510、A*B*C、輸入A–Z、demfiles.txt/optfile、call與Windows7 64位元完整保留。坡度原課greater→less自我修正全譯；合併檔曾口稱shapefile依明確網格作業校成合併檔，未添加向量轉換。dir的副檔名大小寫不完整，因此功能描述+明確/b，不猜額外旗標。批次崩潰是講師錄製時問題，保留當時仍未修正與未測Linux的不確定性，未自行升級或執行程式/清空資料夾。
+
+## 向量距離與ETL：288句
+全文直譯，區分PostGIS資料庫內SQL與OGR/SQLite在Shapefile上執行空間SQL；500m開場/5000m實作衝突保持原文，buffer→clip與ST_Distance、ST_Intersects兩種作法不互換。NAME大寫/引號/圖層別名/輸出l_schools與l_schools1、-clipsrc/-dialect/-nln依完整脈絡校正。Lindau Chemical多種ASR仍不能唯一決定官方廠名，採同一音譯不另造第二個廠。9000講座與4h來源不合理，譯文明示口述9000，未猜改90；優惠碼原字幕geusadvisor不確定，只指影片提供的優惠碼未造可用碼。
+ETL Extract/Transform/Load順序、三條線、lineID4/5/6、PointZ/LineStringZ、X/Y/Z與N順序、ST_AsText、EPSG2261、13/36表、3records、公用schema public與line3d保持；zpts表名依同堂多次語音推定，資料庫/示範使用者密碼postgres是課內範例，非使用者真實憑證，未實際連線/讀取密碼。來源與目標localhost在前半口述略混淆，按明確後述postgres→sandbox表達，不新增實際SQL程式。
+
+## 全課文字完成
+8支影片897句全數逐組直譯，沒有文章。每堂完整閱讀；待主代理正規build/check/audit及最後語意抽查。來源局部ASR/數值問題已明列，未宣稱實播核實。
+
+## 主代理最終驗收
+兩章全8堂已各抽查最長/否定/中段，共22個不同句組（gdal-qa-samples.json），包含跨句資訊、500/5000、投影代碼、坡度/坡向與SQL/ETL條件；一併重讀來源前後文。5045518 cue21的don't依連續三維建線目標校為想建立，沒有逆轉原課真正意圖。正式build/check 8/8影片897/897句、來源hash/時間/VTT roundtrip通過，auditFlags=0，無未處理旗標。未實際安裝候選外掛播放；所有GDAL/PostgreSQL/檔案操作只是翻譯。

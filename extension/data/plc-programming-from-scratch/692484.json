@@ -1,0 +1,1669 @@
+{
+  "courseId": "118042",
+  "lectureId": "692484",
+  "title": "PID Heater Control",
+  "section": 8,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "6127dc949644f123a58c001e09591c9fff2f240a27a26db43e32c17b88087ac9",
+  "cues": [
+    {
+      "start": 0.54,
+      "end": 8.6,
+      "en": "Okay folks let's Workshop we're going to set up a program to control a heater based on temperature.",
+      "zh": "各位，我們來實作。要設定一個依溫度控制加熱器的程式。"
+    },
+    {
+      "start": 8.91,
+      "end": 15,
+      "en": "And we're going to take this through several iterations beginning with digital control then we're going",
+      "zh": "我們會經過幾個版本，從數位控制開始，再"
+    },
+    {
+      "start": 15,
+      "end": 22.82,
+      "en": "to upgrade our system to analog control and incorporate a Ph.D. control loop.",
+      "zh": "把系統升級成類比控制，加入 PID 控制迴路。"
+    },
+    {
+      "start": 22.83,
+      "end": 31.23,
+      "en": "And I'm going to give you a very basic simple down and dirty tuning technique which will usually allow",
+      "zh": "我也會提供一個非常基本、簡單而快速的調校技巧，通常能讓你"
+    },
+    {
+      "start": 31.23,
+      "end": 37.83,
+      "en": "you to set up a largely stable ID control in a system.",
+      "zh": "在系統裡建立大致穩定的 PID 控制。"
+    },
+    {
+      "start": 37.86,
+      "end": 47.13,
+      "en": "However for faster operations and more sensitive operations you'll want a more robust tuning methodology",
+      "zh": "不過，對速度更快、更加敏感的程序，你會需要更完善的調校方法，"
+    },
+    {
+      "start": 47.15,
+      "end": 47.34,
+      "en": ".",
+      "zh": "不能只靠這個簡單技巧。"
+    },
+    {
+      "start": 47.52,
+      "end": 52.62,
+      "en": "So let's get started setting this program up to control the heater.",
+      "zh": "我們開始設定程式，控制加熱器。"
+    },
+    {
+      "start": 53.07,
+      "end": 61.34,
+      "en": "The first thing we're going to do is jump in and configure some IO as you see we've got our micro logic's",
+      "zh": "首先，直接設定一些 I/O。可以看到，MicroLogix"
+    },
+    {
+      "start": 61.43,
+      "end": 70.25,
+      "en": "people see on slot 0 and we want to go ahead and add some digital input and some digital output.",
+      "zh": "PLC 在第 0 槽，我們要加入數位輸入與數位輸出。"
+    },
+    {
+      "start": 70.41,
+      "end": 81.42,
+      "en": "So we're going to take digital 8 channel input on slot 1 and we're going to go ahead and give ourselves",
+      "zh": "第 1 槽使用八通道數位輸入，"
+    },
+    {
+      "start": 81.63,
+      "end": 85.06,
+      "en": "8 digital outputs on slot 2.",
+      "zh": "第 2 槽提供八個數位輸出。"
+    },
+    {
+      "start": 85.5,
+      "end": 89.45,
+      "en": "Neither of those requires any configuration whatsoever.",
+      "zh": "兩者都完全不需要額外設定。"
+    },
+    {
+      "start": 89.46000000000001,
+      "end": 91.84,
+      "en": "So we're done.",
+      "zh": "所以完成了。"
+    },
+    {
+      "start": 92.25,
+      "end": 101.05,
+      "en": "Now we know best practice is to set up three or four five or 10 ladders to hold all of our code and keep everything separate.",
+      "zh": "我們知道，最佳實務是設三、四、五個，甚至十個階梯程式，分開存放各部分程式碼。"
+    },
+    {
+      "start": 101.19,
+      "end": 110.55,
+      "en": "In this example I want everything kind of on the same ladder because A it is a very simple program that",
+      "zh": "這個範例，我想把全部放在同一個階梯程式，因為第一，這是一個非常簡單的"
+    },
+    {
+      "start": 110.55,
+      "end": 120.04,
+      "en": "we're writing and B just so we can look back and forth and see what's going on and make the changes without having to jump from ladder to ladder.",
+      "zh": "程式；第二，方便前後查看正在發生什麼事、進行修改，而不必在不同階梯程式之間跳來跳去。"
+    },
+    {
+      "start": 120.06,
+      "end": 122.34,
+      "en": "I'm going to put it all in latter two.",
+      "zh": "我要全部放進 Ladder 2。"
+    },
+    {
+      "start": 122.34,
+      "end": 128.88,
+      "en": "So bear in mind that's not a best practice that you want to observe every time you write a program.",
+      "zh": "記得，這不是每次寫程式都應該採用的最佳實務。"
+    },
+    {
+      "start": 128.97,
+      "end": 131.99,
+      "en": "I'm giving you a bit of a bad example here.",
+      "zh": "這裡算是給你一個稍微不好的示範。"
+    },
+    {
+      "start": 132.36,
+      "end": 139.59,
+      "en": "But for the sake of learning this a little bit more easily I'm going to go ahead and put it all in the same letter.",
+      "zh": "不過，為了讓這次學習容易一點，先全部放在同一個階梯程式。"
+    },
+    {
+      "start": 139.86,
+      "end": 146.23,
+      "en": "I'm going to begin by creating a handful of rungs to start lobbing code on.",
+      "zh": "先建立幾條橫列，準備放程式碼。"
+    },
+    {
+      "start": 146.4,
+      "end": 156.12,
+      "en": "And the first thing we're going to do is set up an excise say and start addressing and bringing in some input.",
+      "zh": "首先，放 XIC，開始指定輸入位址，把輸入帶進來。"
+    },
+    {
+      "start": 156.15,
+      "end": 162.48,
+      "en": "So we're going to not worry so much about high high and low low.",
+      "zh": "先不處理高高與低低。"
+    },
+    {
+      "start": 162.49,
+      "end": 165.2,
+      "en": "We're not going to look at alarm conditions right now.",
+      "zh": "現在不看警報條件。"
+    },
+    {
+      "start": 165.21,
+      "end": 168.39,
+      "en": "We're just going to focus on process control.",
+      "zh": "只專注在程序控制。"
+    },
+    {
+      "start": 168.39,
+      "end": 175.9,
+      "en": "I want to keep it very focused so you get the idea of the controls and the Ph.D..",
+      "zh": "我想聚焦在這裡，讓你掌握控制與 PID 的概念。"
+    },
+    {
+      "start": 176.1,
+      "end": 184.02,
+      "en": "And this isn't so much a lesson focused on best practice so normally especially in something like a heater circuit.",
+      "zh": "這堂不是以最佳實務為主的課。正常情況下，尤其是加熱器電路，"
+    },
+    {
+      "start": 184.02,
+      "end": 189.78,
+      "en": "You're going to have a high high at very least high high alarm.",
+      "zh": "至少會有高高溫警報。"
+    },
+    {
+      "start": 189.84,
+      "end": 193.28,
+      "en": "So we're not going to do that this time.",
+      "zh": "但這次不做。"
+    },
+    {
+      "start": 193.32,
+      "end": 203.03,
+      "en": "We will look at better more robust programming later on especially when we go through our full demo program step by step.",
+      "zh": "後面會看到更完善、健全的程式，尤其是逐步檢視完整示範程式時。"
+    },
+    {
+      "start": 203.34,
+      "end": 206.29,
+      "en": "But in this case let's just focus on controls.",
+      "zh": "這裡先專注在控制。"
+    },
+    {
+      "start": 206.55,
+      "end": 216.99,
+      "en": "So we're going to address our first input as input module 1 channels 0 and we're going to set that up",
+      "zh": "第一個輸入指定為第 1 輸入模組第 0 通道，"
+    },
+    {
+      "start": 217.26,
+      "end": 223.67000000000002,
+      "en": "as our low temp switch input",
+      "zh": "設為 Low Temp Switch Input，低溫開關輸入。"
+    },
+    {
+      "start": 226.82999999999998,
+      "end": 232.74,
+      "en": "and of course we wouldn't put a symbol on that because it's not something that we would ever look at",
+      "zh": "當然不填符號名稱，因為不會從 PLC 程式"
+    },
+    {
+      "start": 232.74,
+      "end": 242.07,
+      "en": "from outside of the PLCC program we don't look at inputs and outputs directly but rather the bits and floats and integers we assign them to.",
+      "zh": "外部直接查看它。我們不直接查看輸入與輸出，而是查看它們對應的位元、浮點數與整數。"
+    },
+    {
+      "start": 242.28,
+      "end": 249.06,
+      "en": "And we are going to associate that input with a bit where are we going to take our first bit.",
+      "zh": "把這個輸入對應到一個位元。第一個位元使用哪裡？"
+    },
+    {
+      "start": 249.06,
+      "end": 252.78,
+      "en": "Our classic B-3 Kolins zero slash zero.",
+      "zh": "就是經典的 B3:0/0。"
+    },
+    {
+      "start": 253.35,
+      "end": 257.04,
+      "en": "And we're going to call that our low temp switch.",
+      "zh": "把它叫做 Low Temp Switch，低溫開關。"
+    },
+    {
+      "start": 257.43,
+      "end": 265.41,
+      "en": "And here we would generally put a symbol but for the sake of keeping on track with this lesson and not",
+      "zh": "一般這裡會填符號名稱，但為了不偏離這堂的主題，"
+    },
+    {
+      "start": 265.41,
+      "end": 271.39,
+      "en": "worrying about a lot of distraction I'm just going to leave everything with descriptions only.",
+      "zh": "避免太多干擾，我先全部只填描述。"
+    },
+    {
+      "start": 271.56,
+      "end": 280.14,
+      "en": "So we've got a low temp switch but for good two sided process control we're going to go ahead and put",
+      "zh": "有了低溫開關，但為了做好雙邊程序控制，也要加入"
+    },
+    {
+      "start": 280.14,
+      "end": 290.25,
+      "en": "a high switch as well mind you low and high or process control setpoints and like low low and high high which are usually alarm limits.",
+      "zh": "高溫開關。記得，低與高是程序控制設定值，不同於通常作為警報界限的低低與高高。"
+    },
+    {
+      "start": 290.43,
+      "end": 300.15,
+      "en": "So we're going to take our next input channel that's going to be input 1 1 and that's going to be our",
+      "zh": "下一個輸入通道是 I:1/1，把它設為"
+    },
+    {
+      "start": 300.15,
+      "end": 301.72,
+      "en": "Hyas switch and put it",
+      "zh": "High Switch Input，高溫開關輸入。"
+    },
+    {
+      "start": 305.28,
+      "end": 311.03,
+      "en": "and of course we're going to associate that with another bit and call it Heiss which",
+      "zh": "當然，也把它對應到另一個位元，叫 High Switch。"
+    },
+    {
+      "start": 313.92,
+      "end": 319.36,
+      "en": "And that is all the input that we're going to use for the time being.",
+      "zh": "目前就只用這些輸入。"
+    },
+    {
+      "start": 319.83,
+      "end": 329.37,
+      "en": "And we want to use one output and that's going to be our heater and this heater is going to be a simple",
+      "zh": "我們要用一個輸出，就是加熱器，而且這是簡單的"
+    },
+    {
+      "start": 329.4,
+      "end": 330.67,
+      "en": "digital heater.",
+      "zh": "數位加熱器。"
+    },
+    {
+      "start": 330.96,
+      "end": 334.17,
+      "en": "It's going to turn on and it's going to turn off.",
+      "zh": "只會開啟或關閉。"
+    },
+    {
+      "start": 334.17,
+      "end": 342.69,
+      "en": "There's not going to be an analog signal telling us how hot or how many BT use or how much gas is going to this heater.",
+      "zh": "不會有類比訊號，告訴它要多熱、多少 BTU，或多少燃氣流入加熱器。"
+    },
+    {
+      "start": 343.02,
+      "end": 344.42,
+      "en": "So our output.",
+      "zh": "輸出模組，"
+    },
+    {
+      "start": 344.43,
+      "end": 347.23,
+      "en": "We set up on slot 2.",
+      "zh": "設在第 2 槽。"
+    },
+    {
+      "start": 347.49,
+      "end": 358.32,
+      "en": "So this is going to be old coal and to slash zero and we're going to call that heater output.",
+      "zh": "所以位址是 O:2/0，叫做 Heater Output，加熱器輸出。"
+    },
+    {
+      "start": 358.32,
+      "end": 363.48,
+      "en": "And of course we're going to need a bit in the drivers seat to control that heater.",
+      "zh": "當然，也需要一個掌控加熱器的內部位元。"
+    },
+    {
+      "start": 363.72,
+      "end": 370.42,
+      "en": "So we're going to take our next bet and call that simply heater.",
+      "zh": "使用下一個位元，簡單叫做 Heater。"
+    },
+    {
+      "start": 371.52,
+      "end": 374.55,
+      "en": "Now we need a conversion.",
+      "zh": "現在需要轉換邏輯。"
+    },
+    {
+      "start": 374.55,
+      "end": 379.55,
+      "en": "You remember APRC program is inputs conversions and outputs.",
+      "zh": "記得，PLC 程式就是輸入、轉換，以及輸出。"
+    },
+    {
+      "start": 379.83,
+      "end": 382.6,
+      "en": "We've got our inputs we've got our outputs.",
+      "zh": "輸入與輸出都有了。"
+    },
+    {
+      "start": 382.62,
+      "end": 392.97,
+      "en": "So now we need a conversion but we already know the goal of this next run and that's going to be to energize our sheeter bit.",
+      "zh": "現在需要轉換，但已經知道下一條橫列的目標，是讓加熱器位元激磁。"
+    },
+    {
+      "start": 392.97,
+      "end": 401.90999999999997,
+      "en": "So let's just start with our output to B-3 coal Colon's 0 slash 2 which is the bit we set up on our previous run.",
+      "zh": "所以先放一個輸出，位址是 B3:0/2，也就是上一條橫列設定的位元，"
+    },
+    {
+      "start": 401.90999999999997,
+      "end": 408.45,
+      "en": "To control the heater and now we need a condition for when this heater is going to come on.",
+      "zh": "用來控制加熱器。接著，需要決定加熱器何時啟動的條件。"
+    },
+    {
+      "start": 408.65999999999997,
+      "end": 416.28,
+      "en": "We have a low temp switch and a high temp switch and obviously a heater is going to raise the temperature .",
+      "zh": "有低溫開關與高溫開關，而加熱器顯然會提高溫度。"
+    },
+    {
+      "start": 416.37,
+      "end": 423.64,
+      "en": "So that tells me that we're going to be switching from the low temp to cause the heater to come on.",
+      "zh": "所以，我們會用低溫條件讓加熱器啟動。"
+    },
+    {
+      "start": 423.66,
+      "end": 427.06,
+      "en": "So let's evaluate with an X..",
+      "zh": "用 XIC，"
+    },
+    {
+      "start": 427.08,
+      "end": 437.19,
+      "en": "I see examen if closed block and look right at this low temp switch bit that we set up to keep up with",
+      "zh": "也就是 Examine If Closed 區塊，查看我們設定的低溫開關位元，"
+    },
+    {
+      "start": 437.19,
+      "end": 443.79,
+      "en": "the input from our low temp switch and that's B3 0 0.",
+      "zh": "它用來追蹤低溫開關輸入，位址是 B3:0/0。"
+    },
+    {
+      "start": 445.32,
+      "end": 451.98,
+      "en": "So now whenever our low temps switch is closed our heater is going to come on.",
+      "zh": "現在，只要低溫開關閉合，加熱器就會啟動。"
+    },
+    {
+      "start": 452.49,
+      "end": 461.78,
+      "en": "But what happens next is our temperature's going to start rising and our low temp switch is going to open and then our heater will shut off immediately.",
+      "zh": "但接著溫度開始上升，低溫開關會斷開，加熱器立刻關閉。"
+    },
+    {
+      "start": 461.85,
+      "end": 472.92,
+      "en": "And that is not desirable because what happens when that heater shuts off is we stop heating and we're never going to get back up to our high switch.",
+      "zh": "這不是我們要的，因為加熱器關閉之後就停止加熱，溫度永遠無法到達高溫開關。"
+    },
+    {
+      "start": 473.1,
+      "end": 483.66,
+      "en": "And what we don't want to do is work this heater to death and burn up the relay turning it on off on off on a very short interval.",
+      "zh": "也不希望用非常短的間隔反覆開、關，操壞加熱器、燒壞繼電器。"
+    },
+    {
+      "start": 484.23,
+      "end": 492.45,
+      "en": "So we're going to create a Holdens circuit by putting a branch around the low temp switch condition",
+      "zh": "所以，建立自我保持電路，在讓加熱器激磁的第 3 條橫列上，"
+    },
+    {
+      "start": 492.6,
+      "end": 502.41,
+      "en": "unrung theory that energizes the heater and we're going to use the heater as its own hold then by putting",
+      "zh": "用分支繞過低溫開關條件，並把加熱器本身作為自我保持："
+    },
+    {
+      "start": 502.41,
+      "end": 508.45,
+      "en": "and examine if closed on this branch and tying it directly back to the heater bit.",
+      "zh": "在這個分支放 Examine If Closed，直接接到加熱器位元，"
+    },
+    {
+      "start": 508.5,
+      "end": 519.44,
+      "en": "B-3 02 So now when this program executes it's going to pull the first input pole the second input is",
+      "zh": "也就是 B3:0/2。現在程式執行時，會先讀取第一個輸入，再讀取第二個輸入，"
+    },
+    {
+      "start": 519.48,
+      "end": 521.71,
+      "en": "going to come to run too.",
+      "zh": "接著到第 2 條橫列。"
+    },
+    {
+      "start": 521.94,
+      "end": 525.14,
+      "en": "It's going to look for the heater bit to be energized.",
+      "zh": "它會查看加熱器位元是否激磁。"
+    },
+    {
+      "start": 525.27,
+      "end": 526.72,
+      "en": "It's not going to be.",
+      "zh": "目前還沒有。"
+    },
+    {
+      "start": 526.74,
+      "end": 536.52,
+      "en": "So this output won't be energized it'll come down to rung three and depending on the state of our temperature",
+      "zh": "所以實體輸出不會激磁。再到第 3 條橫列，依照溫度"
+    },
+    {
+      "start": 536.52,
+      "end": 540.37,
+      "en": "switch the heater will either come on or it won't.",
+      "zh": "開關狀態，決定加熱器是否啟動。"
+    },
+    {
+      "start": 540.75,
+      "end": 550.17,
+      "en": "But since the heater isn't energized yet this subbranch with this excise see on it can't possibly be",
+      "zh": "但因為加熱器還沒激磁，這個帶有 XIC 的下方分支，不可能"
+    },
+    {
+      "start": 550.17,
+      "end": 550.73,
+      "en": "true.",
+      "zh": "為真。"
+    },
+    {
+      "start": 550.83,
+      "end": 556.41,
+      "en": "So the only way the heater will come on is if the low temp switch is closed.",
+      "zh": "因此，唯一能啟動加熱器的方式，是低溫開關閉合。"
+    },
+    {
+      "start": 556.41,
+      "end": 563.64,
+      "en": "So let's assume that the low temp switch is closed and then the heater will energize and our Holden",
+      "zh": "假設低溫開關閉合，加熱器就會激磁，自我保持"
+    },
+    {
+      "start": 563.64,
+      "end": 572.79,
+      "en": "will become latched and it'll stay energized forever because we have no way of turning off this hole",
+      "zh": "就會成立，而且會永遠激磁，因為還沒有方法關掉這個保持"
+    },
+    {
+      "start": 572.82,
+      "end": 580.66,
+      "en": "in all we know we want to turn it off eventually and we want to turn it off based on our high switch .",
+      "zh": "電路。我們知道最後必須關閉，而且要依照高溫開關關閉。"
+    },
+    {
+      "start": 580.77,
+      "end": 585.22,
+      "en": "So we want to turn the heater on when we get to the low temp switch.",
+      "zh": "所以，到達低溫開關時，要開啟加熱器。"
+    },
+    {
+      "start": 585.33,
+      "end": 590.06,
+      "en": "So once the heat rises enough that the high temperature switch closes.",
+      "zh": "一旦溫度升高到足以讓高溫開關閉合，"
+    },
+    {
+      "start": 590.13,
+      "end": 592.09,
+      "en": "We want to disable our heater.",
+      "zh": "就要停用加熱器。"
+    },
+    {
+      "start": 592.32,
+      "end": 594.16,
+      "en": "So we're going to use an X..",
+      "zh": "所以使用 XIO，"
+    },
+    {
+      "start": 594.22,
+      "end": 604.1,
+      "en": "I know examine if opened condition and we're going to assign that to our high switch bit which is B-3 0 1",
+      "zh": "也就是 Examine If Open 條件，指定到高溫開關位元 B3:0/1。"
+    },
+    {
+      "start": 607.26,
+      "end": 617.39,
+      "en": "so now the low temps which will turn our heater on once the heaters on it will hold itself in with this",
+      "zh": "現在，低溫開關會開啟加熱器。加熱器一旦開啟，就會透過這個"
+    },
+    {
+      "start": 617.4,
+      "end": 625.1,
+      "en": "subbranch and it will remain on until the high switch is closed.",
+      "zh": "下方分支自我保持，一直到高溫開關閉合。"
+    },
+    {
+      "start": 625.12,
+      "end": 630.83,
+      "en": "So as long as the high switches open this exile block is going to evaluate is true.",
+      "zh": "只要高溫開關斷開，XIO 區塊就會判定為真。"
+    },
+    {
+      "start": 631.02,
+      "end": 641.05,
+      "en": "Once the high switch is energized our here will turn off and we assume our temperature will start to fall and this cycle will continue and repeat.",
+      "zh": "高溫開關一旦激磁，加熱器就關閉。我們假設溫度接著開始下降，然後不斷重複這個循環。"
+    },
+    {
+      "start": 641.35,
+      "end": 650.56,
+      "en": "So this is our full program right now we have a heater that's an on or off heater.",
+      "zh": "這就是目前完整的程式，加熱器只會開或關。"
+    },
+    {
+      "start": 650.78,
+      "end": 652.61,
+      "en": "There is no analog control.",
+      "zh": "沒有類比控制。"
+    },
+    {
+      "start": 652.62,
+      "end": 660.51,
+      "en": "We have two inputs a high temp switch and a low temp switch and we have the necessary control logic",
+      "zh": "兩個輸入分別是高溫開關與低溫開關，還有必要的控制邏輯，"
+    },
+    {
+      "start": 660.54,
+      "end": 664.72,
+      "en": "which is rung three That's our conversion from input to output.",
+      "zh": "也就是第 3 條橫列，負責從輸入轉換成輸出。"
+    },
+    {
+      "start": 665.16,
+      "end": 668.26,
+      "en": "And that's going to make the heater do what we want it to do.",
+      "zh": "它會讓加熱器照我們的需求運作。"
+    },
+    {
+      "start": 668.25,
+      "end": 677.1,
+      "en": "Now we're going to assume that maintaining temperature within a certain range isn't good enough for a particular process.",
+      "zh": "現在假設，對某個特定程序而言，只把溫度維持在某個範圍內還不夠。"
+    },
+    {
+      "start": 677.11,
+      "end": 686.05,
+      "en": "Now we want to maintain temperature at a specific set point rather than let's say between 80 and 90",
+      "zh": "我們想維持特定設定值，而不是例如 80 到 90"
+    },
+    {
+      "start": 686.04,
+      "end": 686.97,
+      "en": "degrees.",
+      "zh": "度之間。"
+    },
+    {
+      "start": 687.1,
+      "end": 693.81,
+      "en": "We want to be able to set that temperature at 82 degrees and the temperatures stay there all the time .",
+      "zh": "希望能把溫度設成 82 度，而且一直停在那裡。"
+    },
+    {
+      "start": 693.81,
+      "end": 703.95,
+      "en": "So now we're going to get rid of our digital controls and we're going to replace them with analog and we're going to use a Ph.D. control.",
+      "zh": "所以，要移除數位控制，換成類比，並使用 PID 控制。"
+    },
+    {
+      "start": 703.95,
+      "end": 714.06,
+      "en": "So the first thing we're going to need is I know we have digital input and digital output but we can't use ones and zeros anymore.",
+      "zh": "首先需要 I/O。原本有數位輸入與數位輸出，但不能再只用 1 和 0。"
+    },
+    {
+      "start": 714.06,
+      "end": 724.37,
+      "en": "Now we have to use some bigger numbers so we're going to go ahead and add and I have four module which is a four channel analog input module to slot three.",
+      "zh": "現在需要更大的數字，所以在第 3 槽加入 IF4，也就是四通道類比輸入模組。"
+    },
+    {
+      "start": 724.44,
+      "end": 733.02,
+      "en": "And then we'll go ahead and put a 4 channel analog output module on slot 4 and we'll very quickly configure",
+      "zh": "再在第 4 槽放一個四通道類比輸出模組，並快速把"
+    },
+    {
+      "start": 733.12,
+      "end": 740.82,
+      "en": "one channel of each of these to four to 20 mil the amp scaled for ID",
+      "zh": "各自一個通道設成 4–20 mA、Scaled For PID，"
+    },
+    {
+      "start": 740.83,
+      "end": 747.74,
+      "en": ".",
+      "zh": "選擇供 PID 使用的縮放格式。"
+    },
+    {
+      "start": 747.93,
+      "end": 750.25,
+      "en": "There we go.",
+      "zh": "完成。"
+    },
+    {
+      "start": 752.25,
+      "end": 754.58,
+      "en": "And now we are ready to program.",
+      "zh": "現在準備好寫程式了。"
+    },
+    {
+      "start": 754.6,
+      "end": 763.83,
+      "en": "So at this point everything we have in our program is digital and we're going to go ahead and delete it all and not use any of that anymore.",
+      "zh": "目前程式裡所有東西都是數位，所以把它們全部刪除，不再使用。"
+    },
+    {
+      "start": 764.64,
+      "end": 770.47,
+      "en": "And now we're going to look at this as a completely analog process.",
+      "zh": "現在，把它當成完全類比的程序。"
+    },
+    {
+      "start": 770.55,
+      "end": 777.66,
+      "en": "So the first thing we need to do is bring in our analog signal from our temperature sensor.",
+      "zh": "首先，把溫度感測器的類比訊號帶進來。"
+    },
+    {
+      "start": 777.81,
+      "end": 780.48,
+      "en": "We're going to do that with scale with parameters.",
+      "zh": "使用 Scale With Parameters，"
+    },
+    {
+      "start": 780.49,
+      "end": 791.55,
+      "en": "BLOCK And we know we're looking at input from module 3 channel 0 and we're going to go ahead and call",
+      "zh": "也就是 SCP 區塊。輸入來自第 3 模組第 0 通道，"
+    },
+    {
+      "start": 791.55,
+      "end": 793.65,
+      "en": "that temp sensor input",
+      "zh": "叫做 Temp Sensor Input，溫度感測器輸入。"
+    },
+    {
+      "start": 798.61,
+      "end": 800.95,
+      "en": "our input minimum and maximum.",
+      "zh": "輸入最小值與最大值，"
+    },
+    {
+      "start": 800.97,
+      "end": 809.4,
+      "en": "We remember we scaled this for a Ph.D. which means our low input value is going to be zero and our input",
+      "zh": "記得選的是 Scaled For PID，所以輸入下限是 0，"
+    },
+    {
+      "start": 809.4,
+      "end": 813.76,
+      "en": "Max is going to be 16 383.",
+      "zh": "輸入上限則是 16383。"
+    },
+    {
+      "start": 815.74,
+      "end": 823.69,
+      "en": "And now we need a minimum and maximum for our output that is going to depend entirely upon our temp",
+      "zh": "接著要設定縮放輸出的最小值與最大值，這完全取決於溫度"
+    },
+    {
+      "start": 823.68,
+      "end": 824.58,
+      "en": "sensor.",
+      "zh": "感測器。"
+    },
+    {
+      "start": 824.91,
+      "end": 834,
+      "en": "So let's say we have a temp sensor that reads from 32 degrees Fahrenheit to 212 degrees Fahrenheit freezing",
+      "zh": "假設溫度感測器量測華氏 32 到 212 度，也就是水的冰點"
+    },
+    {
+      "start": 834,
+      "end": 836.05,
+      "en": "and boiling point of water.",
+      "zh": "與沸點。"
+    },
+    {
+      "start": 836.11,
+      "end": 839.73,
+      "en": "So we have 32 is a scaled minimum.",
+      "zh": "縮放後最小值設為 32，"
+    },
+    {
+      "start": 839.91,
+      "end": 849.29,
+      "en": "We have 212 is a scaled maximum and we're going to go ahead and save that as an integer.",
+      "zh": "最大值設為 212，並把它存成整數。"
+    },
+    {
+      "start": 850,
+      "end": 852.56,
+      "en": "And I know what you're thinking wait a minute Paul.",
+      "zh": "我知道你在想：「等一下，Paul。"
+    },
+    {
+      "start": 852.61,
+      "end": 856.48,
+      "en": "You're losing all of your resolution if you do that.",
+      "zh": "這樣不就失去所有解析度了？」"
+    },
+    {
+      "start": 856.5,
+      "end": 857.46,
+      "en": "That's correct.",
+      "zh": "沒錯。"
+    },
+    {
+      "start": 857.46,
+      "end": 865.78,
+      "en": "We are losing a ton of resolution and we're doing that strictly for demo purposes right now just because",
+      "zh": "我們會失去很多解析度，但現在純粹是為了示範，因為"
+    },
+    {
+      "start": 865.77,
+      "end": 868.97,
+      "en": "we're worried only about a Ph.D. set up.",
+      "zh": "只專注在 PID 設定。"
+    },
+    {
+      "start": 869.19,
+      "end": 876.28,
+      "en": "So instead of maximizing resolution like we would under normal best practices in this case we just want",
+      "zh": "因此，不像正常最佳實務會盡量保留解析度，這裡只想"
+    },
+    {
+      "start": 876.27,
+      "end": 883.79,
+      "en": "to keep it short and simple and go straight to Ph.D. with an integer in a simple value range.",
+      "zh": "保持簡短、簡單，使用整數與簡單數值範圍，直接進入 PID。"
+    },
+    {
+      "start": 884.16,
+      "end": 888.75,
+      "en": "So we're going to call this temperature",
+      "zh": "把這個值叫做 Temperature，溫度。"
+    },
+    {
+      "start": 892.26,
+      "end": 901.95,
+      "en": "and then of course we're going to need an output and normally we would scale and output the same way we scale an input using Sep.",
+      "zh": "當然還需要輸出。一般而言，會像處理輸入一樣，用 SCP 縮放輸出。"
+    },
+    {
+      "start": 902.29,
+      "end": 913.93,
+      "en": "But this time since we scaled our output for a Ph.D. We are going to be able to go straight from our Ph.D. to our output to our temp controller.",
+      "zh": "但這次輸出模組已經選 Scaled For PID，所以可以從 PID 直接連到溫度控制器的輸出。"
+    },
+    {
+      "start": 914.17,
+      "end": 921.04,
+      "en": "So instead of putting the output first let's go ahead and put in our control.",
+      "zh": "因此，先別放輸出，先放控制指令。"
+    },
+    {
+      "start": 921.34,
+      "end": 927.88,
+      "en": "So let's look through our menu and we're going to go under File miscellaneous.",
+      "zh": "查看選單，到 File/Miscellaneous。"
+    },
+    {
+      "start": 928.06,
+      "end": 936.19,
+      "en": "And here is our ID block we're going to go ahead and drop that in on run one and we need to give this a --.",
+      "zh": "這裡就是 PID 區塊，把它放到第 1 條橫列，接著要指定一個 PID 資料檔。"
+    },
+    {
+      "start": 936.23,
+      "end": 940.77,
+      "en": "And right now a -- doesn't exist and our data file.",
+      "zh": "但目前資料檔裡還沒有這個項目。"
+    },
+    {
+      "start": 940.93,
+      "end": 951.39,
+      "en": "So let's right click on data files select new and take type PD and we'll go ahead and give it a name",
+      "zh": "在 Data Files 按右鍵，選 New，類型選 PD，名稱"
+    },
+    {
+      "start": 951.67,
+      "end": 954.26,
+      "en": "of temp.",
+      "zh": "叫做 Temp。"
+    },
+    {
+      "start": 954.58,
+      "end": 957.16,
+      "en": "So now we have a new data file.",
+      "zh": "現在有了一個新資料檔，"
+    },
+    {
+      "start": 957.19,
+      "end": 962.94,
+      "en": "PD 9 and that's our temp ID file.",
+      "zh": "PD9，也就是溫度 PID 檔。"
+    },
+    {
+      "start": 962.95,
+      "end": 968.8,
+      "en": "So RPE I did file on our control will be PD 9",
+      "zh": "控制指令的 PID 檔指定為 PD9。"
+    },
+    {
+      "start": 971.86,
+      "end": 974.41,
+      "en": "and we are a process variable.",
+      "zh": "接著是程序變數。"
+    },
+    {
+      "start": 974.44,
+      "end": 983.92,
+      "en": "Now we remember the control from our programming fundamentals section process variable is the variable",
+      "zh": "記得程式設計基礎章節提過，程序變數就是控制指令在"
+    },
+    {
+      "start": 984,
+      "end": 989.83,
+      "en": "that the control looks at when it's trying to set the output.",
+      "zh": "設定輸出時所查看的變數。"
+    },
+    {
+      "start": 989.88,
+      "end": 995.83,
+      "en": "So the process variable is what it wants to read on the set point.",
+      "zh": "程序變數，就是控制器希望讀到設定目標的那個值。"
+    },
+    {
+      "start": 995.98,
+      "end": 1006.11,
+      "en": "It's going to adjust a control variable to make the process variable attain and maintain the set point that we put in.",
+      "zh": "它會調整控制變數，讓程序變數到達並維持我們輸入的設定值。"
+    },
+    {
+      "start": 1006.6,
+      "end": 1014.66,
+      "en": "So we're going to give it a process variable from our input and that's going to be in seven Colon's",
+      "zh": "所以，把輸入讀值當成程序變數，也就是 N7:0，"
+    },
+    {
+      "start": 1014.79,
+      "end": 1019.64,
+      "en": "0 and we need a control variable.",
+      "zh": "接著還需要控制變數。"
+    },
+    {
+      "start": 1019.64,
+      "end": 1020.79,
+      "en": "Something going out.",
+      "zh": "也就是送出去的值。"
+    },
+    {
+      "start": 1020.79,
+      "end": 1027.65,
+      "en": "So we're going to arbitrarily assign it to the next available integer and the systems giving us in 7",
+      "zh": "隨意指定下一個可用整數，系統提供 N7:1，"
+    },
+    {
+      "start": 1027.65,
+      "end": 1034.86,
+      "en": "1 and that's going to be our Ph.D. output.",
+      "zh": "把它叫做 PID Output，PID 輸出。"
+    },
+    {
+      "start": 1036.92,
+      "end": 1047.43,
+      "en": "So now we've got this very intimidating set up window that opens we are going to get into KC T.I. A.D",
+      "zh": "現在會開啟這個看起來有點嚇人的設定視窗。Kc、Ti、Td"
+    },
+    {
+      "start": 1047.9,
+      "end": 1057.29,
+      "en": "a little bit later but for right now we're just going to set the input and output and our time mode",
+      "zh": "稍後再談，現在先設定輸入、輸出，以及時間模式，"
+    },
+    {
+      "start": 1057.31,
+      "end": 1057.66,
+      "en": ".",
+      "zh": "先處理這些基本項目。"
+    },
+    {
+      "start": 1057.87,
+      "end": 1064.89,
+      "en": "We can use a time mode based on SETI which is selectable time to interrupt but in this case we don't",
+      "zh": "可以使用基於 STI，也就是 Selectable Timed Interrupt 的時間模式，但這裡"
+    },
+    {
+      "start": 1064.88,
+      "end": 1075.13,
+      "en": "want to have to set up a function file so let's just go ahead and put that on timed mode and let's start looking at our scaled set points.",
+      "zh": "不想另外設定功能檔，所以直接選 Timed 模式，接著看縮放設定值。"
+    },
+    {
+      "start": 1075.38,
+      "end": 1082.88,
+      "en": "We are going to give this a set point somewhere within our temperature range of 32 to 212 degrees.",
+      "zh": "設定值會落在華氏 32 到 212 度的溫度範圍內。"
+    },
+    {
+      "start": 1083.15,
+      "end": 1087.83,
+      "en": "And if you're like me you are appreciator room that's about 72 degrees.",
+      "zh": "如果你和我一樣，會喜歡大約 72 度的房間。"
+    },
+    {
+      "start": 1088.08,
+      "end": 1098.23,
+      "en": "So we're going to go ahead and assume it's a winter cold day we're controlling a heater to our house and we want it to maintain 72 degrees.",
+      "zh": "所以假設現在是寒冷的冬天，我們控制家裡的暖氣，希望維持 72 度。"
+    },
+    {
+      "start": 1098.25,
+      "end": 1107.51,
+      "en": "Now our set point Max and our set point men have to do with that process variables that we're bringing in from our temperature sensor.",
+      "zh": "Setpoint Max 與 Setpoint Min，和從溫度感測器帶進來的程序變數有關。"
+    },
+    {
+      "start": 1107.52,
+      "end": 1112.57,
+      "en": "So we know we're bringing in in the 7 0 as our process variable.",
+      "zh": "我們知道，程序變數使用 N7:0。"
+    },
+    {
+      "start": 1112.7,
+      "end": 1125.36,
+      "en": "And we know that we scaled that on rungs zero from 32 to 212 so our Max is going to be to 12 and our",
+      "zh": "而且第 0 條橫列已把它縮放成 32 到 212，所以最大值是 212，"
+    },
+    {
+      "start": 1125.37,
+      "end": 1128.15,
+      "en": "men is going to be 32.",
+      "zh": "最小值是 32。"
+    },
+    {
+      "start": 1128.72,
+      "end": 1132.86,
+      "en": "Now when we look below we see process variable here.",
+      "zh": "再往下看，可以看到 Process Variable。"
+    },
+    {
+      "start": 1132.92,
+      "end": 1140.18,
+      "en": "This isn't something we set up this if you notice is a little bit gray It's almost indistinguishable .",
+      "zh": "這不是要設定的項目。注意，它有點灰，不太容易看出差異。"
+    },
+    {
+      "start": 1140.45,
+      "end": 1146.46,
+      "en": "But this is just for display purposes for opening this window while the program is running so that we",
+      "zh": "它只用於顯示，讓我們在程式執行時打開這個視窗，"
+    },
+    {
+      "start": 1146.45,
+      "end": 1149.78,
+      "en": "can see what the process variable is.",
+      "zh": "查看程序變數目前是多少。"
+    },
+    {
+      "start": 1149.79,
+      "end": 1157.65,
+      "en": "So when you look and see is zero that's not something that we set or change that's something that's automatically updated on runtime.",
+      "zh": "因此，現在看到的 0 不是我們設定或修改的值，而是執行時自動更新的。"
+    },
+    {
+      "start": 1157.83,
+      "end": 1163.77,
+      "en": "So the next thing we need to do is we need to come down here and worry about our outputs set up.",
+      "zh": "接著往下，處理輸出設定。"
+    },
+    {
+      "start": 1164.15,
+      "end": 1170.24,
+      "en": "We have our control output and this is all in percentages.",
+      "zh": "這裡有 Control Output，全部用百分比表示。"
+    },
+    {
+      "start": 1170.42,
+      "end": 1178.29,
+      "en": "So in output the first thing that we see is control output CV percentage this is something that we can",
+      "zh": "輸出部分首先看到 Control Output CV Percentage，這個欄位可以"
+    },
+    {
+      "start": 1178.29,
+      "end": 1184.67,
+      "en": "fill in but that is only if our Ph.D. control mode over here is in manual.",
+      "zh": "填寫，但只有當旁邊 PID Control Mode 設成 Manual 時才使用。"
+    },
+    {
+      "start": 1185.14,
+      "end": 1190.15,
+      "en": "We are not going to do manual because that kind of takes all the fun out of control.",
+      "zh": "我們不使用手動，因為那樣就失去自動控制的樂趣。"
+    },
+    {
+      "start": 1190.32,
+      "end": 1194.72,
+      "en": "We're just going to run this in order which means we can leave that at zero.",
+      "zh": "直接使用 Auto，所以這裡可以維持 0。"
+    },
+    {
+      "start": 1194.72,
+      "end": 1201.68,
+      "en": "The system's going to automatically set that according to our input and that's what we want it to do .",
+      "zh": "系統會依輸入自動設定，這正是我們想要的。"
+    },
+    {
+      "start": 1201.68,
+      "end": 1203.31,
+      "en": "That's auto control.",
+      "zh": "這就是自動控制。"
+    },
+    {
+      "start": 1203.48,
+      "end": 1209.26,
+      "en": "OK so the next thing we have to fill out is our output Max and our output man.",
+      "zh": "接著要填 Output Max 與 Output Min。"
+    },
+    {
+      "start": 1209.45,
+      "end": 1216.74,
+      "en": "And if you look these aren't the max and min values these are min and max percentages.",
+      "zh": "注意，這些不是最大最小原始數值，而是最大與最小百分比。"
+    },
+    {
+      "start": 1216.74,
+      "end": 1226.25,
+      "en": "So we can put 100 percent for our maximum and 0 percent for our minimum and that doesn't give us any",
+      "zh": "最大值可以填 100%，最小值填 0%。這樣上下兩端都沒有"
+    },
+    {
+      "start": 1226.26,
+      "end": 1233.35,
+      "en": "deadband on the top or on the bottom and that's something that you'll probably want to do in a real world application.",
+      "zh": "保留死區，而實際應用時可能會想保留。"
+    },
+    {
+      "start": 1233.37,
+      "end": 1242.01,
+      "en": "But to keep it simple and to demonstrate the idea of PND set up we're just going to go ahead and put it at zero to 100 percent.",
+      "zh": "不過，為了簡單示範 PID 設定概念，這裡先用 0 到 100%。"
+    },
+    {
+      "start": 1242.07,
+      "end": 1246.85,
+      "en": "Although five to ninety five percent might be preferable.",
+      "zh": "雖然 5 到 95% 可能更理想。"
+    },
+    {
+      "start": 1247.88,
+      "end": 1250.75,
+      "en": "And that's our initial set up.",
+      "zh": "這就是初始設定。"
+    },
+    {
+      "start": 1250.8,
+      "end": 1259.56,
+      "en": "So the next thing that we have to do is move this control variable in seven Colan one to our output",
+      "zh": "接下來，把控制變數 N7:1 移到輸出。"
+    },
+    {
+      "start": 1260.9,
+      "end": 1264.91,
+      "en": "and to do that we're going to use a very simple move.",
+      "zh": "使用一個非常簡單的 Move"
+    },
+    {
+      "start": 1264.91,
+      "end": 1274.07,
+      "en": "BLOCK On the next line and we're going to move in seven ones variable to our output location.",
+      "zh": "區塊，放在下一行，把 N7:1 的數值移到輸出位置。"
+    },
+    {
+      "start": 1274.46,
+      "end": 1284.2,
+      "en": "We're on output module for Channel 0 and we'll go ahead and call that our temp controller.",
+      "zh": "輸出位於第 4 模組第 0 通道，把它叫做 Temp Controller，溫度控制器。"
+    },
+    {
+      "start": 1287.63,
+      "end": 1288.82,
+      "en": "And that is it.",
+      "zh": "完成。"
+    },
+    {
+      "start": 1288.84,
+      "end": 1297.12,
+      "en": "That is our entire program now which if you look at it's quite a bit simpler and a little less logic",
+      "zh": "現在整個程式就是這樣。看看，比原來的數位控制簡單很多，邏輯"
+    },
+    {
+      "start": 1297.12,
+      "end": 1301.89,
+      "en": "than our digital control and that's a lot more robust.",
+      "zh": "也少一些，但功能更完善。"
+    },
+    {
+      "start": 1301.88,
+      "end": 1309.93,
+      "en": "The only problem is the PD loop has to be tuned sometimes needs adjusted and that can be a bit of a",
+      "zh": "唯一的問題，是 PID 迴路必須調校，有時還需要調整，這個過程可能有點"
+    },
+    {
+      "start": 1309.92,
+      "end": 1311.72,
+      "en": "tricky process.",
+      "zh": "棘手。"
+    },
+    {
+      "start": 1311.85,
+      "end": 1318.7,
+      "en": "So I'm going to go ahead and explain to you one simple technique which will probably work for you.",
+      "zh": "所以，我要解釋一個簡單技巧，多數情況下應該"
+    },
+    {
+      "start": 1318.7,
+      "end": 1327.37,
+      "en": "Most of the time otherwise you'll have to take more drastic steps to get your loop tuned.",
+      "zh": "都能使用。否則，就得採取更進一步的方法來調校迴路。"
+    },
+    {
+      "start": 1328.16,
+      "end": 1337.62,
+      "en": "So when this program is loaded on to a system and this is not a process that can be done any time before",
+      "zh": "程式載入系統後，要實際上線、正常運轉，才能進行這個過程；"
+    },
+    {
+      "start": 1337.7,
+      "end": 1341.1,
+      "en": "you're actually up and running on the live system.",
+      "zh": "在真正系統啟動之前，無法先完成調校。"
+    },
+    {
+      "start": 1341.1,
+      "end": 1347.87,
+      "en": "So caution is recommended and you want to be aware that if you change your variable to drastically you",
+      "zh": "因此建議謹慎處理，要知道如果變數改動太劇烈，"
+    },
+    {
+      "start": 1347.88,
+      "end": 1356.67,
+      "en": "can cause the process to become unstable and you could potentially damage equipment or kill somebody take this process do it slowly.",
+      "zh": "可能讓程序不穩定，損壞設備，甚至造成人員死亡。這個過程必須慢慢做。"
+    },
+    {
+      "start": 1356.69,
+      "end": 1367.04,
+      "en": "And if you have never done it before please don't experiment on anything that can cause a hydrogen explosion or release toxic gas or anything to that effect.",
+      "zh": "如果從來沒做過，不要拿可能造成氫氣爆炸、釋放有毒氣體，或類似後果的設備來試驗。"
+    },
+    {
+      "start": 1367.19,
+      "end": 1375.8,
+      "en": "Assuming it were up we're running we're connected to our heater and we're receiving input from our temp sensor.",
+      "zh": "假設系統已啟動、正在運轉，接到加熱器，也收到溫度感測器輸入。"
+    },
+    {
+      "start": 1375.87,
+      "end": 1383.75,
+      "en": "We want to let the system run for a few minutes until we see what the process is doing.",
+      "zh": "先讓系統運行幾分鐘，觀察程序在做什麼。"
+    },
+    {
+      "start": 1383.76,
+      "end": 1386.8,
+      "en": "We want it to be stable.",
+      "zh": "我們希望它穩定。"
+    },
+    {
+      "start": 1386.85,
+      "end": 1394.64,
+      "en": "Now when I say stable it might not be steady but we do want it to be doing the same thing continuously",
+      "zh": "這裡說穩定，不一定是維持不動，而是希望它持續以相同方式變化。"
+    },
+    {
+      "start": 1394.64,
+      "end": 1400.83,
+      "en": "if it's looping out of control if it's shooting way too high and then going way too low.",
+      "zh": "如果它在迴路中失控，一下衝太高、一下掉太低，"
+    },
+    {
+      "start": 1401.13,
+      "end": 1409.28,
+      "en": "That's OK at this point but whatever it's doing we want it to be doing on a regular predictable interval if possible.",
+      "zh": "在這個階段也先接受，但希望它盡量以規律、可預測的週期變化。"
+    },
+    {
+      "start": 1409.32,
+      "end": 1418.17,
+      "en": "So we're going to start making adjustments to K see A.I right now in this process.",
+      "zh": "現在開始調整 Kc 與 Ti。"
+    },
+    {
+      "start": 1418.16,
+      "end": 1425.27,
+      "en": "We're not going to worry about Tedy when we're looking for a good definition of what these things are",
+      "zh": "這個過程暫時不處理 Td。想找清楚的定義時，"
+    },
+    {
+      "start": 1425.31,
+      "end": 1431.48,
+      "en": "because again if you're not experienced with the control loops these look pretty intimidating.",
+      "zh": "如果你沒有控制迴路經驗，這些符號看起來確實很嚇人。"
+    },
+    {
+      "start": 1431.49,
+      "end": 1439.19,
+      "en": "The good news is the Help menu in this program does have phenomenal explanation for most of the controls .",
+      "zh": "好消息是，這套程式的 Help 選單，對多數控制指令都有非常好的說明。"
+    },
+    {
+      "start": 1439.49,
+      "end": 1447.48,
+      "en": "So we're going to go ahead and click the help and look right at what's built into this program.",
+      "zh": "所以點 Help，看看程式內建的說明。"
+    },
+    {
+      "start": 1447.57,
+      "end": 1449.61,
+      "en": "Casey is our controller again.",
+      "zh": "Kc 是 Controller Gain，控制器增益。"
+    },
+    {
+      "start": 1449.72,
+      "end": 1461.65,
+      "en": "And it tells us right here this is the proportional gain generally set this game to one half the value needed to cause the output to oscillate when the reset and rate terms are set to zero.",
+      "zh": "這裡寫的是比例增益。一般而言，先把重設與速率項設成 0，再把增益設為讓輸出開始振盪所需值的一半。"
+    },
+    {
+      "start": 1461.66,
+      "end": 1463.42,
+      "en": "Then we have our Reset.",
+      "zh": "接著是 Reset，"
+    },
+    {
+      "start": 1463.45,
+      "end": 1467.46,
+      "en": "T I that it says is our integral gain.",
+      "zh": "Ti，這裡稱為積分增益。"
+    },
+    {
+      "start": 1467.45,
+      "end": 1471.44,
+      "en": "Now remember the Ph.D. has three different formulas that are running.",
+      "zh": "記得，PID 最多有三套公式同時作用。"
+    },
+    {
+      "start": 1471.44,
+      "end": 1477.51,
+      "en": "Potentially those are proportional control integral control and derivative control.",
+      "zh": "分別是比例控制、積分控制，以及微分控制。"
+    },
+    {
+      "start": 1477.54,
+      "end": 1486.36,
+      "en": "The Casey is the gain on the proportional that T.I. is the gain on the integral and then we have a term for the derivative.",
+      "zh": "Kc 是比例項增益，Ti 是積分項增益，另外還有微分項。"
+    },
+    {
+      "start": 1486.36,
+      "end": 1493.41,
+      "en": "So back to the T I generally set the reset time equal to the natural period measured in the gain calibration",
+      "zh": "回到 Ti。一般將重設時間設為上面增益校正時量得的自然"
+    },
+    {
+      "start": 1493.4,
+      "end": 1494.26,
+      "en": "above.",
+      "zh": "週期。"
+    },
+    {
+      "start": 1494.58,
+      "end": 1501.97,
+      "en": "So that involves a little timing when you're making the case adjustment and then for our rate term rtd",
+      "zh": "所以調整 Kc 時，需要量一下時間。接著是速率項，也就是 Td，"
+    },
+    {
+      "start": 1502.58,
+      "end": 1507.35,
+      "en": "it says to set that value one eighth of the integral time above.",
+      "zh": "說明寫著把它設為前述積分時間的八分之一。"
+    },
+    {
+      "start": 1507.36,
+      "end": 1517.76,
+      "en": "So that is a process to turn a loop but it is not the process that we're going to look at right now we're going to try something just a little simpler.",
+      "zh": "這是一種迴路調校流程，但不是現在要用的方法。我們先試稍微簡單一點的做法。"
+    },
+    {
+      "start": 1518.01,
+      "end": 1524.73,
+      "en": "We're not going to worry about setting the TV because in a lot of cases I would say most cases unless",
+      "zh": "先不管 Td，因為很多情況，我甚至會說大多數情況，只要"
+    },
+    {
+      "start": 1524.73,
+      "end": 1533.61,
+      "en": "you have a very fast processor a very sensitive process you can get away with tuning this way once your",
+      "zh": "不是使用非常快速的處理器，或處理非常敏感的程序，就可以採這種方式調校。系統"
+    },
+    {
+      "start": 1533.61,
+      "end": 1542.72,
+      "en": "system is running and you're online with your PC you're going to adjust your case see up very slowly",
+      "zh": "運作，而且 PLC 已連線之後，就非常緩慢地提高 Kc，"
+    },
+    {
+      "start": 1543.81,
+      "end": 1546.49,
+      "en": "until your system starts to oscillate.",
+      "zh": "直到系統開始振盪。"
+    },
+    {
+      "start": 1546.6,
+      "end": 1551.9,
+      "en": "And if you don't know what isolate means that means your temperature's going to go a little bit above",
+      "zh": "如果不知道振盪是什麼意思，就是溫度會稍微高於"
+    },
+    {
+      "start": 1551.9,
+      "end": 1558.78,
+      "en": "the setpoint then it's going to fall back down a little bit below the setpoint maybe or it'll just go",
+      "zh": "設定值，再掉到設定值以下，或者只是"
+    },
+    {
+      "start": 1558.78,
+      "end": 1567.78,
+      "en": "a little bit above and fall back to the set point depending on how powerful your heater is but it's going to be going up and down eventually.",
+      "zh": "稍微超過，再回到設定值，取決於加熱器的功率。但最後會持續上下變化。"
+    },
+    {
+      "start": 1567.99,
+      "end": 1574.62,
+      "en": "And once it starts going up and down on a steady basis we're going to cut that value down.",
+      "zh": "一旦開始規律地上下變化，就把那個值降低。"
+    },
+    {
+      "start": 1574.62,
+      "end": 1585.61,
+      "en": "I know it's sad to half of the oscillation but we're going to cut it down to two thirds of whatever set point we had in there to make it obsolete.",
+      "zh": "我知道說明寫一半，但我們要把造成振盪的那個設定值，降低到原本的三分之二。"
+    },
+    {
+      "start": 1585.92,
+      "end": 1590.45,
+      "en": "Then we're going to do the exact same thing with RTI.",
+      "zh": "接著，對 Ti 做完全一樣的事情。"
+    },
+    {
+      "start": 1590.58,
+      "end": 1597.16,
+      "en": "We're going to start raising that with the case the setpoint already established and loaded.",
+      "zh": "Kc 的設定值已經確定並載入後，開始提高 Ti。"
+    },
+    {
+      "start": 1597.24,
+      "end": 1604.33,
+      "en": "We're going to raise that T.I. until we get to a point of isolation then we're going to cut that down to two thirds.",
+      "zh": "持續提高 Ti，直到發生振盪，再把它降低到三分之二。"
+    },
+    {
+      "start": 1604.67,
+      "end": 1612.8,
+      "en": "And chances are we can call it quits right there and we'll have a sufficiently stable process running",
+      "zh": "很可能到這裡就能結束，程序已經足夠穩定。"
+    },
+    {
+      "start": 1614.04,
+      "end": 1622.82,
+      "en": "if that fails then you're going to want to go back into the Help menu do the slightly more complicated prescribed method.",
+      "zh": "如果失敗，再回到 Help，採用稍微複雜一點、說明中建議的方法。"
+    },
+    {
+      "start": 1623.07,
+      "end": 1631.78,
+      "en": "And if that fails there are several other methods floating around out there and even tuning software to tune that loop for you.",
+      "zh": "如果還不行，外面還有其他幾種方法，甚至有調校軟體，可以替你調校迴路。"
+    },
+    {
+      "start": 1632.1,
+      "end": 1634.97,
+      "en": "So again this is not amateur stuff.",
+      "zh": "所以再說一次，這不是初學者隨便做的事。"
+    },
+    {
+      "start": 1634.97,
+      "end": 1638.69,
+      "en": "This is not something that you're going to learn in five minutes.",
+      "zh": "不是五分鐘就能學會的東西。"
+    },
+    {
+      "start": 1638.7,
+      "end": 1647.57,
+      "en": "This is something you're going to have to have some real world experience practicing with to get good and to get comfortable with the controls.",
+      "zh": "必須有真實情境的實作經驗，才能熟練，並自在地調整控制參數。"
+    },
+    {
+      "start": 1647.88,
+      "end": 1655.25,
+      "en": "So now that we've discussed tuning a little bit let's go back and consider one more layer of complexity",
+      "zh": "稍微談過調校之後，再回頭增加一層複雜度。"
+    },
+    {
+      "start": 1655.29,
+      "end": 1666.96,
+      "en": "and we're going to look at our input scaling what we have is a scale range of 32 to 12 and we've established",
+      "zh": "看輸入縮放，目前範圍是 32 到 212，"
+    },
+    {
+      "start": 1666.95,
+      "end": 1672.46,
+      "en": "that right here inside of our control.",
+      "zh": "我們已經在控制指令內設定好。"
+    },
+    {
+      "start": 1672.92,
+      "end": 1681.41,
+      "en": "And what we want to avoid is sending any input into that Ph.D. on the process variable that is outside",
+      "zh": "希望避免傳給 PID 的程序變數輸入，超出"
+    },
+    {
+      "start": 1681.51,
+      "end": 1687.78,
+      "en": "of this range because we do not want unpredictable behavior.",
+      "zh": "這個範圍，因為不想產生不可預測的行為。"
+    },
+    {
+      "start": 1687.89,
+      "end": 1692.76,
+      "en": "So we're going to put some conditional scaling on this input.",
+      "zh": "所以替輸入加入條件式縮放。"
+    },
+    {
+      "start": 1692.79,
+      "end": 1701.58,
+      "en": "We'll start by adding a branch and putting our scale with parameters instruction inside of that and",
+      "zh": "先新增分支，把 Scale With Parameters 指令放進去，"
+    },
+    {
+      "start": 1701.58,
+      "end": 1709.71,
+      "en": "we're going to go ahead and extend that branch one level down so that we have two extra lines to put",
+      "zh": "再把分支往下擴充一層，提供兩條額外的線，"
+    },
+    {
+      "start": 1709.7,
+      "end": 1720.48,
+      "en": "some conditions on and we're going to look for a low signal with a less than command and a greater than",
+      "zh": "放條件。用小於命令檢查低訊號，再用大於"
+    },
+    {
+      "start": 1721.59,
+      "end": 1723.63,
+      "en": "to look for a high signal.",
+      "zh": "命令檢查高訊號。"
+    },
+    {
+      "start": 1724.11,
+      "end": 1733.99,
+      "en": "So in both cases we're going to be looking at our input i3 zero.",
+      "zh": "兩邊都查看輸入 I:3.0。"
+    },
+    {
+      "start": 1735.17,
+      "end": 1740.69,
+      "en": "And for our low end we're going to be looking at anything less than zero.",
+      "zh": "低端檢查是否小於 0。"
+    },
+    {
+      "start": 1741.09,
+      "end": 1749.3,
+      "en": "And for our high end we're going to be looking for anything greater than 16 383 and depending if we",
+      "zh": "高端檢查是否大於 16383。如果"
+    },
+    {
+      "start": 1749.31,
+      "end": 1755.26,
+      "en": "have either of those conditions we're going to want to execute a move.",
+      "zh": "其中一個條件成立，就執行 Move。"
+    },
+    {
+      "start": 1756.27,
+      "end": 1762.25,
+      "en": "And we're going to put the high and the low levels into in 7 0.",
+      "zh": "把對應的高限或低限移到 N7:0。"
+    },
+    {
+      "start": 1762.62,
+      "end": 1765.74,
+      "en": "So our low level is 32",
+      "zh": "低限是 32，"
+    },
+    {
+      "start": 1769.05,
+      "end": 1774.4,
+      "en": "and our high level of course is to 12.",
+      "zh": "高限當然是 212。"
+    },
+    {
+      "start": 1774.45,
+      "end": 1783.72,
+      "en": "So what's happening here is the first thing that happens is we're going to scale our input and we're going to store that value in in 7 0.",
+      "zh": "所以，一開始先縮放輸入，把值存到 N7:0。"
+    },
+    {
+      "start": 1783.89,
+      "end": 1789.6,
+      "en": "But before we leave rung 0 we're going to run these two subbranches.",
+      "zh": "但離開第 0 條橫列之前，還會執行這兩個下方分支。"
+    },
+    {
+      "start": 1789.6,
+      "end": 1798.59,
+      "en": "And if our input is less than zero then we're going to replace in 7 0 we're going to overwrite that",
+      "zh": "如果輸入小於 0，就覆寫 N7:0，"
+    },
+    {
+      "start": 1798.78,
+      "end": 1806.46,
+      "en": "with 32 which is our low value from our scale and if our input happens to be higher than the high level",
+      "zh": "把它改成縮放後的下限 32。如果輸入高於輸入上限，"
+    },
+    {
+      "start": 1806.52,
+      "end": 1816.22,
+      "en": "which is 16 383 then we're going to overwrite our in 7 0 with our high scale value of 212.",
+      "zh": "也就是 16383，就把 N7:0 覆寫成縮放後的上限 212。"
+    },
+    {
+      "start": 1816.57,
+      "end": 1822,
+      "en": "What that means is by the time we get to run one no ifs ands or buts about it.",
+      "zh": "也就是說，到了第 1 條橫列，沒有任何例外，"
+    },
+    {
+      "start": 1822.11,
+      "end": 1829.47,
+      "en": "We are going to have a value coming into our process variable between 32 and 212 inclusive.",
+      "zh": "傳給程序變數的值一定介於 32 到 212，包含兩個端點。"
+    },
+    {
+      "start": 1829.5,
+      "end": 1835.49,
+      "en": "So that means we've protected our ID from any abstract math and that's it.",
+      "zh": "因此，已經保護 PID，不讓異常數值影響數學運算。就這樣。"
+    },
+    {
+      "start": 1835.5,
+      "end": 1839.49,
+      "en": "Those are the ins and outs of ID control loops.",
+      "zh": "以上就是 PID 控制迴路的基本運作。"
+    },
+    {
+      "start": 1839.61,
+      "end": 1845.76,
+      "en": "Obviously there's some more complexity especially when you get into different ways to set this up how",
+      "zh": "當然，還有更複雜的內容，尤其是不同設定方式、如何"
+    },
+    {
+      "start": 1845.76,
+      "end": 1853.64,
+      "en": "to run one in manual mode using STPI mode and putting an interrupt into the program to control it.",
+      "zh": "以手動模式運行，或使用 STI 模式，在程式中加入中斷來控制。"
+    },
+    {
+      "start": 1853.91,
+      "end": 1856.59,
+      "en": "But those are more advanced topics.",
+      "zh": "但那是更進階的主題。"
+    },
+    {
+      "start": 1856.59,
+      "end": 1859.34,
+      "en": "This again is not that advanced course.",
+      "zh": "這門課並不是那種進階課程。"
+    },
+    {
+      "start": 1859.38,
+      "end": 1868.62,
+      "en": "However the instruction This lecture is going to get you through most of the instances that you'll encounter using a control",
+      "zh": "不過，這堂介紹的指令，已經能幫你處理大多數會遇到的 PID 控制應用。"
+    }
+  ]
+}

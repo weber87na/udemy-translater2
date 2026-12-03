@@ -1,0 +1,28 @@
+# Oracle SQL Developer609956翻譯審閱
+Codex逐堂完整閱讀英文直接翻譯台灣繁中，無Google/iAI/翻譯API。只翻譯，不真的安裝/連線/操作Oracle資料庫/更動偏好。
+## 前5堂85句
+來源英文清楚，SQL Developer/JDK/SQL與PLSQL/工作表/窗格/群組/停駐/偏好一致；SQL課程範圍與需要程式基礎的條件否定完整。JDK8、Edge偶失敗/FirefoxChrome成功、Oracle帳號/授權/退款等為來源當時操作說明，不提供現行政策或更新下載版本，不真的接受合約/寄信。課程段落序數與catalog章節編號差異（介紹另列）照講師說法，未改目錄。
+
+## 第三章後半與第四章前半163句
+Oracle連線/SYS/SYSDBA/localhost1521/SID根容器與PDB服務XEPDB1、紅連線色區別正式測試、資料夾排序19.4/大寫A、工作表CtrlEnter/F5/F11F12/CtrlG/CtrlF7、結果釘選/改名tooltip/每50列最多批次200/CtrlEnd/排序篩選重跑SQL非本機均完整。18020175:35內嵌05:21.570-->05:22.190時間戳為來源文本殘留不譯到字幕，但sourceHash/work不改，課程按小按鈕建資料夾意思完整。prefs誤成references依Tools/Database設定路徑校Preferences，user.language/config捷徑--AddVMOption=-Duser.language=en由逐字口述保留分句，不真的改Oracle啟動參數。NoSQL依賴DataModeler所以不能關與無移轉關整組等條件否定完整，未真的停用任何軟體功能或連Oracle。
+
+## 第四章後半與第五章前半197句
+斑馬紋/NULL灰底/NLS日期時間/ALTERSESSION連線影響、CtrlF7/formatterbasicadvanced/aliasANSI舊JOIN差異/80charline/逗號前換行與串接不換行/Arbori不在範圍、導航filter及字型/Twilight對比與範本、報表/繫結變數/Null忽略條件/5秒自動刷新/SQL匯出工作表/Table/description/tooltip/HRschema練習全文翻譯。18020209:14thatweathercondition依程式碼範本查詢脈絡恢復WHERE條件。睡眠/藍光/眼睛舒適屬講師個人感受與可能性，保留說話者、不當成root醫療建議。SQLDeveloper4.2重寫formatter/Autoformat講師不知作用等照原話，不自行解題或改版本指南。自訂報表WHERE :deptISNULL OR deptno=:dept保留OR與Null分支、dept10及無Null檢查不回資料的前後完整，未真正跑DB查詢/安裝字型/改NLS或HR解鎖。
+
+## 第五章後半302句
+MasterDetail/DrillDown/uppercase繫結欄名一致/主部門子員工、Gauge五欄順序值最小最大低高/0,100,33,66改0,11000,3000,10000、Chartgroup/series/value順序與文字數列非實際值/45人/COUNTDISTINCT/UNION或UNPIVOT與mapping替代、XML定義分享與HTML資料分享差異/HTML必含資源folder、CLI與SQLcl不同/保存密碼才能自動排程、自訂XML DISPLAY/item/CDATA/#empno#/Prompt/HELP/child操作誤顯示parent與reporteditor會刪customaction限制全文直譯。18020401:25/75內嵌時間戳文本殘留不翻進譯文，其他SQL欄名原樣，work/hash不變。XML reloadparent/removefromparent原口述缺確切屬性大小寫，僅用口述詞不捏造完整可執行XML。來源稱JeffSmith產品經理/合併CLI計畫是當時講述，不查補現職或執行排程工具。未真的調薪/匯出分享/寄同事/建立排程或操作Oracle。
+
+## 第六章前四堂124句
+文件tabgroup/Float/Collapse/多檢視同工作表更動共用/Split與Unsplit、CtrlShiftC含欄名對比CtrlC只資料/Export Insert每列/PDFHTMLXMLJSON/註解指令碼格式與SPOOL/SETSQLFORMATHTML不支援ExcelPDF/多表及DBExport/DDL資料可選/WHERE篩列、範本ii/SSF/SSW/SSR/CtrlSpace/Tab預留位置/rownum=5全文直譯。沒有補原字幕未給的格式註解語法與實際範本括號字元；未真的匯出資料/分割使用者視窗/執行SQL。
+
+## 第六章中間五堂196句
+Snippets/DENSE_RANK/flashback/LineGutter永久Prefs不同worksheet臨時/選整行、FindHighlight本機只找已取列而Highlight持續新列/持久規則需查詢字串完全同連空白大小寫、CtrlF4?來源實為ShiftF4已完整保留/REFCURSOR輸出grid/匿名區塊與DBMS_OUTPUT、debug前授權DEBUGCONNECTSESSION/DEBUGANYPROCEDURE/ACL資料庫主動連client/CompileForDebug、StepOver/Into/Out/EndMethod/Resume與沒有breakpoint不停止、SmartData/Data/Watches與可改單值不可改record/collection、條件150與次數100全文翻譯。18020481:2/5內嵌時間戳殘留照前面做法不譯，源work/hash不變；DMBS_OUTPUT明顯誤字依同段DBMS_OUTPUT校正。18020483:36Stopover選項名稱可能轉寫誤，保留原字幕名稱加用途不擅猜StepOver或StepInto；未看畫面。原課SYS授權/ACL白名單/測試資料/DBMS_OUTPUT示範只翻譯，未真的授權或操作任何DB。
+
+## 第六章後半前六堂252句
+TypeAhead僅可見節點/emp%與%emp%/FindDBObject可點結果與識別字用途、DESC/INFO/INFO+/ShiftF4/CtrlClick、拖放前停單點開object/舊JOIN推測須review/IN文字自加引號、DataModeler直接外鍵關聯/加入父子表/Ctrl拖相關表/Schema整張圖與列印、Breadcrumbs/CodeOutline/全域書籤CtrlK/Q/ShiftQ/編號CtrlShift數字和Ctrl數字、執行計畫F10Explain不真跑vsF6Autotrace真跑/HotSpot57估1實/PK索引比較/InstanceViewer/Advisor全文翻譯。TuningPack授權與Express免費說法僅標講師原述，不核定現行授權或推廣啟用；沒有從附件杜撰原字幕未口述的ALTERSYSTEM完整指令或真的提升權限/建立索引。所有DB操作、下載、授權只翻譯。主鍵/外鍵/檢視表/執行計畫用語一致。
+
+## 最後五堂236句
+Query儀表順序minimum1/maximum25000/low2500/high15000/value與reportGauge不同順序清楚、MAX分析函式部門50Fripp/SQLHistoryF8/CtrlUpDown取代與CtrlShiftUpDown附加/CompletionInsightCtrlSpace/ShiftF5左與ShiftAltF5右/Ctrl兩次Tab/ExtendedPasteCtrlShiftV/QueryTest移除INTO與bind90/Alt單引號大小寫/Ctrl斜線註解/AltPgDn結果與AltPgUp編輯/多游標CtrlShiftClick/Esc、HTML圖字型與blue/color範本/NULL圖片慢、18c附錄Windows安裝/SYSDBA與PDBXEPDB1全文翻譯。18020509:26與3664776:12殘留時間戳不當字幕翻譯，其餘文字全部保留。source未說兩個儀表關鍵字精確拼法，不捏造SQLdev特殊字串。Appendix 18c2018OctLinux四月後Windows/Flash/IE/Edge問題/OracleExpress商用與Enterprise教育授權/2GBvs4GB，以及寄自己密碼郵件、略過自簽警告等，全部是當時講師示範，譯文明確歸屬，不作當前授權或安全建議，沒有真的卸載Oracle11g、裝18c、接受合約、寄密碼、改Chrome或Flash。附錄稱後面SQL語言課程與本門工具課不符，依原素材保留，不更改catalog或重建教材。
+
+## 全課正式驗收
+43影片1555句、2文章，root逐堂全文讀取直譯後build/check sourceHash/句數/非空/時間軸round-trip完整通過，audit0旗標。另7章共27組最長講座首/中/末/最長句抽查，見oracle-sql-developer-qa-samples.json。無未解旗標；資料與DOMfixture測試非實際安裝Chrome播放。

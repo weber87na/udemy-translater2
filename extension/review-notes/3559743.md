@@ -1,0 +1,19 @@
+# Git with Visual Studio Code 3559743翻譯審閱
+Codex直接閱讀完整講座後逐組翻繁中，沒有翻譯API。
+
+## 前三堂96句
+術語版本控制、命令列、用戶端、遠端、提交、分支、合併、衝突、暫存保持一致。git-scm.com、Homebrew/brew install git、apt-get install git、OpenSSH/OpenSSL/MinTTY/Git Credential Manager、git --version、code/code .、PATH、vscode-icons依明確上下文校正ASR。macOS命令選擇區快捷鍵原字幕ControlcommandandP缺Shift，譯為對應Command組合鍵未補造實際按鍵。Windows簽出換行、merge而非rebase預設、九成使用指令等均錄製原述，不現代化安裝指南。所有下載/接受協議/安裝/改設定都是課內敘述，沒有實際執行。
+
+## 第2章六堂252句
+全文直譯git status/init/branch -m/add/commit/push/remote/config/clone與GitHub、HTTPS、origin/upstream、master→main、.git/.gitconfig、user.name/user.email、--set-upstream/--global/--unset、credential.helper store依完整上下文恢復。來源private repo需要付費為舊說法，明示講師這裡說，不當成現行定價。Token全權限/無期限/貼文字檔/保存helper是原課示範，只翻譯不實際建立權杖或修改憑證；unset helper「移除權杖」為講師說法，字幕保留歸屬，不替換成新的憑證清理教學。GitHub VS Code登入授權與clone後刪本機是敘述，沒有真的登入/授權/刪除/推送本專案。source中無任何實際權杖字串被保存。
+
+## 第3章前四堂156句
+全文直譯Explorer/Output/SourceControl、U/M色碼、Stage/Unstage/Discard/Sync、.gitignore/secrets.yaml/node_modules、git pull/checkout與feature/cool-feature/fix慣例。分支名稱call feature依後文cool feature校為cool-feature。22684045 cue3 good bad依顯然改口與整段分支隔離校為不好的做法。來源把Sync只稱推送、以及同檔修改一概會衝突是講師簡化，照原述保留，不補新Git規則。未動任何實際儲存庫/分支/檔案/密鑰。
+
+## 最後四堂219句
+全文直譯衝突解決、GitLens、Markdown、結語。保留先git checkout main/pull、再切feature、git merge main、接受目前/傳入/兩者、JSON手動修復、commit/push、PR再merge的順序；8口述checkout少-b，11自行修正，譯文保留除錯。修錯分支全稱ASR不確定，使用「修復嚴重錯誤分支」不造實際分支URL。來源同檔即衝突的簡化不改寫。GitLens的GitHubdevs依modified差異脈絡譯Git差異檢視；錄製640萬views照原述。Markdown中npm install nodejs/global dependency與npm install npx是講師文字示例，照譯，不當成現行Node.js安裝指令或實際執行。沒有真合併/刪分支/改markdown或安裝extension。
+
+全課17支影片723句、1篇文章（按來源目錄），逐堂完整閱讀，待正式build/check與語意抽查；各處來源疑點已在上述紀錄列明。
+
+## 最終驗收
+17/17影片、723/723句、1篇文章，正規build/check通過來源hash、句數、時間軸與VTT round-trip，audit0。4章共11個不同長句/否定/中段位置再次抽查（git-vscode-qa-samples.json），與逐堂全文翻譯的完整語意校閱合併，沒有未處理旗標。沒有實際安裝字幕外掛播放測試，僅資料/建置與整合DOM fixture。

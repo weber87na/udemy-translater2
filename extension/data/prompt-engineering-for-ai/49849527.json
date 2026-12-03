@@ -1,0 +1,607 @@
+{
+  "courseId": "5238734",
+  "lectureId": "49849527",
+  "title": "Tool (Function) Calling - Coding",
+  "section": 8,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "0fd40689ea92592a824d8632f7b6e8220b4b3ff6531a2c0c3291fb35c41742e0",
+  "cues": [
+    {
+      "start": 0,
+      "end": 1.399,
+      "en": "Okay, so we've looked at tool calling.",
+      "zh": "我們已看過工具呼叫。"
+    },
+    {
+      "start": 1.399,
+      "end": 7.199,
+      "en": "We are aware that we can equip a language model with tools to enhance its capabilities.",
+      "zh": "知道能為語言模型提供工具，增強能力。"
+    },
+    {
+      "start": 7.199,
+      "end": 8.359,
+      "en": "What is an agent though?",
+      "zh": "但什麼是代理程式？"
+    },
+    {
+      "start": 8.359,
+      "end": 18.2,
+      "en": "An agent is an autonomous system that uses an LN to achieve goals through a cycle of reasoning about the current state, planning appropriate actions, executing those actions via tools,",
+      "zh": "代理程式是使用 LLM 達成目標的自主系統，循環推理目前狀態、規劃適當行動，再透過工具執行，"
+    },
+    {
+      "start": 18.2,
+      "end": 21.12,
+      "en": "observing those results and updating and understanding.",
+      "zh": "觀察結果，更新理解。"
+    },
+    {
+      "start": 21.12,
+      "end": 25.639,
+      "en": "Common components you'll find in an agent include tools, memory, planning.",
+      "zh": "常見組件包括工具、記憶與規劃。"
+    },
+    {
+      "start": 25.639,
+      "end": 32.639,
+      "en": "There's also this concept called the agentic loop, which is basically a big wild true loop with a series of things that happen inside of that.",
+      "zh": "還有代理程式循環，基本上是一個大的 while True 迴圈，裡面依序做一些事。"
+    },
+    {
+      "start": 32.639,
+      "end": 35.159,
+      "en": "So at the start of that, it will do some reasoning.",
+      "zh": "一開始做推理。"
+    },
+    {
+      "start": 35.159,
+      "end": 36.959,
+      "en": "It might decide to use some tools.",
+      "zh": "可能決定使用工具。"
+    },
+    {
+      "start": 36.959,
+      "end": 40.4,
+      "en": "It will execute those tools, integrate those into the chat history.",
+      "zh": "執行工具，將結果整合進聊天歷史。"
+    },
+    {
+      "start": 40.4,
+      "end": 43.2,
+      "en": "Then it will decide to continue at a loop if it needs to.",
+      "zh": "需要時就繼續迴圈。"
+    },
+    {
+      "start": 43.2,
+      "end": 45.52,
+      "en": "Otherwise it will finish with a final answer.",
+      "zh": "否則以最終答案結束。"
+    },
+    {
+      "start": 45.52,
+      "end": 47.68,
+      "en": "Let's have a look at how that would look in Python.",
+      "zh": "看看 Python 如何實作。"
+    },
+    {
+      "start": 47.68,
+      "end": 57.159,
+      "en": "I want you to go back into your GitHub repository and go to the OpenAI features and functionality folder, load in and start this notebook called tool calling.",
+      "zh": "回 GitHub 儲存庫的 OpenAI features and functionality，開啟 tool calling notebook。"
+    },
+    {
+      "start": 57.159,
+      "end": 59.56,
+      "en": "And we're gonna go through and write a couple of examples in here.",
+      "zh": "我們會在這裡寫幾個範例。"
+    },
+    {
+      "start": 59.56,
+      "end": 65.08,
+      "en": "You can either run the code or feel free to follow along as we code this up from scratch.",
+      "zh": "可以直接執行程式碼，也能跟著從零開始寫。"
+    },
+    {
+      "start": 65.08,
+      "end": 69.559,
+      "en": "Okay, so the first thing that you're gonna do is install OpenAI and the request package.",
+      "zh": "先安裝 openai 與 requests 套件。"
+    },
+    {
+      "start": 69.559,
+      "end": 72.919,
+      "en": "After you've done that, remember to set up your OpenAI API key.",
+      "zh": "完成後，記得設定 OpenAI API 金鑰。"
+    },
+    {
+      "start": 72.919,
+      "end": 76.76,
+      "en": "And we're gonna set the model at this point in time to GPT 5.2.",
+      "zh": "模型先設為 GPT-5.2。"
+    },
+    {
+      "start": 76.76,
+      "end": 82.68,
+      "en": "Now we have a get weather function, which makes a get request to this open meteo forecast.",
+      "zh": "有一個 get_weather 函式，會向 Open-Meteo forecast 發 GET 請求。"
+    },
+    {
+      "start": 82.68,
+      "end": 86.36,
+      "en": "And it takes two arguments, latitude and longitude.",
+      "zh": "接收 latitude、longitude 兩個引數。"
+    },
+    {
+      "start": 86.36,
+      "end": 90.36,
+      "en": "We're then gonna build this up step by step to figure out exactly how to do tool calling.",
+      "zh": "接著逐步建立，了解工具呼叫如何實作。"
+    },
+    {
+      "start": 90.36,
+      "end": 97.319,
+      "en": "So firstly, we have our tools Python list and we need to add on all of the tools in here.",
+      "zh": "先有 tools Python list，將所有工具加進去。"
+    },
+    {
+      "start": 97.319,
+      "end": 100.559,
+      "en": "We're gonna have one tool and we're gonna have to type the JSON schema.",
+      "zh": "這裡只有一個工具，要寫 JSON Schema。"
+    },
+    {
+      "start": 101.72,
+      "end": 106.279,
+      "en": "So the first thing that we need to do is we need to create a dictionary.",
+      "zh": "先建立 dictionary。"
+    },
+    {
+      "start": 106.279,
+      "end": 111.279,
+      "en": "And in that, we're gonna have our type is function.",
+      "zh": "type 設為 function。"
+    },
+    {
+      "start": 112.279,
+      "end": 119.44,
+      "en": "Function, then we're gonna set the name of our tool is equal to get underscore weather.",
+      "zh": "再把工具 name 設為 get_weather。"
+    },
+    {
+      "start": 119.44,
+      "end": 122.519,
+      "en": "Then once we've done that, we have a description of what that tool is.",
+      "zh": "完成後，加入工具 description。"
+    },
+    {
+      "start": 122.519,
+      "end": 127.519,
+      "en": "So this tool will allow you to easily get the weather.",
+      "zh": "說明它能輕鬆取得天氣。"
+    },
+    {
+      "start": 130.16,
+      "end": 132.96,
+      "en": "Then we need to set the parameters of our function.",
+      "zh": "再設定函式 parameters。"
+    },
+    {
+      "start": 132.96,
+      "end": 138.72,
+      "en": "So we'll say parameters and we'll do a dictionary type object.",
+      "zh": "建立 parameters dictionary，type 為 object。"
+    },
+    {
+      "start": 139.72,
+      "end": 143.119,
+      "en": "And we'll add a comma there, type object.",
+      "zh": "加逗號，type 是 object。"
+    },
+    {
+      "start": 144.199,
+      "end": 147.07999999999998,
+      "en": "And then we have properties.",
+      "zh": "接著有 properties。"
+    },
+    {
+      "start": 147.07999999999998,
+      "end": 154.16,
+      "en": "And we have an object again, latitude, which is a type of number",
+      "zh": "再放物件，latitude 的 type 為 number，"
+    },
+    {
+      "start": 154.88,
+      "end": 159.88,
+      "en": "and has a description of latitude of location.",
+      "zh": "description 是地點緯度。"
+    },
+    {
+      "start": 161.07999999999998,
+      "end": 169,
+      "en": "And we have a second argument or property, which is the longitude, which is type of number.",
+      "zh": "第二個引數或屬性是 longitude，type 為 number。"
+    },
+    {
+      "start": 172.679,
+      "end": 177.679,
+      "en": "Description is gonna be longitude of the location.",
+      "zh": "description 是地點經度。"
+    },
+    {
+      "start": 180.479,
+      "end": 184.75900000000001,
+      "en": "And then that's technically enough at this point in time.",
+      "zh": "目前技術上這樣就夠了。"
+    },
+    {
+      "start": 184.75900000000001,
+      "end": 195.399,
+      "en": "You can also add on things like if you require certain parameters, so you can say both of these, the latitude and longitude are required parameters.",
+      "zh": "也能加入 required，指定 latitude、longitude 都是必要參數。"
+    },
+    {
+      "start": 195.399,
+      "end": 197.199,
+      "en": "We then set up our chat messages.",
+      "zh": "接著設定聊天訊息。"
+    },
+    {
+      "start": 197.199,
+      "end": 200.07999999999998,
+      "en": "So we've got our input messages and we're gonna go and fill that out.",
+      "zh": "建立 input_messages，填入內容。"
+    },
+    {
+      "start": 200.07999999999998,
+      "end": 207.47899999999998,
+      "en": "So we need to have a role of user and the content that we're gonna have here",
+      "zh": "role 為 user，content，"
+    },
+    {
+      "start": 207.47899999999998,
+      "end": 213.16,
+      "en": "is gonna be what is the weather like in London? Okay, great.",
+      "zh": "是「倫敦天氣如何？」。很好。"
+    },
+    {
+      "start": 213.16,
+      "end": 214.6,
+      "en": "So we have our input messages.",
+      "zh": "輸入訊息準備好了。"
+    },
+    {
+      "start": 214.6,
+      "end": 217.399,
+      "en": "The next thing we're gonna need to do is call the API.",
+      "zh": "接著呼叫 API。"
+    },
+    {
+      "start": 217.399,
+      "end": 222.279,
+      "en": "So we're gonna do response is equal to client.responses.create.",
+      "zh": "response = client.responses.create。"
+    },
+    {
+      "start": 222.279,
+      "end": 226.119,
+      "en": "And then we're gonna pass in our model is equal to model.",
+      "zh": "傳 model=MODEL。"
+    },
+    {
+      "start": 228.72,
+      "end": 230.16,
+      "en": "And that was defined earlier.",
+      "zh": "模型已在前面定義。"
+    },
+    {
+      "start": 230.16,
+      "end": 237.24,
+      "en": "We're also going to put the input is equal to input messages and we'll put the tools is equal to tools.",
+      "zh": "input=input_messages，再設 tools=tools。"
+    },
+    {
+      "start": 237.24,
+      "end": 245.679,
+      "en": "And basically at this point, when you have this tools equal to tools, that's providing this large language model, the ability to know which tools it can use.",
+      "zh": "tools=tools 讓大型語言模型知道有哪些工具可用。"
+    },
+    {
+      "start": 246.679,
+      "end": 250,
+      "en": "The next thing we're gonna need to do is we're gonna need to print the output.",
+      "zh": "接著列印輸出。"
+    },
+    {
+      "start": 250,
+      "end": 255,
+      "en": "So we'll do print get weather response output.",
+      "zh": "列印 get weather 的回覆輸出。"
+    },
+    {
+      "start": 256.76,
+      "end": 258.839,
+      "en": "And I'll do response to output.",
+      "zh": "也就是 response.output。"
+    },
+    {
+      "start": 258.839,
+      "end": 269.16,
+      "en": "Now, if we just run this, now if we just run this, you'll see that basically the response is being generated and you'll see that it's actually got the output",
+      "zh": "執行後，回覆會產生，你會看到輸出，"
+    },
+    {
+      "start": 269.16,
+      "end": 273.079,
+      "en": "and it has this response function tool call and it has the arguments.",
+      "zh": "其中有 ResponseFunctionToolCall，以及 arguments。"
+    },
+    {
+      "start": 273.079,
+      "end": 277.32,
+      "en": "So it's actually told us exactly what function it wants to execute.",
+      "zh": "它明確告訴我們想執行哪個函式。"
+    },
+    {
+      "start": 277.32,
+      "end": 283,
+      "en": "So notice it's got a call ID, it's got the name, the type function call, and it has an ID as well here.",
+      "zh": "注意有 call_id、name、type 為 function_call，另外這裡還有 id。"
+    },
+    {
+      "start": 283,
+      "end": 286.799,
+      "en": "So this ID for the function call ID and a status of completed.",
+      "zh": "這個是函式呼叫的識別碼，status 為 completed。"
+    },
+    {
+      "start": 286.799,
+      "end": 293.2,
+      "en": "So the first thing we need to do is we need to tell the language model, let's go and get the tool call out from this.",
+      "zh": "首先要從回覆中取出工具呼叫。"
+    },
+    {
+      "start": 294.239,
+      "end": 297.44,
+      "en": "So tool call is equal to response.output",
+      "zh": "tool_call 設為 response.output，"
+    },
+    {
+      "start": 299.399,
+      "end": 300.679,
+      "en": "square bracket zero.",
+      "zh": "索引零。"
+    },
+    {
+      "start": 301.679,
+      "end": 308.799,
+      "en": "And then we'll say the args of this is equal to json.loads tool call.arguments.",
+      "zh": "args 設為 json.loads(tool_call.arguments)。"
+    },
+    {
+      "start": 310.399,
+      "end": 311.44,
+      "en": "And then we get the results.",
+      "zh": "再取得結果。"
+    },
+    {
+      "start": 311.44,
+      "end": 314.6,
+      "en": "We'll say weather result is equal to get weather.",
+      "zh": "weather_result = get_weather。"
+    },
+    {
+      "start": 316.44,
+      "end": 321.44,
+      "en": "And we'll do args latitude and args longitude.",
+      "zh": "傳入 args 中的 latitude、longitude。"
+    },
+    {
+      "start": 324.64,
+      "end": 329.839,
+      "en": "And then what we need to do is we need to add the function messages back into the tool.",
+      "zh": "接著要把函式訊息加回去。"
+    },
+    {
+      "start": 330.279,
+      "end": 335.079,
+      "en": "So we do input messages.append square tool call.",
+      "zh": "使用 input_messages.append(tool_call)。"
+    },
+    {
+      "start": 335.959,
+      "end": 338.64,
+      "en": "So that's the original message that it told us to invoke.",
+      "zh": "這就是原本要求我們呼叫的訊息。"
+    },
+    {
+      "start": 338.64,
+      "end": 343.359,
+      "en": "And we also then will put in the fact that we've invoked that function.",
+      "zh": "也要補上已經執行函式的結果。"
+    },
+    {
+      "start": 343.359,
+      "end": 348.32,
+      "en": "So the first one is to tell it, yes, we're adding on the tool call, the LLM wants to make this tool call.",
+      "zh": "第一則是加入工具呼叫，表示 LLM 想呼叫這個工具。"
+    },
+    {
+      "start": 348.32,
+      "end": 356.32,
+      "en": "The second message append is to tell the LLM, hey, we actually executed this tool call and here are the results, right?",
+      "zh": "第二個 append 是告訴 LLM：我們確實執行了工具，這是結果。"
+    },
+    {
+      "start": 356.32,
+      "end": 357.399,
+      "en": "That is really important.",
+      "zh": "這非常重要。"
+    },
+    {
+      "start": 357.399,
+      "end": 362.32,
+      "en": "So then we're doing a type of function call output.",
+      "zh": "type 設為 function_call_output。"
+    },
+    {
+      "start": 362.32,
+      "end": 369.32,
+      "en": "And then after that, we're doing a call ID and you'll see here we're doing the tool call.callid.",
+      "zh": "再有 call_id，這裡用 tool_call.call_id。"
+    },
+    {
+      "start": 369.32,
+      "end": 376.839,
+      "en": "And then we do the output and we're just gonna string json.dumps the weather result.",
+      "zh": "output 則用 json.dumps 把 weather_result 轉成字串。"
+    },
+    {
+      "start": 378.92,
+      "end": 385.799,
+      "en": "Okay, so now that we've added that extra message history on, the only thing we also need to do now is we just need to make a new response to that.",
+      "zh": "加入這些訊息歷史後，只需再建立新的回覆。"
+    },
+    {
+      "start": 385.799,
+      "end": 394.279,
+      "en": "So we'll do client.responses.create, model is equal to model, input is equal to input messages",
+      "zh": "呼叫 client.responses.create，model=MODEL，input=input_messages，"
+    },
+    {
+      "start": 395.239,
+      "end": 397.64,
+      "en": "and we'll also do tools is equal to tools.",
+      "zh": "再設 tools=tools。"
+    },
+    {
+      "start": 398.72,
+      "end": 400.959,
+      "en": "And then we can get the response to output from this again.",
+      "zh": "接著再次取得回覆輸出。"
+    },
+    {
+      "start": 400.959,
+      "end": 403.64,
+      "en": "So we'll do response.output text.",
+      "zh": "也就是 response.output_text。"
+    },
+    {
+      "start": 405.119,
+      "end": 406.92,
+      "en": "And let's see what this brings back.",
+      "zh": "看看回傳什麼。"
+    },
+    {
+      "start": 407.799,
+      "end": 413.359,
+      "en": "So we've got our weather output and it said the current temperature in London is approximately 5.1 degrees Celsius.",
+      "zh": "天氣輸出說，倫敦目前氣溫約攝氏 5.1 度。"
+    },
+    {
+      "start": 413.359,
+      "end": 423,
+      "en": "So to recap, we created a getWeather function, we created our tool and we made that using JSON schema.",
+      "zh": "回顧一下，先建立 get_weather 函式，再用 JSON Schema 定義工具。"
+    },
+    {
+      "start": 423,
+      "end": 429.239,
+      "en": "We set up a input message which had a query which would naturally invoke one of our tools.",
+      "zh": "設定包含問題的輸入訊息，該問題自然會觸發工具。"
+    },
+    {
+      "start": 429.239,
+      "end": 439.239,
+      "en": "We then added that into the client.responses.create, noticing we're adding this tools parameter which tells the model that it can use our getWeather tool.",
+      "zh": "傳入 client.responses.create，注意 tools 參數會告訴模型可使用 get_weather。"
+    },
+    {
+      "start": 439.239,
+      "end": 449.079,
+      "en": "We then looked at the output of that and we saw that it had this response function call tool which showed the arguments, the call ID and the name of the tool.",
+      "zh": "檢視輸出，看到函式工具呼叫，包含引數、call_id 與工具名稱。"
+    },
+    {
+      "start": 449.079,
+      "end": 455.2,
+      "en": "We then get the output of that, we load the arguments in from a string and then we invoke our tool.",
+      "zh": "取出輸出，將字串解析為引數，再呼叫工具。"
+    },
+    {
+      "start": 455.2,
+      "end": 463.679,
+      "en": "After invoking our tool, we then tell the model, hey, we know you had that tool call that you wanted to make and here's the result of that tool call, okay?",
+      "zh": "工具執行後，告訴模型：我們知道你想呼叫這個工具，這是結果。"
+    },
+    {
+      "start": 463.679,
+      "end": 468.55899999999997,
+      "en": "Then we then call the model again, providing it with a model, the input messages and the tools.",
+      "zh": "再傳模型、輸入訊息與工具，呼叫一次模型。"
+    },
+    {
+      "start": 468.55899999999997,
+      "end": 473.32,
+      "en": "And then the model then uses the tool result to tell us, okay, great, yeah, here's the temperature.",
+      "zh": "模型利用工具結果告訴我們氣溫。"
+    },
+    {
+      "start": 473.32,
+      "end": 475.48,
+      "en": "It's also possible to do streaming with tool calls.",
+      "zh": "工具呼叫也能串流。"
+    },
+    {
+      "start": 475.48,
+      "end": 483.359,
+      "en": "So just like our getWeather example, you can add on the stream is equal to true parameter and you'll get back lots of different results.",
+      "zh": "像 get_weather 範例，加入 stream=True，就會得到許多不同結果。"
+    },
+    {
+      "start": 483.359,
+      "end": 489.519,
+      "en": "So the response created event, the response in progress event and an output item added event.",
+      "zh": "例如 response.created、response.in_progress，以及 output_item.added 事件。"
+    },
+    {
+      "start": 489.519,
+      "end": 498.799,
+      "en": "And then you'll also, the most important one is this response completed event that shows you the entire response but you can build this up in real time with the Delta events.",
+      "zh": "最重要的 response.completed 會顯示完整回覆，但也能用 delta 事件即時累積。"
+    },
+    {
+      "start": 498.799,
+      "end": 507.519,
+      "en": "So just bear in mind that you can also use streaming if we're doing tool calling so that you don't have to wait for the entire tool result to update your users in real time.",
+      "zh": "記得，工具呼叫也能串流，不必等整個工具結果完成，就能即時更新使用者。"
+    },
+    {
+      "start": 507.519,
+      "end": 512.919,
+      "en": "Cool, so we looked at how to build tools, how to define those functions and also handling responses.",
+      "zh": "我們看過如何建立工具、定義函式，以及處理回覆。"
+    },
+    {
+      "start": 512.919,
+      "end": 520.28,
+      "en": "And we looked at the fact that you can naturally use streaming when you're invoking tools so that you can respond to users in real time.",
+      "zh": "也看過呼叫工具時可自然使用串流，即時回應使用者。"
+    },
+    {
+      "start": 520.28,
+      "end": 523.359,
+      "en": "In the next video, we'll have a look at how you can build agents from scratch.",
+      "zh": "下一支影片看如何從零建立代理程式。"
+    },
+    {
+      "start": 523.359,
+      "end": 524.96,
+      "en": "Cool, see you in the next one.",
+      "zh": "好，下支影片見。"
+    }
+  ]
+}

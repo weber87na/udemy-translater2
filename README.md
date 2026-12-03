@@ -19,7 +19,36 @@ Udemy 課程的繁體中文字幕，搭配 Chrome 中英雙語字幕外掛。
 | [Complete A.I. & Machine Learning, Data Science Bootcamp](https://www.udemy.com/course/complete-machine-learning-and-data-science-zero-to-mastery/) | 323 | 38,069 | [字幕資料夾](subtitles/complete-machine-learning-and-data-science-zero-to-mastery/) |
 | [A deep understanding of AI large language model mechanisms](https://www.udemy.com/course/dullms_x/) | 320 | 63,429 | [字幕資料夾](subtitles/dullms_x/) |
 | [PyTorch for Deep Learning Bootcamp](https://www.udemy.com/course/pytorch-for-deep-learning/) | 351 | 45,423 | [字幕資料夾](subtitles/pytorch-for-deep-learning/) |
-| 合計 | **2847** | **345,086** | |
+| [LLM Fine Tuning on OpenAI](https://www.udemy.com/course/llm-fine-tuning-on-openai/) | 10 | 1,513 | [字幕資料夾](subtitles/llm-fine-tuning-on-openai/) |
+| [Learning Pydantic: Advanced Data Validation In Python](https://www.udemy.com/course/pydantic-advanced-data-validation/) | 99 | 9,287 | [字幕資料夾](subtitles/pydantic-advanced-data-validation/) |
+| [SQLAlchemy ORM Query Fundamentals](https://www.udemy.com/course/sqlalchemy-orm-fundamentals/) | 90 | 7,803 | [字幕資料夾](subtitles/sqlalchemy-orm-fundamentals/) |
+| [AI Document Intelligence: RAG, Agents & ML Data](https://www.udemy.com/course/ai-document-intelligence-rag-agents-ml-data/) | 91 | 4,595 | [字幕資料夾](subtitles/ai-document-intelligence-rag-agents-ml-data/) |
+| [AI Influencer: Build a Social Media Brand](https://www.udemy.com/course/ai-influencer-make-money-online-with-social-media-fakes/) | 40 | 2,977 | [字幕資料夾](subtitles/ai-influencer-make-money-online-with-social-media-fakes/) |
+| [ASP.NET CORE: BACKGROUND PROCESSING WITH HANGFIRE](https://www.udemy.com/course/aspnet-core-background-processing-with-hangfire/) | 7 | 281 | [字幕資料夾](subtitles/aspnet-core-background-processing-with-hangfire/) |
+| [C# Refactoring \| Powerful code optimization](https://www.udemy.com/course/refactoring-csharp/) | 14 | 683 | [字幕資料夾](subtitles/refactoring-csharp/) |
+| [The Complete Prompt Engineering for AI Bootcamp (2026)](https://www.udemy.com/course/prompt-engineering-for-ai/) | 198 | 15,173 | [字幕資料夾](subtitles/prompt-engineering-for-ai/) |
+| [Python Digital Image Processing From Ground Up™](https://www.udemy.com/course/digital-image-processing-from-ground-up-in-python/) | 61 | 3,321 | [字幕資料夾](subtitles/digital-image-processing-from-ground-up-in-python/) |
+| [Beginners Guide to Unit Testing with NUnit and C#](https://www.udemy.com/course/unit-testing-intro/) | 30 | 985 | [字幕資料夾](subtitles/unit-testing-intro/) |
+| [Introduction to GDAL](https://www.udemy.com/course/gdal_basics/) | 8 | 897 | [字幕資料夾](subtitles/gdal_basics/) |
+| [Hands-On Machine Learning for .NET Developers](https://www.udemy.com/course/hands-on-machine-learning-for-net-developers/) | 31 | 1,714 | [字幕資料夾](subtitles/hands-on-machine-learning-for-net-developers/) |
+| [Git with Visual Studio Code](https://www.udemy.com/course/git-with-visual-studio-code/) | 17 | 723 | [字幕資料夾](subtitles/git-with-visual-studio-code/) |
+| [API and Database Testing with Specflow and C#](https://www.udemy.com/course/api_db_testing/) | 10 | 1,192 | [字幕資料夾](subtitles/api_db_testing/) |
+| [Mastering Modbus RS485 Network Communication](https://www.udemy.com/course/mastering-modbus-rs485-network-communication/) | 81 | 2,334 | [字幕資料夾](subtitles/mastering-modbus-rs485-network-communication/) |
+| [Everything You Need To Know About RS485](https://www.udemy.com/course/mastering-the-rs485-serial-communication-standard/) | 41 | 1,272 | [字幕資料夾](subtitles/mastering-the-rs485-serial-communication-standard/) |
+| [Mastering REST APIs with FastAPI](https://www.udemy.com/course/rest-api-fastapi-python/) | 115 | 8,848 | [字幕資料夾](subtitles/rest-api-fastapi-python/) |
+| [Mastering Modbus TCP/IP Network Communication](https://www.udemy.com/course/mastering-modbus-tcpip-network-communication/) | 73 | 1,965 | [字幕資料夾](subtitles/mastering-modbus-tcpip-network-communication/) |
+| [Create a Windows Modbus Master Program using Microsoft .NET](https://www.udemy.com/course/create-a-windows-modbus-master-program-using-microsoft-net/) | 29 | 1,528 | [字幕資料夾](subtitles/create-a-windows-modbus-master-program-using-microsoft-net/) |
+| [AI and Meta-Heuristics (Combinatorial Optimization) Python](https://www.udemy.com/course/ai-and-combinatorial-optimization-with-meta-heuristics/) | 165 | 11,497 | [字幕資料夾](subtitles/ai-and-combinatorial-optimization-with-meta-heuristics/) |
+| [How to Install and Configure OPC Client/Server Software](https://www.udemy.com/course/mastering-opc-ole-for-process-control/) | 47 | 1,422 | [字幕資料夾](subtitles/mastering-opc-ole-for-process-control/) |
+| [Google Chrome Extension Development From Beginning](https://www.udemy.com/course/chrome-extension-development-course-for-everyone/) | 19 | 1,491 | [字幕資料夾](subtitles/chrome-extension-development-course-for-everyone/) |
+| [A Practical Introduction to OPC UA](https://www.udemy.com/course/a-practical-introduction-to-opc-ua/) | 45 | 3,145 | [字幕資料夾](subtitles/a-practical-introduction-to-opc-ua/) |
+| [Oracle SQL Developer: Mastering its Features + Tips & Tricks](https://www.udemy.com/course/oracle-sql-developer-tips-and-tricks/) | 43 | 1,555 | [字幕資料夾](subtitles/oracle-sql-developer-tips-and-tricks/) |
+| [Learning the Open Source GIS Stack: Web Mapping w/ Geoserver](https://www.udemy.com/course/foss4g_geoserver/) | 22 | 2,224 | [字幕資料夾](subtitles/foss4g_geoserver/) |
+| [Async API with Asp.Net Core & EF Core (step by step project)](https://www.udemy.com/course/api-with-asp-net-core-mvc/) | 46 | 2,241 | [字幕資料夾](subtitles/api-with-asp-net-core-mvc/) |
+| [FastAPI - The Complete Course 2027 (Beginner + Advanced)](https://www.udemy.com/course/fastapi-the-complete-course/) | 221 | 12,868 | [字幕資料夾](subtitles/fastapi-the-complete-course/) |
+| [Manage spatial data with Microsoft SQL  Server](https://www.udemy.com/course/sqlserver-spatial/) | 22 | 2,348 | [字幕資料夾](subtitles/sqlserver-spatial/) |
+| [PLC Fundamentals (Level I)](https://www.udemy.com/course/plc-programming-from-scratch/) | 92 | 8,259 | [字幕資料夾](subtitles/plc-programming-from-scratch/) |
+| 合計 | **4614** | **459,227** | |
 
 譯文由 Codex 直接依英文字幕製作，不使用 Google、iAI 或其他翻譯 API。程式識別字與影片敘述的版本、日期保留原文語意。
 
@@ -30,15 +59,13 @@ Udemy 課程的繁體中文字幕，搭配 Chrome 中英雙語字幕外掛。
 3. 選「載入未封裝項目」，選擇本專案的 extension 資料夾。
 4. 回到已登入、可正常播放的 Udemy 課程，重新整理頁面。
 
-若載入時出現 `Invalid value for 'web_accessible_resources[0]'. Invalid match pattern.`，請更新至 **1.0.16 或以上**，再選擇 `extension` 資料夾載入。此錯誤已修正：依 [Chrome 規範](https://developer.chrome.com/docs/extensions/reference/manifest/web-accessible-resources)，資源存取規則使用 `https://www.udemy.com/*`；字幕程式仍只在清單內的課程啟用。
-
 影片右上角「繁中 CC」可設定雙語、字級、位置與正負 30 秒的時間差。字幕跟隨影片時間同步，支援暫停、快轉、重播、變速及切換講座。
 
 一般播放器容器全螢幕可用；子母畫面、投放電視及 VIDEO 元素單獨進入的原生全螢幕不支援網頁字幕覆蓋層。
 
 ## 字幕與完整性
 
-請由上表的「字幕資料夾」或 [字幕目錄](字幕目錄.md) 查找各講座。資料夾名稱對應課程網址，每個資料夾內的 README 都有按課程順序排列的講座名稱與下載連結。
+請由 [字幕目錄](字幕目錄.md) 查找各講座。
 
 - `subtitles/<course-slug>/<lectureId>.zh-Hant.vtt`：繁中 VTT。
 - `extension/data/<course-slug>/<lectureId>.json`：中英字幕與時間軸。
@@ -60,5 +87,3 @@ node --test tests/*.test.mjs
 測試依 index 與 coverage 動態核對每門課、所有影片字幕、時間軸、課程作用範圍及字幕查找。結構檢查不能代替翻譯語意校對。
 
 [校譯註記](extension/review-notes/)
-
-本批新增課程完成字幕完整性與語意抽查；外掛驗證採靜態檢查與 DOM fixture，未實測本批課程的真實瀏覽器安裝、播放、seek 與全螢幕。

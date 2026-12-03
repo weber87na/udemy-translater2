@@ -1,0 +1,553 @@
+{
+  "courseId": "6450541",
+  "lectureId": "48878225",
+  "title": "Creating an Engine",
+  "section": 4,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "99d0237f80f71eea6dc7714362190d29ed338865e7c9e7d473ea3585e2721494",
+  "cues": [
+    {
+      "start": 0.2,
+      "end": 5.44,
+      "en": "In the previous tutorial, we set up PostgreSQL in our Docker environment.",
+      "zh": "上一個教學中，我們已經在 Docker 環境設定好 PostgreSQL。"
+    },
+    {
+      "start": 5.44,
+      "end": 12.24,
+      "en": "So now we need to learn how to connect from our application to our Postgres database.",
+      "zh": "現在需要學習，如何從應用程式連線到 PostgreSQL 資料庫。"
+    },
+    {
+      "start": 12.24,
+      "end": 17,
+      "en": "And we will start that process by understanding and creating an engine.",
+      "zh": "第一步，是了解並建立 Engine。"
+    },
+    {
+      "start": 19.6,
+      "end": 25.92,
+      "en": "In SQL alchemy, the engine is the core interface to interact with the database.",
+      "zh": "在 SQLAlchemy 中，Engine 是與資料庫互動的核心介面。"
+    },
+    {
+      "start": 26.08,
+      "end": 32.04,
+      "en": "It's responsible for managing connections to the database and executing SQL commands.",
+      "zh": "它負責管理資料庫連線，以及執行 SQL 指令。"
+    },
+    {
+      "start": 32.52,
+      "end": 38.6,
+      "en": "It essentially acts as the gateway between your Python code and the actual database.",
+      "zh": "基本上，它就是 Python 程式碼與實際資料庫之間的閘道，"
+    },
+    {
+      "start": 38.6,
+      "end": 41.84,
+      "en": "Handling communication with the database server.",
+      "zh": "負責處理和資料庫伺服器的通訊。"
+    },
+    {
+      "start": 43.4,
+      "end": 54,
+      "en": "Before we can start to interact with our Postgres SQL server from our application, we are going to need a driver or a an adapter for Python.",
+      "zh": "在從應用程式操作 PostgreSQL 伺服器之前，需要一個 Python 驅動程式，或介接器。"
+    },
+    {
+      "start": 54.44,
+      "end": 63.62,
+      "en": "So this is a common adapter or what I probably call a driver, which will allow our Python programs to interact with our PostgreSQL SQL database.",
+      "zh": "這是一個常用的介接器，我可能會把它叫做驅動程式，讓 Python 程式能與 PostgreSQL 資料庫互動。"
+    },
+    {
+      "start": 63.86,
+      "end": 71.5,
+      "en": "So this is going to allow us to connect, query and modify data in our PostgreSQL database directly from our Python code.",
+      "zh": "因此，我們能直接從 Python 程式碼連線、查詢，並修改 PostgreSQL 資料庫中的資料。"
+    },
+    {
+      "start": 72.58,
+      "end": 75.7,
+      "en": "This isn't the only PostgreSQL adapter.",
+      "zh": "它不是唯一的 PostgreSQL 介接器。"
+    },
+    {
+      "start": 75.7,
+      "end": 77.46000000000001,
+      "en": "You will find other adapters.",
+      "zh": "你也會找到其他選擇。"
+    },
+    {
+      "start": 77.46000000000001,
+      "end": 85.53999999999999,
+      "en": "So if you do have issues with installing this, you can try the async PG or potentially PG 8000.",
+      "zh": "所以，如果安裝它遇到問題，可以試試 asyncpg，或 pg8000。"
+    },
+    {
+      "start": 86.86,
+      "end": 93.74000000000001,
+      "en": "We do want to make sure that we install this in our virtual environment, rather on our local machine.",
+      "zh": "我們要確認把它安裝在虛擬環境，而不是本機的全域環境。"
+    },
+    {
+      "start": 93.74000000000001,
+      "end": 96.06,
+      "en": "So we do want to work within the virtual environment.",
+      "zh": "因此，要在虛擬環境裡工作。"
+    },
+    {
+      "start": 96.06,
+      "end": 99.7,
+      "en": "So here on the Mac I'll just go ahead and create a new virtual environment.",
+      "zh": "我這裡使用 Mac，先建立新的虛擬環境。"
+    },
+    {
+      "start": 99.7,
+      "end": 102.34,
+      "en": "If you're on windows you're just going to type in Pi.",
+      "zh": "如果使用 Windows，就輸入 py。"
+    },
+    {
+      "start": 102.78,
+      "end": 112.38,
+      "en": "Else I'm going to type in Python three, use the M flag, VNV VM v, and then I'll just go ahead and run source on the Mac.",
+      "zh": "否則，我這裡輸入 python3，使用 -m 旗標，再接 venv，建立 venv；然後在 Mac 執行 source。"
+    },
+    {
+      "start": 112.42,
+      "end": 114.1,
+      "en": "On windows, you won't need to do that.",
+      "zh": "Windows 不需要執行 source。"
+    },
+    {
+      "start": 114.62,
+      "end": 117.97999999999999,
+      "en": "Venv on Mac here I'm going to use Bin on windows.",
+      "zh": "虛擬環境的路徑，在 Mac 是 bin；在 Windows，"
+    },
+    {
+      "start": 117.97999999999999,
+      "end": 121.78,
+      "en": "You're going to use source and then activate okay.",
+      "zh": "則使用 Scripts，再接 activate。"
+    },
+    {
+      "start": 121.82,
+      "end": 124.46,
+      "en": "So that activates the virtual environment.",
+      "zh": "這樣就啟用虛擬環境了。"
+    },
+    {
+      "start": 124.62,
+      "end": 128.16,
+      "en": "Just make sure I'm just going to select a Python file here.",
+      "zh": "確認一下，我先在這裡選一個 Python 檔案。"
+    },
+    {
+      "start": 128.16,
+      "end": 132.56,
+      "en": "Just make sure that you are using the correct interpreter in the virtual environment.",
+      "zh": "請確定使用的是虛擬環境中正確的直譯器。"
+    },
+    {
+      "start": 132.96,
+      "end": 137.56,
+      "en": "And now I can go ahead and pip install Psycopg2 binary.",
+      "zh": "現在可以執行 pip install psycopg2-binary。"
+    },
+    {
+      "start": 140.2,
+      "end": 151.16,
+      "en": "The engine is created by using the create engine function, which takes the database URL and other optional parameters for configuration.",
+      "zh": "Engine 是透過 create_engine 函式建立；它接收資料庫 URL，以及其他可選的設定參數。"
+    },
+    {
+      "start": 152.48,
+      "end": 156.52,
+      "en": "I'm going to create a file called db db.",
+      "zh": "我要建立一個叫做 db 的檔案。"
+    },
+    {
+      "start": 158.12,
+      "end": 164.72,
+      "en": "I'm going to use this for creating or defining the engine.",
+      "zh": "用它來建立或定義 Engine。"
+    },
+    {
+      "start": 164.72,
+      "end": 166.68,
+      "en": "So db.py.",
+      "zh": "所以，是 db.py。"
+    },
+    {
+      "start": 167.56,
+      "end": 173.72,
+      "en": "Okay, so from SQL, SQL alchemy which we will need to install.",
+      "zh": "從 SQLAlchemy，這個套件也需要安裝，"
+    },
+    {
+      "start": 173.72,
+      "end": 180.36,
+      "en": "In actual fact let's go ahead and import the create the create engine.",
+      "zh": "其實，先匯入 create_engine。"
+    },
+    {
+      "start": 182.44,
+      "end": 185.64,
+      "en": "Just make sure that you have it installed SQL alchemy.",
+      "zh": "確認已經安裝 SQLAlchemy。"
+    },
+    {
+      "start": 187.08,
+      "end": 191.3,
+      "en": "There is a requirements file here which you can utilize, but I've just installed that manually.",
+      "zh": "這裡有 requirements 檔案可以使用，不過我剛才是手動安裝。"
+    },
+    {
+      "start": 191.3,
+      "end": 191.62,
+      "en": "Right.",
+      "zh": "好。"
+    },
+    {
+      "start": 191.62,
+      "end": 193.62,
+      "en": "So SQL is now installed.",
+      "zh": "SQLAlchemy 現在已經安裝好了。"
+    },
+    {
+      "start": 194.1,
+      "end": 197.1,
+      "en": "So from SQL alchemy we import Create Engine.",
+      "zh": "所以，從 sqlalchemy 匯入 create_engine。"
+    },
+    {
+      "start": 197.42000000000002,
+      "end": 202.94,
+      "en": "And then we go ahead and I'm going to define the database URL.",
+      "zh": "接著定義資料庫 URL。"
+    },
+    {
+      "start": 205.02,
+      "end": 211.46,
+      "en": "So that's going to equal well we're using Postgres SQL.",
+      "zh": "它會等於，我們使用的是 PostgreSQL。"
+    },
+    {
+      "start": 212.9,
+      "end": 219.22,
+      "en": "The database URL actually follows a very specific format known as the database connection string.",
+      "zh": "資料庫 URL 其實遵循很明確的格式，稱為資料庫連線字串。"
+    },
+    {
+      "start": 219.74,
+      "end": 231.42000000000002,
+      "en": "It is a URI that provides all the necessary details for SQL, alchemy, or any other database client to connect to a Postgres SQL database.",
+      "zh": "這是一個 URI，提供 SQLAlchemy 或其他資料庫用戶端，連線到 PostgreSQL 資料庫所需的全部資訊。"
+    },
+    {
+      "start": 231.82,
+      "end": 234.98,
+      "en": "So first of all, I've defined Postgres SQL.",
+      "zh": "所以，首先指定 postgresql。"
+    },
+    {
+      "start": 234.98,
+      "end": 239.3,
+      "en": "So this is the database dialect and the driver.",
+      "zh": "這裡是資料庫方言，以及驅動程式。"
+    },
+    {
+      "start": 239.9,
+      "end": 246.9,
+      "en": "So in this case PostgreSQL indicates that we are connecting to a PostgreSQL database.",
+      "zh": "在這個例子裡，postgresql 表示要連線到 PostgreSQL 資料庫。"
+    },
+    {
+      "start": 247.3,
+      "end": 253,
+      "en": "SQL alchemy uses this prefix to To determine how to establish a connection.",
+      "zh": "SQLAlchemy 會使用這個前綴，判斷要如何建立連線。"
+    },
+    {
+      "start": 253,
+      "end": 257.8,
+      "en": "So if you are using MySQL, for example, you're going to start here with MySQL.",
+      "zh": "例如，如果使用 MySQL，就會以 mysql 開頭。"
+    },
+    {
+      "start": 257.84,
+      "end": 262.68,
+      "en": "Or if you're using SQLite, you're going to start off by typing SQLite.",
+      "zh": "如果使用 SQLite，就以 sqlite 開頭。"
+    },
+    {
+      "start": 262.88,
+      "end": 265.68,
+      "en": "And then that ends with the colon slash slash.",
+      "zh": "後面接冒號與兩條斜線，也就是 ://。"
+    },
+    {
+      "start": 266.76,
+      "end": 274.2,
+      "en": "Later on in the course, you will see something slightly different as we start to think about asynchronous development.",
+      "zh": "課程後面開始討論非同步開發時，會看到稍微不同的寫法。"
+    },
+    {
+      "start": 274.2,
+      "end": 279.72,
+      "en": "So here we may also specify the driver right.",
+      "zh": "這裡也可能要指定驅動程式。"
+    },
+    {
+      "start": 279.72,
+      "end": 286.08,
+      "en": "So now we can specify the username which we have set up in the docker compose file as Postgres.",
+      "zh": "現在，可以指定使用者名稱；我們在 Docker Compose 檔案裡設成 postgres。"
+    },
+    {
+      "start": 286.24,
+      "end": 288.84000000000003,
+      "en": "That's the user of our database.",
+      "zh": "這就是資料庫使用者。"
+    },
+    {
+      "start": 289.2,
+      "end": 293.24,
+      "en": "And then we can also then specify the password.",
+      "zh": "接著也指定密碼，"
+    },
+    {
+      "start": 294.64,
+      "end": 295.4,
+      "en": "Postgres.",
+      "zh": "postgres。"
+    },
+    {
+      "start": 297.04,
+      "end": 301.48,
+      "en": "And then we simply need to specify where to actually find our database.",
+      "zh": "然後，指定實際要到哪裡找到資料庫。"
+    },
+    {
+      "start": 301.8,
+      "end": 309.88,
+      "en": "At this point we're going to use localhost localhost being the local machine in this case.",
+      "zh": "目前使用 localhost，這裡就是指本機電腦。"
+    },
+    {
+      "start": 310.2,
+      "end": 313.57,
+      "en": "And then we can specify the port which is five, four, three, two.",
+      "zh": "接著，指定連接埠 5432。"
+    },
+    {
+      "start": 313.61,
+      "end": 316.25,
+      "en": "That's what we have defined in our Docker compose file.",
+      "zh": "這就是 Docker Compose 檔案裡定義的內容。"
+    },
+    {
+      "start": 316.49,
+      "end": 318.65,
+      "en": "5432 Mapdata.",
+      "zh": "本機的 5432，"
+    },
+    {
+      "start": 318.69,
+      "end": 322.13,
+      "en": "5432 in the Docker container.",
+      "zh": "對應到 Docker 容器裡的 5432。"
+    },
+    {
+      "start": 323.41,
+      "end": 329.13,
+      "en": "And then last of all we can specify the actual database we want to connect to, which is inventory.",
+      "zh": "最後，指定實際要連線的資料庫，也就是 inventory。"
+    },
+    {
+      "start": 331.65,
+      "end": 333.93,
+      "en": "So now with this we can set up our engine.",
+      "zh": "現在，就能設定 Engine。"
+    },
+    {
+      "start": 333.93,
+      "end": 334.93,
+      "en": "So engine.",
+      "zh": "所以，engine。"
+    },
+    {
+      "start": 336.40999999999997,
+      "end": 339.49,
+      "en": "Engine equals create.",
+      "zh": "engine 等於 create，"
+    },
+    {
+      "start": 340.89,
+      "end": 342.09000000000003,
+      "en": "Create engine.",
+      "zh": "也就是 create_engine。"
+    },
+    {
+      "start": 342.61,
+      "end": 345.40999999999997,
+      "en": "And then let's pass in our database URL.",
+      "zh": "接著傳入資料庫 URL。"
+    },
+    {
+      "start": 347.09000000000003,
+      "end": 355.49,
+      "en": "Now in production it's recommended to use a secrets management system to securely store and manage credentials",
+      "zh": "在正式環境中，建議使用秘密資訊管理系統，安全地儲存與管理憑證，"
+    },
+    {
+      "start": 355.49,
+      "end": 362.33,
+      "en": "like password API keys and other sensitive data like we have here in the database URL string.",
+      "zh": "例如密碼、API 金鑰，以及資料庫 URL 字串中這類敏感資料。"
+    },
+    {
+      "start": 364.05,
+      "end": 364.25,
+      "en": "Right.",
+      "zh": "好。"
+    },
+    {
+      "start": 364.25,
+      "end": 369.17,
+      "en": "So there are a bunch of optional parameters that we can pass into the create engine.",
+      "zh": "create_engine 還可以接收一系列可選參數。"
+    },
+    {
+      "start": 369.17,
+      "end": 370.93,
+      "en": "First of all is echo true.",
+      "zh": "第一個是 echo=True。"
+    },
+    {
+      "start": 371.45,
+      "end": 380.63,
+      "en": "So when we set echo to true SQLAlchemy will log all of the SQL statements it executes, which can be",
+      "zh": "把 echo 設成 True，SQLAlchemy 就會記錄它執行的所有 SQL 陳述式，這在"
+    },
+    {
+      "start": 380.63,
+      "end": 382.51,
+      "en": "really useful when we debug.",
+      "zh": "除錯時非常有幫助。"
+    },
+    {
+      "start": 382.51,
+      "end": 385.87,
+      "en": "And we're probably utilize this a little bit later in the course.",
+      "zh": "課程稍後應該會用到它。"
+    },
+    {
+      "start": 386.79,
+      "end": 391.99,
+      "en": "Typically, you will want to set up SSL when connecting to the database.",
+      "zh": "通常，連線到資料庫時，會希望設定 SSL。"
+    },
+    {
+      "start": 392.35,
+      "end": 394.47,
+      "en": "And we do have the connect arcs.",
+      "zh": "這裡也有 connect_args，"
+    },
+    {
+      "start": 394.51,
+      "end": 401.07,
+      "en": "Again an optional argument which is a dictionary of additional arguments to pass to the database driver.",
+      "zh": "同樣是可選引數，是一個字典，包含要傳給資料庫驅動程式的額外引數。"
+    },
+    {
+      "start": 401.27,
+      "end": 406.19,
+      "en": "So this can be used to pass specific options to the underlying driver.",
+      "zh": "所以，可以用它把特定選項傳給底層驅動程式。"
+    },
+    {
+      "start": 406.19,
+      "end": 415.51,
+      "en": "In this case detailing information about how to set up SSL with the connection for any advanced connection",
+      "zh": "這個例子中，就是提供連線時如何設定 SSL，以及其他進階連線"
+    },
+    {
+      "start": 415.51,
+      "end": 416.19,
+      "en": "details.",
+      "zh": "細節的資訊。"
+    },
+    {
+      "start": 416.19,
+      "end": 424.39,
+      "en": "And it's always recommended to inspect the documentation, which should help you out identify the configuration you need for your particular setup.",
+      "zh": "一向建議閱讀文件，幫助你找出適合自己環境的設定。"
+    },
+    {
+      "start": 425.47,
+      "end": 433.63,
+      "en": "What we have now is a baseline connection so that we can connect our code, our application, to our PostgreSQL database.",
+      "zh": "現在已有基本連線設定，讓程式碼，也就是應用程式，可以連到 PostgreSQL 資料庫。"
+    },
+    {
+      "start": 435.35,
+      "end": 441.45,
+      "en": "In this tutorial we've learned Learnt that to build a connection to our database we need to use an engine.",
+      "zh": "這個教學中，我們學到，要建立資料庫連線，需要使用 Engine。"
+    },
+    {
+      "start": 441.45,
+      "end": 448.49,
+      "en": "We use the Create engine function to create an engine object that connects our application to the database.",
+      "zh": "使用 create_engine 函式，建立把應用程式連接到資料庫的 Engine 物件。"
+    },
+    {
+      "start": 449.57,
+      "end": 459.01,
+      "en": "As part of the engine, we require the database URL, which contains the necessary credentials and information for connecting to the database.",
+      "zh": "建立 Engine 時，需要資料庫 URL，裡面包含連線到資料庫所需的憑證與資訊。"
+    },
+    {
+      "start": 459.21,
+      "end": 468.25,
+      "en": "This engine will ultimately allow us to execute raw SQL queries generated by SQL alchemy, and it will",
+      "zh": "這個 Engine 最終讓我們能執行 SQLAlchemy 產生的原始 SQL 查詢，"
+    },
+    {
+      "start": 468.25,
+      "end": 471.40999999999997,
+      "en": "also manage our database connection and transactions.",
+      "zh": "也會管理資料庫連線與交易。"
+    },
+    {
+      "start": 472.13,
+      "end": 476.33,
+      "en": "There's a whole bunch of configurations and various approaches.",
+      "zh": "Engine 有許多設定與使用方式。"
+    },
+    {
+      "start": 476.65,
+      "end": 487.45,
+      "en": "Using the engine, we have introduced various parameters such as echo and connection args for more fine grained control over how connections are managed.",
+      "zh": "我們介紹了 echo 與 connect_args 等參數，讓連線管理可以有更細緻的控制。"
+    },
+    {
+      "start": 488.37,
+      "end": 495.05,
+      "en": "What we have now is a baseline configuration for our engine as we move deeper into SQL alchemy.",
+      "zh": "目前，已經有一份基本的 Engine 設定，可以繼續深入 SQLAlchemy。"
+    },
+    {
+      "start": 495.21,
+      "end": 500.09,
+      "en": "As and when needed, we can iterate over the engine and make appropriate changes.",
+      "zh": "有需要時，再逐步調整 Engine，做出適當修改。"
+    }
+  ]
+}

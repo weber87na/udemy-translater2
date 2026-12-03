@@ -1,0 +1,421 @@
+{
+  "courseId": "7190737",
+  "lectureId": "56450161",
+  "title": "Creating Caching Layer for QA Pipeline",
+  "section": 5,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "96bb438bd993d01510a4258f4466f3c40cafa9dc264f8b5c7b60756f3e66a50f",
+  "cues": [
+    {
+      "start": 0,
+      "end": 9.479,
+      "en": "Alright, so now let's get started with this and here we are going to start with normal question answering pipeline wherein first of all the chunks which we have been receiving",
+      "zh": "現在開始一般問答管線。首先，前一節收到的區塊，"
+    },
+    {
+      "start": 9.479,
+      "end": 19.639,
+      "en": "previously in the previous session right as part of that the response which we have seen into that search vector the results which is coming from that right and so that one",
+      "zh": "也就是向量搜尋結果裡的那些回應，"
+    },
+    {
+      "start": 19.639,
+      "end": 30.28,
+      "en": "we want to make this more you know normalized in a way that human can understand. So this is the entire gist of this particular module. So having said that, let's get started. So",
+      "zh": "我們想整理成一般人能理解的內容。這就是本模組的重點。開始吧。"
+    },
+    {
+      "start": 30.28,
+      "end": 40,
+      "en": "for that, again, I'm going to utilize this rag piece as well into the rag and I will just say that this is going to be my QA pipeline QA means question answering and that's what",
+      "zh": "同樣在 rag 裡建立 QA pipeline，QA 就是 Question Answering，問答，"
+    },
+    {
+      "start": 40,
+      "end": 51.24,
+      "en": "I am saying saying that QA pipeline dot by and Yep, so this is the place where which",
+      "zh": "所以檔名是 qa_pipeline.py。"
+    },
+    {
+      "start": 51.24,
+      "end": 57.279,
+      "en": "we can get started. So let's start with the very first dependencies. And that is what",
+      "zh": "這裡就是開始的位置。先處理最基本的相依套件，"
+    },
+    {
+      "start": 57.279,
+      "end": 63.68,
+      "en": "I'm just going to, you know, need that and the first come first, like the JSON piece.",
+      "zh": "首先需要 json。"
+    },
+    {
+      "start": 63.68,
+      "end": 70.519,
+      "en": "And once we have this JSON, right, so what we need that like, from partly, now you guys",
+      "zh": "有了 json，還需要 pathlib，"
+    },
+    {
+      "start": 70.519,
+      "end": 79.639,
+      "en": "should be habituated with these imports, like what we have been doing so far. And so now,",
+      "zh": "這些匯入方式你現在應該很熟悉了。"
+    },
+    {
+      "start": 79.639,
+      "end": 85.919,
+      "en": "what are the things we are going to need here. And apart from that, I believe I should",
+      "zh": "接著還需要哪些東西？除了這些，"
+    },
+    {
+      "start": 85.919,
+      "end": 92.959,
+      "en": "be needing something from that app settings as well and open AI settings. So in short,",
+      "zh": "我想也需要 AppSettings 與 OpenAI 設定。簡單說，"
+    },
+    {
+      "start": 92.959,
+      "end": 99.47999999999999,
+      "en": "we are going to need that settings. So that is sitting in config and settings. And from",
+      "zh": "需要 config/settings 裡的設定，"
+    },
+    {
+      "start": 99.47999999999999,
+      "end": 108.87899999999999,
+      "en": "there, I'm just going to need that app settings and validate open AI settings. This is the",
+      "zh": "從那裡匯入 AppSettings 與 validate_openai_settings，"
+    },
+    {
+      "start": 108.87899999999999,
+      "end": 117.239,
+      "en": "one which is going to validate that. And now again, likewise, I'm just going to get",
+      "zh": "後者負責驗證。再來，同樣取得"
+    },
+    {
+      "start": 117.239,
+      "end": 121.599,
+      "en": "the reference of such vector store because from that the outcome only we are going to",
+      "zh": "search_vector_store 的參照，因為我們會把它的輸出"
+    },
+    {
+      "start": 121.599,
+      "end": 129.399,
+      "en": "normalize that right. And that will be my input rather so vector store. And I am just",
+      "zh": "整理成自然的回答，它就是這裡的輸入。所以從 vector_store"
+    },
+    {
+      "start": 129.399,
+      "end": 138.72,
+      "en": "going to import this guy, right, search vector store. And let me just get started. And let",
+      "zh": "匯入 search_vector_store。接著，"
+    },
+    {
+      "start": 138.72,
+      "end": 147.919,
+      "en": "me just first of all, create a few of the helper methods. And when I say about this helper method, so these are the smaller chunks which you will be using as a more modular",
+      "zh": "先建立幾個輔助方法。這些是較小的元件，透過模組化"
+    },
+    {
+      "start": 147.919,
+      "end": 157.75900000000001,
+      "en": "approach towards solving the bigger problem, right. So I am actually refactoring this as a first place itself rather than making it as a take depth and then rather than solving",
+      "zh": "方式解決較大的問題。我會一開始就拆分好，而不是累積技術債，"
+    },
+    {
+      "start": 157.75900000000001,
+      "end": 162.96,
+      "en": "at the later stage itself, right. So that is what I'm, you know, doing here, right.",
+      "zh": "到之後才回頭處理，這就是目前的做法。"
+    },
+    {
+      "start": 162.96,
+      "end": 168.199,
+      "en": "And the very first thing I'm going to utilize this is, let's say up to normalize question.",
+      "zh": "第一個方法，用來正規化問題。"
+    },
+    {
+      "start": 168.199,
+      "end": 179.47899999999998,
+      "en": "So let's say def normalize question. And so what it is going to do that normalize a",
+      "zh": "所以定義 normalize_question。它會先正規化"
+    },
+    {
+      "start": 179.47899999999998,
+      "end": 189.119,
+      "en": "question before it using a because we are also going to put that into cache. And why is this because let's say you are asking the same question time and again, so why to waste",
+      "zh": "問題，再使用它，因為也要把它存進快取。如果反覆問相同問題，為什麼要浪費"
+    },
+    {
+      "start": 189.119,
+      "end": 198.36,
+      "en": "that tokens if the same has been answered, so it should be you know, retrieved from the cache itself. So that also we are going to utilize over here. So that's the whole idea",
+      "zh": "Token？既然已回答，就從快取取回。這裡也會使用這個方式，這就是整體概念。"
+    },
+    {
+      "start": 198.36,
+      "end": 209.52,
+      "en": "of that one. So this normalization is like it's a simple normalization, which makes a cache lookup case insensitive. And it's basically is going to utilize from that particular piece",
+      "zh": "這種正規化很簡單，讓快取查找不區分大小寫，"
+    },
+    {
+      "start": 209.52,
+      "end": 215.399,
+      "en": "as well. So what the bit it's going to need that right? So this is going to need that",
+      "zh": "後面也會運用。那需要什麼？需要"
+    },
+    {
+      "start": 215.399,
+      "end": 221.639,
+      "en": "question. And that is obviously this is what type of string. And from that, it's going",
+      "zh": "question，型別當然是字串，然後"
+    },
+    {
+      "start": 221.639,
+      "end": 234.96,
+      "en": "to return me the string. And let me just put a comment as well. normalize a question before",
+      "zh": "回傳字串。我也加上註解：在使用前正規化問題，"
+    },
+    {
+      "start": 234.96,
+      "end": 245.639,
+      "en": "using it. And using it and being pragmatic, I'm saying that using it as a cache key. So",
+      "zh": "更精確地說，是在把它當作快取鍵之前。"
+    },
+    {
+      "start": 245.679,
+      "end": 251.32,
+      "en": "if you see that I'm also introducing this cache layer here. So I will just return this",
+      "zh": "你會看到，我也在這裡加入快取層。回傳時，"
+    },
+    {
+      "start": 251.32,
+      "end": 263.76,
+      "en": "with that space, right and I will just say join. And I'll just mark this question in all in lower",
+      "zh": "先用空白字元做 join，把 question 全部轉成小寫，"
+    },
+    {
+      "start": 263.76,
+      "end": 272.839,
+      "en": "caps. So that it remains consistent. And in case of any spaces, and all right, so we can get rid",
+      "zh": "讓大小寫一致。至於多餘空白，"
+    },
+    {
+      "start": 272.839,
+      "end": 282.76,
+      "en": "of that. And then I'll you put that split. So any, you know, continuation of that statement,",
+      "zh": "就透過 split 處理。所以，如果語句"
+    },
+    {
+      "start": 282.76,
+      "end": 292.15999999999997,
+      "en": "if you're seeing and if there is any spaces, right, so it can be, you know, a split on that basis, and it can be returned. So that is how we are going to do that first for the normalized",
+      "zh": "裡有連續空白，就先切開，再組回來回傳。這就是先正規化"
+    },
+    {
+      "start": 292.15999999999997,
+      "end": 299.15999999999997,
+      "en": "person. And then we are going to have this get that drag cache path. So let me just have one",
+      "zh": "問題的方式。接著取得 RAG 快取路徑，先"
+    },
+    {
+      "start": 299.15999999999997,
+      "end": 309.559,
+      "en": "definition for that as well. So drag cache path, and this is pretty much self explanatory,",
+      "zh": "定義 get_rag_cache_path，名稱很清楚，"
+    },
+    {
+      "start": 309.559,
+      "end": 322.64,
+      "en": "right written down, this is going to return the you know what JSON file path used for",
+      "zh": "會回傳用來存放"
+    },
+    {
+      "start": 322.76,
+      "end": 338.15999999999997,
+      "en": "cache drag answers. Right, and this is it. And so what they should be taking that one",
+      "zh": "RAG 回答快取的 JSON 檔案路徑。這個方法"
+    },
+    {
+      "start": 338.15999999999997,
+      "end": 360.44,
+      "en": "output there. And here I can take the path and I can simply return that output there. And this",
+      "zh": "接收 output_dir，型別是 Path，再回傳 output_dir 底下的"
+    },
+    {
+      "start": 360.72,
+      "end": 370.72,
+      "en": "can go like wise. And here I can say that drag answers dot JSON, you see that the ones which are",
+      "zh": "rag_answers.json。也就是為已回答的內容保留本機副本，"
+    },
+    {
+      "start": 370.72,
+      "end": 380.679,
+      "en": "getting answered, I am just keeping a local copy of that. So in case the thing is like in case if the same questions being asked, like so I can refer this one. So this is, you know, pretty",
+      "zh": "下次問相同問題，就能參考這份資料。這是很直接的"
+    },
+    {
+      "start": 380.679,
+      "end": 391.679,
+      "en": "straightforward thing which we are doing here. And let's have you know, load method. So load previously saved drag answer as a question answer cache, right. So that is what I'm going to do",
+      "zh": "做法。接著建立載入方法，把先前儲存的 RAG 回答，載入成問答快取。"
+    },
+    {
+      "start": 391.679,
+      "end": 411.519,
+      "en": "here. So here, I'm just going to say load, you know, previously saved drag answers as a, you",
+      "zh": "這裡加上說明：載入先前儲存的 RAG 回答，作為"
+    },
+    {
+      "start": 411.519,
+      "end": 420.559,
+      "en": "know, you can say QA cache. Now, with that thing in place, what I'll just do here is let's go ahead",
+      "zh": "QA cache。有了這些內容之後，"
+    },
+    {
+      "start": 420.559,
+      "end": 434.119,
+      "en": "and have this one day for that. And let's have the same method cache. Right. And they should",
+      "zh": "定義載入快取的方法，"
+    },
+    {
+      "start": 434.119,
+      "end": 440.959,
+      "en": "load from there. So obviously, it would be needing that output there itself. And there,",
+      "zh": "當然需要 output_dir，"
+    },
+    {
+      "start": 440.959,
+      "end": 450.04,
+      "en": "we would be needing that path type. And that's what it's going to return me as dict. Now,",
+      "zh": "型別是 Path，回傳字典。接著，"
+    },
+    {
+      "start": 450.04,
+      "end": 463.88,
+      "en": "in that case, we need to have this cache path and cache path. And here I'm just going to let's have",
+      "zh": "取得 cache_path，"
+    },
+    {
+      "start": 463.959,
+      "end": 473.55899999999997,
+      "en": "one method call. That is what we are already having this get rack cache path, right. And that",
+      "zh": "呼叫已經建立的 get_rag_cache_path，"
+    },
+    {
+      "start": 473.55899999999997,
+      "end": 480.399,
+      "en": "is where I'm just going to you know, first of all, I can just supply this output there and I should",
+      "zh": "傳入 output_dir，就應該"
+    },
+    {
+      "start": 480.399,
+      "end": 494.799,
+      "en": "be getting this cache path. And in case, let's say in case if not cache path exists, right. So in",
+      "zh": "取得快取路徑。如果 cache_path 不存在，"
+    },
+    {
+      "start": 494.799,
+      "end": 506.119,
+      "en": "that particular case, we can simply go ahead and return empty. And then we can simply go ahead and",
+      "zh": "就直接回傳空字典。否則，"
+    },
+    {
+      "start": 506.119,
+      "end": 524.039,
+      "en": "do that saved responses equals, you know, JSON dot load. And here we can say that cache path dot",
+      "zh": "把 saved_responses 設成 json.loads 的結果，讀取 cache_path."
+    },
+    {
+      "start": 524.039,
+      "end": 538.359,
+      "en": "read text. And we can do this encoding. And utf eight, we can do also. And then we can simply",
+      "zh": "read_text，encoding 指定 UTF-8。最後，"
+    },
+    {
+      "start": 538.359,
+      "end": 551.239,
+      "en": "return normalized question. And in that, you see the method which we have created. So we need to",
+      "zh": "回傳以 normalize_question 結果為鍵的字典。這是剛才建立的方法，需要"
+    },
+    {
+      "start": 551.239,
+      "end": 563.039,
+      "en": "pass in this the question which we are getting, right. So from where we are going to get that question, right. And the idea here is that the response which we are having, right, so from there,",
+      "zh": "傳入 question。問題從哪裡取得？從既有 response 裡取得，"
+    },
+    {
+      "start": 563.039,
+      "end": 574.239,
+      "en": "it should be coming fine. So here, I will be just saying that response. You know, I will just say",
+      "zh": "所以這裡使用 response，"
+    },
+    {
+      "start": 574.4,
+      "end": 602.08,
+      "en": "question and that should be fine. And here I will be saying that response. And then I'm just going",
+      "zh": "取出 question 欄位，再對應到 response 本身。接著，"
+    },
+    {
+      "start": 602.08,
+      "end": 616.799,
+      "en": "to loop through here, let me take it down for response. And our saved responses, that should",
+      "zh": "走訪 saved_responses 裡的每個 response。"
+    },
+    {
+      "start": 616.799,
+      "end": 628.44,
+      "en": "be fine. So what we have done here, right, so the very first thing which we started here is from normalizing questions, like whatever the questions is that let's have in a particular format, and",
+      "zh": "目前先從問題正規化開始，讓任何問題都有一致格式，"
+    },
+    {
+      "start": 628.44,
+      "end": 639.479,
+      "en": "then we are getting the rack cache path, which is again very important, right, because this is the place where we are actually saving. And from there, we are actually getting this direct cache path,",
+      "zh": "再取得 RAG 快取路徑，這很重要，因為是實際儲存的位置，也從這裡取得路徑。"
+    },
+    {
+      "start": 639.479,
+      "end": 650.28,
+      "en": "right. And then we are, you know, putting the questions over there, and we are loading this rack cache, right. So now, now we will jump to the next video. And we'll continue from there,",
+      "zh": "接著把問題放入，載入 RAG 快取。下一支影片再繼續。"
+    },
+    {
+      "start": 650.28,
+      "end": 659.919,
+      "en": "right. I hope this is clear, right. So what we have done here so far is like we started with a normalizing question set like so the questions are all questions remain into the same format.",
+      "zh": "希望這裡清楚：先正規化問題，確保所有問題採用相同格式，"
+    },
+    {
+      "start": 659.919,
+      "end": 669.44,
+      "en": "That's why we are enforcing this. And then we are, you know, returning this rack cache path, which is getting utilized in by loading this rack cache, right. So the idea here is whenever any",
+      "zh": "所以才加上這個要求。再回傳 RAG 快取路徑，供載入快取使用。整體概念是，當"
+    },
+    {
+      "start": 669.44,
+      "end": 676.44,
+      "en": "questions a user is asking, that should first look at the cache layer. If found, then you return from",
+      "zh": "使用者提問時，先查看快取層，找到的話，"
+    },
+    {
+      "start": 676.44,
+      "end": 681.479,
+      "en": "the answer from the cache layer itself. Otherwise, search chroma DB generate answer and save to cache.",
+      "zh": "直接從快取回答。否則搜尋 ChromaDB、產生答案，再存回快取。"
+    },
+    {
+      "start": 681.52,
+      "end": 691.28,
+      "en": "And that is something which is going to come into the coming videos. But you can understand this context like what we are trying to achieve over here. Having said that,",
+      "zh": "後面的影片會完成這些內容，但現在應該已經了解我們想達成什麼。"
+    },
+    {
+      "start": 691.28,
+      "end": 692.719,
+      "en": "now let's jump to the next video.",
+      "zh": "那麼，進入下一支影片。"
+    }
+  ]
+}

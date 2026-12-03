@@ -1,0 +1,865 @@
+{
+  "courseId": "5732258",
+  "lectureId": "41549080",
+  "title": "Customizing Field Validators",
+  "section": 4,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "cc3cc536d50728826a945fe60cc0f0f451498beb6b79392de47c4b1d6356eee8",
+  "cues": [
+    {
+      "start": 1.82,
+      "end": 5.45,
+      "en": "So far, the validation we've seen has been of two kinds.",
+      "zh": "目前看過的驗證分成兩種。"
+    },
+    {
+      "start": 5.6,
+      "end": 13.04,
+      "en": "The type validation that we've gotten through the use of our type annotations when we define the model.",
+      "zh": "第一種是定義模型時，透過型別註記所取得的型別驗證。"
+    },
+    {
+      "start": 13.85,
+      "end": 21.08,
+      "en": "As well as the more detailed validation that we've been able to specify for the keyword arguments available in the field function.",
+      "zh": "第二種則是利用 Field 函式提供的關鍵字引數，指定更詳細的驗證。"
+    },
+    {
+      "start": 21.92,
+      "end": 27.02,
+      "en": "For example, go in and say age is an integer, fine.",
+      "zh": "例如，指定 age 為整數，沒問題。"
+    },
+    {
+      "start": 27.02,
+      "end": 31.64,
+      "en": "But we also want it to be greater than 31.",
+      "zh": "但還希望它大於 31。"
+    },
+    {
+      "start": 32.27,
+      "end": 37.94,
+      "en": "Okay, so Alice at age of 30 previously validated okay.",
+      "zh": "所以，age 為 30 的 Alice 原本能通過驗證，"
+    },
+    {
+      "start": 37.94,
+      "end": 44.21,
+      "en": "But now that we have the field level validation it will result in a validation error.",
+      "zh": "現在加入欄位層級驗證後，就會產生驗證錯誤。"
+    },
+    {
+      "start": 45.2,
+      "end": 48.53,
+      "en": "Both of these approaches are inherently limited.",
+      "zh": "這兩種方式本身都有侷限。"
+    },
+    {
+      "start": 48.56,
+      "end": 55.97,
+      "en": "There's only so many type annotations that we could use, and the list of available keyword arguments",
+      "zh": "可以使用的型別註記數量有限，而 Field 提供的關鍵字引數"
+    },
+    {
+      "start": 55.97,
+      "end": 63.68,
+      "en": "under field is also quite limited, quite small relative to the number of possible validation scenarios.",
+      "zh": "清單也相當有限，相較於可能的驗證情境數量，真的很少。"
+    },
+    {
+      "start": 64.16,
+      "end": 71.24,
+      "en": "So what if we wanted to specify a more complex validation logic that is not supported by these two approaches?",
+      "zh": "如果想指定更複雜的驗證邏輯，這兩種方式又都不支援，該怎麼辦？"
+    },
+    {
+      "start": 71.53999999999999,
+      "end": 78.65,
+      "en": "Suppose we want to ensure that the user's age is at least 18, but also an even number.",
+      "zh": "假設要確保使用者年齡至少 18 歲，而且還必須是偶數。"
+    },
+    {
+      "start": 79.27,
+      "end": 85.84,
+      "en": "Now, admittedly, that's a bit of a contrived example, but it does illustrate the point that there",
+      "zh": "我承認這個例子有點刻意，但它確實說明了，"
+    },
+    {
+      "start": 85.84,
+      "end": 91.57,
+      "en": "may be scenarios where we want to specify the type of logic that is quite bespoke.",
+      "zh": "有些情境需要指定高度客製化的邏輯。"
+    },
+    {
+      "start": 92.46000000000001,
+      "end": 95.37,
+      "en": "This is where custom validators come in.",
+      "zh": "這時就需要自訂驗證器。"
+    },
+    {
+      "start": 96.31,
+      "end": 105.1,
+      "en": "Custom validators allow us to express validation logic through the use of functions that we define that are almost infinitely versatile.",
+      "zh": "自訂驗證器讓我們使用自己定義的函式，表達幾乎不受限制的驗證邏輯。"
+    },
+    {
+      "start": 105.52000000000001,
+      "end": 106.39,
+      "en": "Let's take a look.",
+      "zh": "來看看。"
+    },
+    {
+      "start": 106.93,
+      "end": 112.53999999999999,
+      "en": "To define a custom validator in modern pedantic meaning after the version.",
+      "zh": "要在現代的 Pydantic 中定義自訂驗證器，也就是"
+    },
+    {
+      "start": 112.53999999999999,
+      "end": 114.78999999999999,
+      "en": "The major V2 revamp.",
+      "zh": "V2 大幅改版之後的版本，"
+    },
+    {
+      "start": 115.83,
+      "end": 117.53999999999999,
+      "en": "Define custom validators.",
+      "zh": "定義自訂驗證器時，"
+    },
+    {
+      "start": 117.53999999999999,
+      "end": 120.78,
+      "en": "We start by importing the field validator function.",
+      "zh": "先匯入 field_validator 函式。"
+    },
+    {
+      "start": 121.68,
+      "end": 126.21,
+      "en": "So from pedantic import yield validator.",
+      "zh": "也就是 from pydantic import field_validator。"
+    },
+    {
+      "start": 126.54,
+      "end": 131.52,
+      "en": "This used to be called just validator and it had a slightly different signature.",
+      "zh": "它以前只叫 validator，而且函式簽章稍有不同。"
+    },
+    {
+      "start": 131.55,
+      "end": 132.39,
+      "en": "Just watch out.",
+      "zh": "要留意這點。"
+    },
+    {
+      "start": 132.39,
+      "end": 137.88,
+      "en": "Maybe there is older tutorials you come across where uh that there are still on V1.",
+      "zh": "也許你會看到仍使用 V1 的舊教學。"
+    },
+    {
+      "start": 138.42000000000002,
+      "end": 141.42000000000002,
+      "en": "So that has been deprecated and will be removed soon.",
+      "zh": "舊的寫法已棄用，之後會被移除。"
+    },
+    {
+      "start": 141.75,
+      "end": 145.53,
+      "en": "So field validator is how we do it in the newer versions.",
+      "zh": "所以新版要使用 field_validator。"
+    },
+    {
+      "start": 146.1,
+      "end": 147.84,
+      "en": "We get user down below.",
+      "zh": "將 User 移到下面。"
+    },
+    {
+      "start": 149.65,
+      "end": 150.49,
+      "en": "And.",
+      "zh": "然後，"
+    },
+    {
+      "start": 151.2,
+      "end": 151.56,
+      "en": "Perfect.",
+      "zh": "很好。"
+    },
+    {
+      "start": 151.56,
+      "end": 160.86,
+      "en": "So now this is not just like any function your validator is on of a higher order function.",
+      "zh": "這不只是一般函式，field_validator 是一種高階函式。"
+    },
+    {
+      "start": 161.07,
+      "end": 162.48,
+      "en": "Specifically a decorator.",
+      "zh": "具體來說，它是裝飾器。"
+    },
+    {
+      "start": 162.48,
+      "end": 169.2,
+      "en": "So within our data model, we begin by implementing a new method that will encapsulate our validation logic.",
+      "zh": "因此，在資料模型內，先實作一個新方法，用來封裝驗證邏輯。"
+    },
+    {
+      "start": 169.32,
+      "end": 174.42000000000002,
+      "en": "Let's call it def validate validate age for example.",
+      "zh": "例如叫作 def validate_age。"
+    },
+    {
+      "start": 174.87,
+      "end": 176.64,
+      "en": "And um.",
+      "zh": "然後，"
+    },
+    {
+      "start": 178.62,
+      "end": 183.33,
+      "en": "Remember that our model is just a class, and so it could have its own methods.",
+      "zh": "記得，我們的模型就是類別，因此能有自己的方法。"
+    },
+    {
+      "start": 183.33,
+      "end": 183.9,
+      "en": "Right.",
+      "zh": "對。"
+    },
+    {
+      "start": 183.9,
+      "end": 185.88,
+      "en": "And this is just one example of that.",
+      "zh": "這只是其中一個例子。"
+    },
+    {
+      "start": 186.65,
+      "end": 189.05,
+      "en": "Um, in this case, we're calling it validate age.",
+      "zh": "這裡叫作 validate_age。"
+    },
+    {
+      "start": 189.05,
+      "end": 190.82,
+      "en": "The name doesn't really matter.",
+      "zh": "名稱本身其實不重要。"
+    },
+    {
+      "start": 191.42,
+      "end": 200.6,
+      "en": "Um, where these becomes crucial to the validation of the fields is when it gets, uh, decorated.",
+      "zh": "它是在加上裝飾器之後，才會成為欄位驗證的重要一環。"
+    },
+    {
+      "start": 200.6,
+      "end": 202.25,
+      "en": "Okay, so.",
+      "zh": "好，所以，"
+    },
+    {
+      "start": 203.05,
+      "end": 206.74,
+      "en": "I don't know how to introduce this, but, uh, maybe by example.",
+      "zh": "不知道怎麼切入比較好，也許直接舉例。"
+    },
+    {
+      "start": 207.01,
+      "end": 209.62,
+      "en": "So first of all, this is going to be a class method, right?",
+      "zh": "首先，這會是一個類別方法。"
+    },
+    {
+      "start": 209.62,
+      "end": 218.41,
+      "en": "So class methods are um, are defined using the class method decorator, uh, whether we decorate it or not.",
+      "zh": "類別方法使用 classmethod 裝飾器定義，這裡有沒有明確加上"
+    },
+    {
+      "start": 218.41,
+      "end": 221.2,
+      "en": "Like so it won't matter much.",
+      "zh": "這個裝飾器，差別不會太大。"
+    },
+    {
+      "start": 221.2,
+      "end": 223.39,
+      "en": "But it's a it's an excellent practice.",
+      "zh": "但明確寫出來是很好的習慣。"
+    },
+    {
+      "start": 223.87,
+      "end": 227.26,
+      "en": "Um, so I'm going to go ahead and say class method.",
+      "zh": "所以我要加上 classmethod。"
+    },
+    {
+      "start": 229.12,
+      "end": 240.28,
+      "en": "Um, what this in effect does is that it ensures that the first argument will be the reference to the class itself, which by convention is called CLS.",
+      "zh": "它實際上會確保第一個引數是類別本身的參照，依照慣例稱為 cls。"
+    },
+    {
+      "start": 240.61,
+      "end": 241.75,
+      "en": "That's the convention.",
+      "zh": "這是大家的慣例。"
+    },
+    {
+      "start": 241.75,
+      "end": 248.11,
+      "en": "And then the second and subsequent arguments will be the values that we're trying to validate.",
+      "zh": "第二個以及之後的引數，則是要驗證的值。"
+    },
+    {
+      "start": 248.65,
+      "end": 249.31,
+      "en": "So.",
+      "zh": "所以，"
+    },
+    {
+      "start": 250.25,
+      "end": 250.67,
+      "en": "Um.",
+      "zh": "嗯。"
+    },
+    {
+      "start": 252.45,
+      "end": 253.62,
+      "en": "How do we pass those in?",
+      "zh": "要怎麼傳入它們？"
+    },
+    {
+      "start": 253.62,
+      "end": 255.96,
+      "en": "How do we specify what those are?",
+      "zh": "如何指定它們是什麼？"
+    },
+    {
+      "start": 256.5,
+      "end": 264.39,
+      "en": "Um, well in addition class method, we're going to use field validator as another validator on top of that.",
+      "zh": "除了 classmethod，還要在上面加入 field_validator，作為另一個裝飾器。"
+    },
+    {
+      "start": 264.84,
+      "end": 265.17,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 265.53,
+      "end": 271.47,
+      "en": "And this will ensure that our method is called at the appropriate time during the validation process.",
+      "zh": "這能確保方法在驗證流程中的適當時機被呼叫。"
+    },
+    {
+      "start": 271.47,
+      "end": 274.08,
+      "en": "Meaning after the type validation.",
+      "zh": "也就是型別驗證之後。"
+    },
+    {
+      "start": 274.88,
+      "end": 276.17,
+      "en": "Stir an int.",
+      "zh": "str 和 int 的型別驗證。"
+    },
+    {
+      "start": 276.81,
+      "end": 282.48,
+      "en": "And um, um after following the instantiation of the model.",
+      "zh": "以及在模型建立實例的過程之後。"
+    },
+    {
+      "start": 282.63,
+      "end": 284.64,
+      "en": "So the field validator decorator.",
+      "zh": "field_validator 裝飾器，"
+    },
+    {
+      "start": 285.56,
+      "end": 288.11,
+      "en": "In this case is a parameterized decorator.",
+      "zh": "在這個情況下是帶參數的裝飾器。"
+    },
+    {
+      "start": 288.90999999999997,
+      "end": 292.51,
+      "en": "And so it needs to know which field it should be validating.",
+      "zh": "所以需要知道應該驗證哪一個欄位。"
+    },
+    {
+      "start": 293.58,
+      "end": 298.92,
+      "en": "We specify that by passing in the name of the attribute as an argument to this decorator.",
+      "zh": "我們把屬性名稱當作引數傳給裝飾器，藉此指定。"
+    },
+    {
+      "start": 298.95,
+      "end": 302.04,
+      "en": "So because this is the validate edge.",
+      "zh": "因為這是 validate_age"
+    },
+    {
+      "start": 303.34,
+      "end": 303.94,
+      "en": "Function.",
+      "zh": "函式，"
+    },
+    {
+      "start": 304.09,
+      "end": 308.86,
+      "en": "We specify that we want age to be the validation target.",
+      "zh": "所以指定要將 age 作為驗證目標。"
+    },
+    {
+      "start": 309.71,
+      "end": 319.61,
+      "en": "So subsequently, um, the value assigned to h becomes available, um, as a local variable, which",
+      "zh": "接著，指定給 age 的值便能透過區域變數取得，"
+    },
+    {
+      "start": 319.61,
+      "end": 321.71,
+      "en": "we'll call V here for simplicity.",
+      "zh": "這裡為了簡單起見，叫作 v。"
+    },
+    {
+      "start": 321.71,
+      "end": 323.39,
+      "en": "But again, it doesn't matter.",
+      "zh": "不過，名稱本身也不重要。"
+    },
+    {
+      "start": 323.42,
+      "end": 332.15,
+      "en": "Now in the function body, after the model has been type checked and instantiated, we do have access to V.",
+      "zh": "現在函式主體中，在模型經過型別檢查及實例化流程後，就可以存取 v。"
+    },
+    {
+      "start": 332.78,
+      "end": 336.83,
+      "en": "Um, that enables us to implement our custom logic.",
+      "zh": "因此能實作自訂邏輯。"
+    },
+    {
+      "start": 337.15999999999997,
+      "end": 346.15999999999997,
+      "en": "In this case we wanted to say if V is I don't know, less than 18 or V is not even.",
+      "zh": "這裡希望檢查，如果 v 小於 18，或 v 不是偶數，"
+    },
+    {
+      "start": 347.68,
+      "end": 357.22,
+      "en": "Then we want to raise a value error saying that h must be even and at least 18.",
+      "zh": "就引發 ValueError，指出 age 必須為偶數，且至少為 18。"
+    },
+    {
+      "start": 357.79,
+      "end": 359.47,
+      "en": "In the end we return v.",
+      "zh": "最後傳回 v。"
+    },
+    {
+      "start": 362.27,
+      "end": 368.45,
+      "en": "And once or twice decorated validate H method is executed again.",
+      "zh": "加上這兩個裝飾器的 validate_age 方法執行時，"
+    },
+    {
+      "start": 368.45,
+      "end": 371.75,
+      "en": "It has access to the value of H.",
+      "zh": "能夠取得 age 的值。"
+    },
+    {
+      "start": 371.99,
+      "end": 377.36,
+      "en": "We've called v here by convention, and that enables us to implement whatever we want.",
+      "zh": "依慣例在這裡稱為 v，因此能實作任何想要的邏輯。"
+    },
+    {
+      "start": 377.78,
+      "end": 379.79,
+      "en": "Now this syntax might look a bit strange.",
+      "zh": "這個語法可能看起來有點奇怪。"
+    },
+    {
+      "start": 379.88,
+      "end": 380.12,
+      "en": "Um.",
+      "zh": "嗯。"
+    },
+    {
+      "start": 381.18,
+      "end": 382.26,
+      "en": "So.",
+      "zh": "所以，"
+    },
+    {
+      "start": 383.96,
+      "end": 387.38,
+      "en": "You know, if we if we need to speak more about this at this point.",
+      "zh": "不知道現在是否需要再多講一點。"
+    },
+    {
+      "start": 387.38,
+      "end": 398.18,
+      "en": "But essentially, a decorator is just a function that takes another function as an argument and returns a new one with a slightly altered behavior.",
+      "zh": "基本上，裝飾器就是接收另一個函式作為引數，再傳回行為稍有調整的新函式。"
+    },
+    {
+      "start": 398.21,
+      "end": 401.72,
+      "en": "So that's what these two are doing.",
+      "zh": "這兩個裝飾器做的就是這件事。"
+    },
+    {
+      "start": 401.75,
+      "end": 410.84000000000003,
+      "en": "Decorators in modern Python are written, typically written using the py decorator syntax, which is this at symbol here.",
+      "zh": "現代 Python 的裝飾器，通常使用這裡的 @ 符號語法來撰寫。"
+    },
+    {
+      "start": 410.87,
+      "end": 414.47,
+      "en": "It's not the only way, but that's the most common way nowadays.",
+      "zh": "不是唯一寫法，但如今最常見。"
+    },
+    {
+      "start": 414.56,
+      "end": 424.19,
+      "en": "And what these are doing is essentially giving this validate h method, which would otherwise be just a regular method defined in a class.",
+      "zh": "它們實際上賦予 validate_age 方法特殊意義；否則它只是類別中定義的一般方法。"
+    },
+    {
+      "start": 424.19,
+      "end": 426.44,
+      "en": "They're giving it special meaning, right.",
+      "zh": "現在它有了特殊意義。"
+    },
+    {
+      "start": 426.44,
+      "end": 430.88,
+      "en": "So that's where the modified behavior part comes in.",
+      "zh": "這就是行為被修改的部分。"
+    },
+    {
+      "start": 431.69,
+      "end": 433.73,
+      "en": "First decorator class method.",
+      "zh": "第一個裝飾器 classmethod，"
+    },
+    {
+      "start": 433.97,
+      "end": 437.81,
+      "en": "Um uh explicitly indicates that this is a class method.",
+      "zh": "明確指出它是類別方法。"
+    },
+    {
+      "start": 437.84,
+      "end": 445.82,
+      "en": "Class methods take class as the first argument, and they apply, uh, uniformly to all, um, instances",
+      "zh": "類別方法以類別作為第一個引數，一致套用到該類別的所有實例，"
+    },
+    {
+      "start": 445.82,
+      "end": 453.98,
+      "en": "of the class, rather than instance methods which take self or the instance object itself as the first argument.",
+      "zh": "不同於以 self，也就是實例物件本身作為第一個引數的實例方法。"
+    },
+    {
+      "start": 454.69,
+      "end": 455.5,
+      "en": "And so.",
+      "zh": "所以，"
+    },
+    {
+      "start": 456.28,
+      "end": 456.7,
+      "en": "Um.",
+      "zh": "嗯。"
+    },
+    {
+      "start": 457.68,
+      "end": 460.23,
+      "en": "These decorators are a very common pattern in Python.",
+      "zh": "裝飾器在 Python 中是非常常見的模式。"
+    },
+    {
+      "start": 460.23,
+      "end": 470.97,
+      "en": "I covered them extensively in my functional and object oriented programming courses, as well as separately in a shorter dedicated course, specifically on decorators here on Udemy.",
+      "zh": "我在函數式與物件導向程式設計課程裡有詳細介紹，也在 Udemy 另外開了一門較短、專門講裝飾器的課。"
+    },
+    {
+      "start": 471.06,
+      "end": 482.1,
+      "en": "But for our intents and purposes here, all we need to know is that the class method decorator will ensure that our method is called on the class itself, rather than on the instance of the class.",
+      "zh": "但這裡只需要知道，classmethod 裝飾器會確保方法作用在類別本身，而不是類別的實例。"
+    },
+    {
+      "start": 482.1,
+      "end": 490.05,
+      "en": "And further, field validator is a decorator that in spirit is quite similar, but it serves a very",
+      "zh": "另外，field_validator 裝飾器的精神相當類似，但用途非常"
+    },
+    {
+      "start": 490.05,
+      "end": 499.44,
+      "en": "specific purpose that targets the age value and kicks in after the model has been instantiated and type checked.",
+      "zh": "明確：針對 age 的值，並在模型完成實例化流程與型別檢查後啟動。"
+    },
+    {
+      "start": 500.29,
+      "end": 500.8,
+      "en": "Awesome.",
+      "zh": "很好。"
+    },
+    {
+      "start": 501.4,
+      "end": 502.54,
+      "en": "Let's take this for a spin.",
+      "zh": "來實際測試一下。"
+    },
+    {
+      "start": 502.66,
+      "end": 506.11,
+      "en": "So we'll try to create a new instance of user.",
+      "zh": "嘗試建立一個新的 User 實例。"
+    },
+    {
+      "start": 506.44,
+      "end": 508.24,
+      "en": "Our name is Alice.",
+      "zh": "name 是 Alice。"
+    },
+    {
+      "start": 508.24,
+      "end": 509.14,
+      "en": "And.",
+      "zh": "然後，"
+    },
+    {
+      "start": 509.87,
+      "end": 511.61,
+      "en": "Age is maybe 20.",
+      "zh": "age 也許是 20。"
+    },
+    {
+      "start": 512.53,
+      "end": 512.74,
+      "en": "Right.",
+      "zh": "對。"
+    },
+    {
+      "start": 512.74,
+      "end": 515.38,
+      "en": "So in this case we have a validation error.",
+      "zh": "這裡出現了驗證錯誤。"
+    },
+    {
+      "start": 515.38,
+      "end": 515.68,
+      "en": "Why.",
+      "zh": "為什麼？"
+    },
+    {
+      "start": 515.71,
+      "end": 518.59,
+      "en": "Because input should be greater than 31.",
+      "zh": "因為輸入必須大於 31。"
+    },
+    {
+      "start": 519.28,
+      "end": 520.12,
+      "en": "Um, yeah.",
+      "zh": "對。"
+    },
+    {
+      "start": 520.12,
+      "end": 527.23,
+      "en": "Remember our, uh our we forgot to update our yield validator here.",
+      "zh": "記得，我們忘了更新這裡原本的 Field 驗證條件。"
+    },
+    {
+      "start": 527.53,
+      "end": 530.29,
+      "en": "So that's kicking in ahead of the other ones.",
+      "zh": "所以它比其他驗證先啟動，"
+    },
+    {
+      "start": 530.95,
+      "end": 532.75,
+      "en": "Um, ahead of our custom validator.",
+      "zh": "也就是在自訂驗證器之前。"
+    },
+    {
+      "start": 533.79,
+      "end": 536.79,
+      "en": "Um, so in this case, age 20 validates okay.",
+      "zh": "現在 age 為 20，就可以正常通過驗證。"
+    },
+    {
+      "start": 537.18,
+      "end": 537.57,
+      "en": "Why?",
+      "zh": "為什麼？"
+    },
+    {
+      "start": 537.57,
+      "end": 540.66,
+      "en": "Because that is greater than 18.",
+      "zh": "因為它大於 18，"
+    },
+    {
+      "start": 540.66,
+      "end": 547.29,
+      "en": "And it's also even but, uh, you know, if we go to -30 or something like that.",
+      "zh": "而且是偶數。但如果改成 -30 之類的，"
+    },
+    {
+      "start": 548.29,
+      "end": 550.87,
+      "en": "Then that would be called by our field validator.",
+      "zh": "就會先被 Field 的欄位限制擋下。"
+    },
+    {
+      "start": 550.87,
+      "end": 553.42,
+      "en": "So our custom validator would not even kick in.",
+      "zh": "因此自訂驗證器根本還不會啟動。"
+    },
+    {
+      "start": 556.79,
+      "end": 558.89,
+      "en": "Right input should be greater than 30.",
+      "zh": "對，輸入應該大於 -30。"
+    },
+    {
+      "start": 558.92,
+      "end": 560.42,
+      "en": "If we go to.",
+      "zh": "如果改成，"
+    },
+    {
+      "start": 561.77,
+      "end": 562.07,
+      "en": "We.",
+      "zh": "我們，"
+    },
+    {
+      "start": 562.49,
+      "end": 563.69,
+      "en": "Should we wrap this up?",
+      "zh": "要用區塊把它包起來嗎？"
+    },
+    {
+      "start": 567.27,
+      "end": 568.35,
+      "en": "Or you get the idea.",
+      "zh": "你應該懂意思了。"
+    },
+    {
+      "start": 568.38,
+      "end": 574.2,
+      "en": "I'm not going to wrap it up, but in this case, the the field validator kicks in.",
+      "zh": "這裡我就不包了；在這個例子中，是 Field 的驗證限制介入。"
+    },
+    {
+      "start": 584.89,
+      "end": 586.69,
+      "en": "Alternatively, if we.",
+      "zh": "另一種情況，如果"
+    },
+    {
+      "start": 587.47,
+      "end": 588.61,
+      "en": "Go to 16.",
+      "zh": "改成 16，"
+    },
+    {
+      "start": 588.88,
+      "end": 595.12,
+      "en": "Then the type check passes, the field validator passes, but then our custom validator kicks in.",
+      "zh": "型別檢查會通過，Field 的欄位限制也會通過，但接著自訂驗證器就啟動了。"
+    },
+    {
+      "start": 595.12,
+      "end": 603.76,
+      "en": "And because this is greater than I'm sorry, less than 18, we raise this other validation that age",
+      "zh": "因為它大於……抱歉，是小於 18，所以會引發另一個驗證錯誤：age"
+    },
+    {
+      "start": 603.76,
+      "end": 607.42,
+      "en": "must be even and at least 18 right.",
+      "zh": "必須是偶數，而且至少為 18。"
+    },
+    {
+      "start": 607.42,
+      "end": 617.98,
+      "en": "So now we have our custom validator right after uh type checking and field validators.",
+      "zh": "現在，自訂驗證器就在型別檢查與 Field 驗證之後執行。"
+    },
+    {
+      "start": 618.49,
+      "end": 618.79,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 618.79,
+      "end": 628.96,
+      "en": "So maybe we'll come back to this and discuss uh, before and after validators because this is um, this is an example of an after validator.",
+      "zh": "也許之後再回來討論 before 和 after 驗證器，因為這裡是一個 after 驗證器的例子。"
+    },
+    {
+      "start": 628.96,
+      "end": 630.94,
+      "en": "After the model has been instantiated.",
+      "zh": "也就是在模型實例化流程之後，"
+    },
+    {
+      "start": 630.94,
+      "end": 634.54,
+      "en": "We do these types of checks before validators are a bit more powerful.",
+      "zh": "再執行這些檢查。before 驗證器會更強大一點。"
+    },
+    {
+      "start": 634.54,
+      "end": 637.9,
+      "en": "But um, yeah, maybe we'll leave it at this for now.",
+      "zh": "不過，現在先介紹到這裡。"
+    },
+    {
+      "start": 638.14,
+      "end": 644.59,
+      "en": "Um, so we've seen how to define a custom validator in modern pedantic, a pattern that will allow us",
+      "zh": "我們已經看過如何在現代 Pydantic 中定義自訂驗證器，這種模式讓我們"
+    },
+    {
+      "start": 644.59,
+      "end": 656.26,
+      "en": "to express complex validation logic that is not supported by the type annotations or the keyword arguments made available in the um, uh field functions.",
+      "zh": "能表達型別註記或 Field 函式所提供關鍵字引數無法支援的複雜驗證邏輯。"
+    },
+    {
+      "start": 657.1,
+      "end": 657.82,
+      "en": "Citing stuff.",
+      "zh": "很令人興奮。"
+    },
+    {
+      "start": 657.82,
+      "end": 658.81,
+      "en": "Let's move on.",
+      "zh": "繼續往下。"
+    }
+  ]
+}
