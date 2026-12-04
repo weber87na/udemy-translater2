@@ -1,0 +1,805 @@
+{
+  "courseId": "1446866",
+  "lectureId": "9978388",
+  "title": "TEMPDB PERFORMANCE",
+  "section": 1,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "dd0e0bbd5f060de37e76acc1f492ee87fa16c3c672b4a0bad01d3cfc849ea716",
+  "cues": [
+    {
+      "start": 0.33,
+      "end": 3.5,
+      "en": "Welcome to How to Become a Production SQL Database Administrator.",
+      "zh": "歡迎來到「如何成為正式環境 SQL 資料庫管理員」。"
+    },
+    {
+      "start": 3.51,
+      "end": 4.47,
+      "en": "My name is Raphael.",
+      "zh": "我是 Raphael。"
+    },
+    {
+      "start": 4.5,
+      "end": 15.6,
+      "en": "In this video now, I'm going to be talking about the primary purpose of the temp database and how to utilize the temp database and prove the configurations so we can get the best performance out of it.",
+      "zh": "這段影片要介紹 tempdb 的主要用途，以及如何改善設定，讓它發揮最佳效能。"
+    },
+    {
+      "start": 15.63,
+      "end": 25.38,
+      "en": "One thing to note is that even though this is a system database and we don't really pay attention to it, note that it's a very busy system system database and in the background.",
+      "zh": "注意，雖然它是系統資料庫，我們可能不太留意，但它其實在背景非常忙碌。"
+    },
+    {
+      "start": 25.38,
+      "end": 28.53,
+      "en": "This can be a problematic if if issues are not addressed.",
+      "zh": "如果不處理相關問題，就可能造成麻煩。"
+    },
+    {
+      "start": 28.53,
+      "end": 31.08,
+      "en": "So some of the purposes of temp databases.",
+      "zh": "先看看 tempdb 的幾項用途。"
+    },
+    {
+      "start": 31.08,
+      "end": 42.06,
+      "en": "I'm just going to go over briefly because we've already discussed this, is that the temp database is a system database and it's available to all users connected and the following happens.",
+      "zh": "之前討論過，所以只簡單複習：tempdb 是所有已連線使用者都能使用的系統資料庫，以下工作會用到它。"
+    },
+    {
+      "start": 42.06,
+      "end": 53.31,
+      "en": "Now these are some of the things that happen and certainly not all temporary user objects are created here, such as global and local temporary tables, temporary stored procedures, table variables or",
+      "zh": "這裡只是部分用途，不是全部：暫存使用者物件，例如全域與區域暫存資料表、暫存預存程序、資料表變數或……"
+    },
+    {
+      "start": 53.31,
+      "end": 58.56,
+      "en": "cursors Internal objects are created by the SQL engine that's running in the background.",
+      "zh": "資料指標；另外，背景運作的 SQL 引擎也會建立內部物件。"
+    },
+    {
+      "start": 58.56,
+      "end": 64.66,
+      "en": "And these are work tables to store intermediate results for spooling and sorting and then role versioning and so on.",
+      "zh": "包括用來儲存 spool 與排序中間結果的工作資料表，以及資料列版本等。"
+    },
+    {
+      "start": 64.66,
+      "end": 70.39,
+      "en": "And as you can see, we can do online indexing operation that can be a heavy set on the temp database.",
+      "zh": "線上索引作業也可能對 tempdb 造成很大負擔。"
+    },
+    {
+      "start": 70.39,
+      "end": 78.34,
+      "en": "So the purpose of indicating, showing you this, that it's a busy system is that we need to pay attention to it and configure it properly.",
+      "zh": "說明這些，是要讓大家知道它很忙碌，需要留意並妥善設定。"
+    },
+    {
+      "start": 78.34,
+      "end": 81.55,
+      "en": "So in this video, I'm going to be doing the following here.",
+      "zh": "這段影片會進行以下操作。"
+    },
+    {
+      "start": 81.91,
+      "end": 84.61,
+      "en": "So steps to temp database improvement.",
+      "zh": "改善 tempdb 的步驟。"
+    },
+    {
+      "start": 84.61,
+      "end": 92.86,
+      "en": "So I'm going to be showing you how we can find the current size of the temp databases, which is by default extremely small, and we must address the sizing of it.",
+      "zh": "先示範如何查出 tempdb 目前的大小；預設通常很小，必須妥善規劃。"
+    },
+    {
+      "start": 92.95,
+      "end": 99.43,
+      "en": "I'm going to, for the demonstration only purposes, create a new drive for the temp databases because",
+      "zh": "為了示範，我會建立一個專供 tempdb 使用的新磁碟機，因為……"
+    },
+    {
+      "start": 99.43,
+      "end": 109,
+      "en": "the best practice is on a busy system is to create a faster drive or create or have a fast drive where you can place the temp database.",
+      "zh": "在繁忙系統中，較好的做法是把 tempdb 放在速度快的磁碟上。"
+    },
+    {
+      "start": 109,
+      "end": 114.49000000000001,
+      "en": "And then I'm going to create a new folder in this new newly temp drive.",
+      "zh": "接著在新磁碟中建立資料夾。"
+    },
+    {
+      "start": 114.49000000000001,
+      "end": 119.77000000000001,
+      "en": "And then what we're going to do is because we're discovering that the temp database files, which are",
+      "zh": "然後，因為我們會發現 tempdb 的檔案……"
+    },
+    {
+      "start": 119.8,
+      "end": 126.9,
+      "en": "by default stored on C, so if you install SQL Server and you chose this, chose the default paths,",
+      "zh": "如果安裝 SQL Server 時採用預設路徑，通常……"
+    },
+    {
+      "start": 126.93,
+      "end": 133.08,
+      "en": "then the temp database path is going to be on drive C and as you can see, that's going to be too insignificant.",
+      "zh": "就會放在 C 槽；這裡的配置不太適合。"
+    },
+    {
+      "start": 133.08,
+      "end": 139.07999999999998,
+      "en": "So that's why we're going to create a drive called T, and I'm going to give it one gig for demonstration purposes.",
+      "zh": "所以會建立 T 槽，示範用的大小設為 1 GB。"
+    },
+    {
+      "start": 139.07999999999998,
+      "end": 150.69,
+      "en": "Then the key thing is to in order for the temp database files to move from the C drive to the T drive, we must restart the server and I'll be showing you that.",
+      "zh": "重點是，把 tempdb 檔案從 C 槽移到 T 槽後，必須重新啟動伺服器，等一下會示範。"
+    },
+    {
+      "start": 151.23,
+      "end": 158.69,
+      "en": "Then one thing we can do in this version now one thing to note is, is I'm using SQL Server 2017.",
+      "zh": "這個版本還能做一件事；先提醒，我使用 SQL Server 2017。"
+    },
+    {
+      "start": 158.7,
+      "end": 160.35,
+      "en": "I could have used 16 also.",
+      "zh": "也可以用 2016。"
+    },
+    {
+      "start": 160.35,
+      "end": 167.34,
+      "en": "So one thing to important to note is that when we add more files based on what's called the CPU core",
+      "zh": "還有一點，依 CPU 核心數……"
+    },
+    {
+      "start": 167.34,
+      "end": 172.92000000000002,
+      "en": "count, this is only this option is only available from 2016 onwards.",
+      "zh": "新增檔案的這個選項，講師說是從 2016 才開始提供。"
+    },
+    {
+      "start": 172.92000000000002,
+      "end": 180.96,
+      "en": "So I highly recommend and I've been suggesting that you take the course SQL Administration 2016 new features so you can understand this.",
+      "zh": "所以我一直建議去學「SQL Administration 2016 New Features」，了解這些內容。"
+    },
+    {
+      "start": 180.96,
+      "end": 183.97,
+      "en": "This will not work on 2014 or below.",
+      "zh": "這裡說的選項不適用於 2014 或更舊版本。"
+    },
+    {
+      "start": 183.97,
+      "end": 187.96,
+      "en": "Then we're going to size the files appropriately and look at the order growth sizing.",
+      "zh": "接著適當設定檔案大小，並檢查自動成長的大小。"
+    },
+    {
+      "start": 187.96,
+      "end": 191.95,
+      "en": "And then I'm going to create a workload via script that will populate it.",
+      "zh": "再用指令碼建立工作負載，讓它產生資料。"
+    },
+    {
+      "start": 191.95,
+      "end": 200.17000000000002,
+      "en": "And we'll see that the amount of t drive being utilized and then we can adjust the temp database size based on that.",
+      "zh": "觀察 T 槽的使用量，再據此調整 tempdb 大小。"
+    },
+    {
+      "start": 200.17000000000002,
+      "end": 210.97,
+      "en": "So basically the whole purpose of this is to show you that the temp database, while we don't pay attention to it, can be a busy system database and it needs to be addressed.",
+      "zh": "重點是，tempdb 雖然不常受到注意，卻可能是很忙碌的系統資料庫，必須妥善處理。"
+    },
+    {
+      "start": 210.97,
+      "end": 214.03,
+      "en": "So let's go to our virtual environment.",
+      "zh": "切換到虛擬環境。"
+    },
+    {
+      "start": 214.15,
+      "end": 217.32999999999998,
+      "en": "And as you can see, I'm using SQL 2017.",
+      "zh": "可以看到，我使用 SQL Server 2017。"
+    },
+    {
+      "start": 217.36,
+      "end": 220.63,
+      "en": "So what are we going to be doing here as following?",
+      "zh": "接下來要做的是以下幾項。"
+    },
+    {
+      "start": 220.63,
+      "end": 225.25,
+      "en": "So improving temp database performance by some modifications below.",
+      "zh": "透過下列修改改善 tempdb 效能。"
+    },
+    {
+      "start": 225.25,
+      "end": 229.81,
+      "en": "So why do you need to adjust the temp database?",
+      "zh": "為什麼需要調整 tempdb？"
+    },
+    {
+      "start": 229.81,
+      "end": 236.82999999999998,
+      "en": "Well, reasons why temp database need to move from a one disk to another disk maybe of several reasons.",
+      "zh": "把 tempdb 從一個磁碟移到另一個磁碟，可能有幾種原因。"
+    },
+    {
+      "start": 236.82999999999998,
+      "end": 241.93,
+      "en": "And one is certain reason could be that the default C drive is running out of space.",
+      "zh": "其中一種，是預設的 C 槽快沒有空間了。"
+    },
+    {
+      "start": 241.96,
+      "end": 251.76,
+      "en": "Now, the other important thing is to take into consideration is that when you do that, make sure you place the temp database on a separate disk, which we're going to, and make sure that it's a fast i",
+      "zh": "另外，移動時要考慮把 tempdb 放到獨立磁碟，而且必須有快速的 I/O……"
+    },
+    {
+      "start": 251.77,
+      "end": 252.82,
+      "en": "o subsystem.",
+      "zh": "子系統。"
+    },
+    {
+      "start": 252.82,
+      "end": 254.44,
+      "en": "So ideally, you want the temp.",
+      "zh": "理想上，要把 tempdb……"
+    },
+    {
+      "start": 254.77,
+      "end": 259.54,
+      "en": "Temp database to be on a fastest drive in your environment.",
+      "zh": "放在環境中最快的磁碟上。"
+    },
+    {
+      "start": 259.57,
+      "end": 263.05,
+      "en": "Then we're going to create multiple data files on the temp database.",
+      "zh": "接著替 tempdb 建立多個資料檔。"
+    },
+    {
+      "start": 263.08,
+      "end": 274.65999999999997,
+      "en": "As I said, this is only on 2016 moving forward and then we're going to adjust the temp size and the order growth features in a prod because as you'll notice that the default are way, way too small.",
+      "zh": "講師再次說，這裡介紹的是 2016 之後版本的操作；也要調整正式環境的 tempdb 大小與自動成長設定，因為預設值非常小。"
+    },
+    {
+      "start": 274.65999999999997,
+      "end": 276.01,
+      "en": "And I'll show you how to do that.",
+      "zh": "等一下會示範。"
+    },
+    {
+      "start": 276.01,
+      "end": 285.52,
+      "en": "And then I'll give you a couple of scripts where you can monitor the temp database for usage and determine how large the temp database should be in your production environment.",
+      "zh": "我也會提供幾段監控 tempdb 使用量的指令碼，幫助判斷正式環境需要多大的 tempdb。"
+    },
+    {
+      "start": 285.85,
+      "end": 289,
+      "en": "So the first thing I want to do is here if I go left here.",
+      "zh": "首先，到左邊。"
+    },
+    {
+      "start": 289.49,
+      "end": 299.21,
+      "en": "Go to system databases and there's temp database if I right click it and go to properties and we can get a gooey view, of course.",
+      "zh": "展開 System Databases，找到 tempdb，按右鍵、Properties，就能透過圖形介面查看。"
+    },
+    {
+      "start": 299.21,
+      "end": 303.47,
+      "en": "So if I go to files and as you can see by default, it's usually eight each.",
+      "zh": "到 Files，可以看到預設通常每個是 8。"
+    },
+    {
+      "start": 303.47,
+      "end": 306.95,
+      "en": "So this is way, way too small and the auto growth is unlimited.",
+      "zh": "這非常小，而且自動成長的上限是 Unlimited。"
+    },
+    {
+      "start": 306.95,
+      "end": 308.15,
+      "en": "So we may have to adjust that.",
+      "zh": "可能需要調整。"
+    },
+    {
+      "start": 308.15,
+      "end": 313.19,
+      "en": "And note, we only have one data file and one log file at this moment.",
+      "zh": "注意，目前只有一個資料檔和一個記錄檔。"
+    },
+    {
+      "start": 313.19,
+      "end": 314.84,
+      "en": "So this is going to be way too little.",
+      "zh": "這樣可能太少。"
+    },
+    {
+      "start": 314.84,
+      "end": 316.36,
+      "en": "So we need to adjust this.",
+      "zh": "所以需要調整。"
+    },
+    {
+      "start": 316.37,
+      "end": 323.15,
+      "en": "Now, having said that, we can look at the current size and location, not only by the gooey but by this stored procedure.",
+      "zh": "不只能用圖形介面，也能用這個預存程序查看目前大小與位置。"
+    },
+    {
+      "start": 323.15,
+      "end": 327.29,
+      "en": "Call SP underscore help file using the temp database.",
+      "zh": "在 tempdb 中執行 sp_helpfile。"
+    },
+    {
+      "start": 327.32,
+      "end": 334.43,
+      "en": "So if I highlight this and execute it, we can actually not only get that, but we can get a tremendous amount of information.",
+      "zh": "選取並執行，不只能取得剛才的資訊，還有很多其他資訊。"
+    },
+    {
+      "start": 334.43,
+      "end": 341.48,
+      "en": "We've got the logical name, temp dev, temp log, we've got the ID one, two and then we've got the path.",
+      "zh": "有邏輯名稱 tempdev、templog，ID 為 1、2，以及檔案路徑。"
+    },
+    {
+      "start": 341.48,
+      "end": 345.2,
+      "en": "Now this is the actual path where I installed SQL Server.",
+      "zh": "這就是我安裝 SQL Server 時的實際路徑。"
+    },
+    {
+      "start": 345.2,
+      "end": 354,
+      "en": "So in a production environment this would be obviously a separate drive and then you can see the size as we spoke about and this is data and this is log.",
+      "zh": "正式環境中，這些檔案通常應放在獨立磁碟；還可以看到剛才說的大小，以及資料檔和記錄檔類型。"
+    },
+    {
+      "start": 354.57,
+      "end": 355.40999999999997,
+      "en": "So wonderful.",
+      "zh": "很好。"
+    },
+    {
+      "start": 355.40999999999997,
+      "end": 359.58,
+      "en": "Now if I go over here, now remember I'm on the virtual environment.",
+      "zh": "到這裡，記得我現在是在虛擬環境。"
+    },
+    {
+      "start": 359.58,
+      "end": 362.22,
+      "en": "So if I go here and I click on see.",
+      "zh": "點選 C 槽。"
+    },
+    {
+      "start": 362.81,
+      "end": 364.55,
+      "en": "Program files.",
+      "zh": "Program Files。"
+    },
+    {
+      "start": 364.88,
+      "end": 367.37,
+      "en": "SQL Server Server.",
+      "zh": "Microsoft SQL Server。"
+    },
+    {
+      "start": 367.64,
+      "end": 369.92,
+      "en": "MySQL and Data.",
+      "zh": "MSSQL，再到 DATA。"
+    },
+    {
+      "start": 369.95,
+      "end": 374.96,
+      "en": "This is where the temp database and the temp file reside, and that's the path.",
+      "zh": "這就是 tempdb 檔案所在的位置，也是它的路徑。"
+    },
+    {
+      "start": 374.96,
+      "end": 376.52,
+      "en": "So I'm going to close that right now.",
+      "zh": "先把這個視窗關掉。"
+    },
+    {
+      "start": 376.76,
+      "end": 379.85,
+      "en": "Now in order for me to.",
+      "zh": "接下來，為了……"
+    },
+    {
+      "start": 380.24,
+      "end": 386.87,
+      "en": "So we've determined that the appropriate size in the C drive is not appropriate for a temp database.",
+      "zh": "我們已經知道，目前 C 槽的大小與配置不適合 tempdb。"
+    },
+    {
+      "start": 386.87,
+      "end": 388.26,
+      "en": "So we want to move it.",
+      "zh": "所以想把它移走。"
+    },
+    {
+      "start": 388.28,
+      "end": 390.12,
+      "en": "So where do we want it move it to?",
+      "zh": "要移到哪裡呢？"
+    },
+    {
+      "start": 390.14,
+      "end": 395.48,
+      "en": "Well, obviously, in a production environment, you would talk to your administrators and determine",
+      "zh": "正式環境中，當然要和系統管理員討論……"
+    },
+    {
+      "start": 395.48,
+      "end": 403.15999999999997,
+      "en": "the best configuration and best drive, the fastest drive that he has, and he would provide you with the path.",
+      "zh": "最佳配置，以及可用的最快磁碟，請他提供路徑。"
+    },
+    {
+      "start": 403.15999999999997,
+      "end": 406.18,
+      "en": "So what we want to do is move these two to a different path.",
+      "zh": "我們要把這兩個檔案移到不同的路徑。"
+    },
+    {
+      "start": 406.19,
+      "end": 407.12,
+      "en": "In my case.",
+      "zh": "以我的情況來說，"
+    },
+    {
+      "start": 407.12,
+      "end": 417.53,
+      "en": "Now, obviously, since this is a virtual environment, I've created a file, created a temp drive called D, and in that I've placed a folder called New.",
+      "zh": "因為是虛擬環境，我建立了一個暫存磁碟機，這句口述叫 D，裡面有一個名為 New 的資料夾。"
+    },
+    {
+      "start": 417.68,
+      "end": 419.42,
+      "en": "And as you can see, there's nothing in it.",
+      "zh": "可以看到，目前是空的。"
+    },
+    {
+      "start": 419.42,
+      "end": 425.37,
+      "en": "So this is the path where I'm going to move it from C to T, because this is a gig.",
+      "zh": "接下來要從 C 槽移到這個 T 槽路徑；這個磁碟大小是 1 GB。"
+    },
+    {
+      "start": 425.37,
+      "end": 432.57,
+      "en": "If I right click this and go to properties, you can see that it's a gig in size and which I've just created.",
+      "zh": "按右鍵、Properties，可以確認剛建立的磁碟是 1 GB。"
+    },
+    {
+      "start": 432.57,
+      "end": 442.8,
+      "en": "And obviously this is just for demonstration purposes, but you're going to try to determine what size you want of your fast hard drive, depending on your usage of your temp database.",
+      "zh": "這只是示範，實際上要依 tempdb 使用量，決定快速磁碟需要多大。"
+    },
+    {
+      "start": 442.83,
+      "end": 448.35,
+      "en": "Obviously in an extremely busy server, this can go into hundreds of gigabytes, if not more.",
+      "zh": "如果伺服器非常忙碌，可能需要幾百 GB，甚至更多。"
+    },
+    {
+      "start": 448.41,
+      "end": 449.61,
+      "en": "For our purposes, we're good.",
+      "zh": "這次示範的大小就夠了。"
+    },
+    {
+      "start": 449.61,
+      "end": 453.65999999999997,
+      "en": "And I'm going to show you next step now how to quickly create that in our environment.",
+      "zh": "接下來示範如何在這個環境快速建立磁碟。"
+    },
+    {
+      "start": 453.65999999999997,
+      "end": 456,
+      "en": "So how do I create the T environment?",
+      "zh": "如何建立 T 槽？"
+    },
+    {
+      "start": 456,
+      "end": 460.95,
+      "en": "So what I did is go to your server manager and here are the actual instructions.",
+      "zh": "先到 Server Manager，這裡列出了實際操作步驟。"
+    },
+    {
+      "start": 460.95,
+      "end": 464.88,
+      "en": "So we're going to create another drive for temp database demo.",
+      "zh": "我們要為 tempdb 示範新增一個磁碟機。"
+    },
+    {
+      "start": 464.88,
+      "end": 473.22,
+      "en": "So we're going to go to the server manager, go to tools, computer manager, more actions create hard drive and then size one gig.",
+      "zh": "到 Server Manager、Tools、Computer Management，再到 More Actions 建立虛擬硬碟，大小設為 1 GB。"
+    },
+    {
+      "start": 473.22,
+      "end": 477.3,
+      "en": "So I'm going to go to server manager tools.",
+      "zh": "先到 Server Manager 的 Tools。"
+    },
+    {
+      "start": 478.14,
+      "end": 479.31,
+      "en": "Computer manager.",
+      "zh": "Computer Management。"
+    },
+    {
+      "start": 481.33,
+      "end": 484,
+      "en": "And this will give us the disk management option.",
+      "zh": "這裡可以找到 Disk Management。"
+    },
+    {
+      "start": 485.03,
+      "end": 486.62,
+      "en": "It'll just take a second to pop up.",
+      "zh": "等一下，視窗就會出現。"
+    },
+    {
+      "start": 486.99,
+      "end": 487.11,
+      "en": "See?",
+      "zh": "看。"
+    },
+    {
+      "start": 487.13,
+      "end": 487.85,
+      "en": "It's already popped.",
+      "zh": "已經出現了。"
+    },
+    {
+      "start": 487.88,
+      "end": 488.63,
+      "en": "There it is.",
+      "zh": "就在這裡。"
+    },
+    {
+      "start": 488.9,
+      "end": 489.86,
+      "en": "I've already done it before.",
+      "zh": "之前已經做過一次。"
+    },
+    {
+      "start": 489.86,
+      "end": 496.52,
+      "en": "And then here, as you can see, I've already created a temp one one gig, so I'm going to recreate it just to show you how to do it.",
+      "zh": "可以看到，我已經建立了一個 1 GB 的暫存磁碟，現在再建一個，示範給大家看。"
+    },
+    {
+      "start": 496.52,
+      "end": 498.26,
+      "en": "So just imagine this does not exist.",
+      "zh": "先假設原本這個不存在。"
+    },
+    {
+      "start": 498.26,
+      "end": 500.48,
+      "en": "So what are you going to do is go to more actions.",
+      "zh": "到 More Actions。"
+    },
+    {
+      "start": 501.46,
+      "end": 502.66,
+      "en": "Create hard drive.",
+      "zh": "選 Create VHD。"
+    },
+    {
+      "start": 504.19,
+      "end": 504.79,
+      "en": "Brows.",
+      "zh": "Browse。"
+    },
+    {
+      "start": 504.79,
+      "end": 505.9,
+      "en": "Where do we want to put it to?",
+      "zh": "要放到哪裡？"
+    },
+    {
+      "start": 505.9,
+      "end": 507.7,
+      "en": "This is the virtual environment.",
+      "zh": "這是虛擬環境中的位置。"
+    },
+    {
+      "start": 507.7,
+      "end": 509.02,
+      "en": "So I'm going to I've already put it there.",
+      "zh": "我已經把前一個放在這裡。"
+    },
+    {
+      "start": 509.02,
+      "end": 514.15,
+      "en": "I'm just going to call this to so you can call it whatever you want, so I'm going to save it.",
+      "zh": "新的就叫 2，你可以自行命名，然後儲存。"
+    },
+    {
+      "start": 514.84,
+      "end": 516.43,
+      "en": "And what is the size do I want?",
+      "zh": "想要多大的容量？"
+    },
+    {
+      "start": 516.46,
+      "end": 519.1,
+      "en": "Now what I want you to do is select.",
+      "zh": "接著請選擇……"
+    },
+    {
+      "start": 519.82,
+      "end": 522.2,
+      "en": "Gig and select one.",
+      "zh": "GB，填入 1。"
+    },
+    {
+      "start": 522.22,
+      "end": 533.44,
+      "en": "Now, obviously this for demonstration purposes, this is fine, but for our purposes, because I don't want to even waste time creating a drive for a gig, I'm just going to put one megabyte in there or",
+      "zh": "示範用 1 GB 就可以；不過為了不用花時間真的建立 1 GB，我這次暫時輸入 1 MB……"
+    },
+    {
+      "start": 533.44,
+      "end": 535,
+      "en": "actually 100MB.",
+      "zh": "更正，100 MB。"
+    },
+    {
+      "start": 535,
+      "end": 536.18,
+      "en": "Then I'll delete it.",
+      "zh": "之後會把它刪掉。"
+    },
+    {
+      "start": 536.2,
+      "end": 537.09,
+      "en": "So go.",
+      "zh": "再按……"
+    },
+    {
+      "start": 537.1,
+      "end": 537.85,
+      "en": "Okay.",
+      "zh": "OK。"
+    },
+    {
+      "start": 539.25,
+      "end": 542.57,
+      "en": "As soon as you do that, I'll just take a few seconds, as you can see, to creating it.",
+      "zh": "按下後，等幾秒鐘就會建立完成。"
+    },
+    {
+      "start": 542.57,
+      "end": 546.23,
+      "en": "And there is then the next thing I want you to do is right click it.",
+      "zh": "它出現了，接著按右鍵。"
+    },
+    {
+      "start": 547.02,
+      "end": 548.4,
+      "en": "Initialize disk.",
+      "zh": "Initialize Disk。"
+    },
+    {
+      "start": 550,
+      "end": 550.3,
+      "en": "Go.",
+      "zh": "按……"
+    },
+    {
+      "start": 550.3,
+      "end": 550.99,
+      "en": "Okay.",
+      "zh": "OK。"
+    },
+    {
+      "start": 552.83,
+      "end": 554.51,
+      "en": "And then right click.",
+      "zh": "再按右鍵。"
+    },
+    {
+      "start": 555.38,
+      "end": 561.05,
+      "en": "New simple volume and this pop up will appear go next.",
+      "zh": "選 New Simple Volume，出現精靈後按 Next。"
+    },
+    {
+      "start": 562.18,
+      "end": 563.26,
+      "en": "Go next.",
+      "zh": "再按 Next。"
+    },
+    {
+      "start": 564.68,
+      "end": 569.72,
+      "en": "Now, here, what I want you to do is assign the letter T as I have here.",
+      "zh": "這裡要指定磁碟機代號 T，就像我先前做的。"
+    },
+    {
+      "start": 569.75,
+      "end": 573.36,
+      "en": "I only chose 100 for demonstration purposes.",
+      "zh": "我這次只是示範，所以只選了 100 MB。"
+    },
+    {
+      "start": 573.38,
+      "end": 577.28,
+      "en": "I want you to recreate this, so make sure you select T here.",
+      "zh": "請你重做時，在這裡選 T。"
+    },
+    {
+      "start": 577.58,
+      "end": 579.29,
+      "en": "As I said, I've already used it.",
+      "zh": "前面說過，我已經使用 T 了。"
+    },
+    {
+      "start": 579.29,
+      "end": 584.12,
+      "en": "But you will select one gig and a T for our demonstration purposes.",
+      "zh": "不過各位練習時，請使用 1 GB 和 T 這個代號。"
+    },
+    {
+      "start": 584.12,
+      "end": 591.59,
+      "en": "I'll just go w so I want you to emulate this and go next Here you can see the allocation size, the default size.",
+      "zh": "我就先選 W；你照前面的設定做，再按 Next，這裡可以看到預設的配置單位大小。"
+    },
+    {
+      "start": 591.59,
+      "end": 596.06,
+      "en": "We can just go to 512 and go next and then finish.",
+      "zh": "這裡可以選 512，再按 Next、Finish。"
+    },
+    {
+      "start": 597.42,
+      "end": 599.04,
+      "en": "And it'll just take a split second.",
+      "zh": "只需要一下子。"
+    },
+    {
+      "start": 599.04,
+      "end": 599.67,
+      "en": "And this will be.",
+      "zh": "這樣就會……"
+    }
+  ]
+}

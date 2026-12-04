@@ -1,0 +1,781 @@
+{
+  "courseId": "1148688",
+  "lectureId": "14013962",
+  "title": "Composite Proxy: SoA/AoS",
+  "section": 13,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "b492ab351b33e844c69143a88536b0db363ee86e9d3da016a67ed64f74134877",
+  "cues": [
+    {
+      "start": 2.56,
+      "end": 6.34,
+      "en": "Now you're probably thinking I'm just pulling things out of thin air.",
+      "zh": "你可能以為，我只是在憑空亂編。"
+    },
+    {
+      "start": 6.34,
+      "end": 12.13,
+      "en": "But there is a combination of the proxy and composite design patterns that I want to show you.",
+      "zh": "但我想展示一種代理與組合設計模式的結合。"
+    },
+    {
+      "start": 12.13,
+      "end": 19.87,
+      "en": "And this is a composite proxy which allows you to implement a pattern or a construct which is quite",
+      "zh": "這就是組合代理，讓你能實作一種經常"
+    },
+    {
+      "start": 19.9,
+      "end": 24.64,
+      "en": "often called an array of structures, structures of array paradox.",
+      "zh": "被稱為結構陣列與陣列結構二重性的模式或結構。"
+    },
+    {
+      "start": 24.64,
+      "end": 28.54,
+      "en": "So let me first of all explain why this exists.",
+      "zh": "先解釋為什麼會有這件事。"
+    },
+    {
+      "start": 28.54,
+      "end": 38.11,
+      "en": "And it's particularly something that's present in game development, but it will also be relevant to anyone who is processing any kind of large volumes of structured data.",
+      "zh": "它尤其常出現在遊戲開發，但對任何處理大量結構化資料的人，也都有關係。"
+    },
+    {
+      "start": 38.11,
+      "end": 40.9,
+      "en": "So let's consider the game development example.",
+      "zh": "先看遊戲開發的例子。"
+    },
+    {
+      "start": 40.9,
+      "end": 47.14,
+      "en": "Let's suppose you have a game and a game has a large number of creatures which participate in the game.",
+      "zh": "假設有個遊戲，大量生物參與其中。"
+    },
+    {
+      "start": 47.14,
+      "end": 53.23,
+      "en": "So each creature might have certain traits, like for example, they might have an age.",
+      "zh": "每個生物可能有某些特性，例如年齡。"
+    },
+    {
+      "start": 53.92,
+      "end": 60.01,
+      "en": "So I would have that as a byte and they might also have some sort of position on the game map.",
+      "zh": "我用 byte 儲存，它們也可能有在遊戲地圖上的位置。"
+    },
+    {
+      "start": 60.01,
+      "end": 65.94,
+      "en": "So they might have a X and Y coordinates, for example, and maybe they have something else.",
+      "zh": "例如 x、y 座標，也許還有其他內容。"
+    },
+    {
+      "start": 65.95,
+      "end": 74.32,
+      "en": "Now, this data structure, this class, as you can see, I'm using a byte here, so that would be a single byte and this would be typically four bytes.",
+      "zh": "這個資料結構、這個類別，你看，這裡用 byte，所以是一個位元組，而這個通常是四個位元組。"
+    },
+    {
+      "start": 74.59,
+      "end": 77.41,
+      "en": "It's somewhat uneven structure.",
+      "zh": "結構有點不整齊。"
+    },
+    {
+      "start": 77.41,
+      "end": 80.47,
+      "en": "We don't really know exactly how it's going to be stored.",
+      "zh": "不太知道實際會如何儲存。"
+    },
+    {
+      "start": 80.47,
+      "end": 87.67,
+      "en": "Maybe what comes after the byte will be padded so that it fits into the word size of the CPU.",
+      "zh": "也許 byte 後面的內容會加入填補，配合 CPU 的字組大小。"
+    },
+    {
+      "start": 87.7,
+      "end": 88.33,
+      "en": "Who knows?",
+      "zh": "誰知道？"
+    },
+    {
+      "start": 88.33,
+      "end": 89.5,
+      "en": "So we have this creature.",
+      "zh": "所以有這個 Creature。"
+    },
+    {
+      "start": 89.5,
+      "end": 93.67,
+      "en": "Let's suppose that we have, let's say 100 creatures participating in the game.",
+      "zh": "假設遊戲有 100 個生物。"
+    },
+    {
+      "start": 93.97,
+      "end": 95.78999999999999,
+      "en": "So you might do something like the following.",
+      "zh": "可能這樣做。"
+    },
+    {
+      "start": 95.8,
+      "end": 101.25999999999999,
+      "en": "You might have an array of creatures equals new creature 100.",
+      "zh": "建立生物陣列，等於 new Creature[100]。"
+    },
+    {
+      "start": 101.28999999999999,
+      "end": 104.05,
+      "en": "Now obviously you would initialize each of the creatures.",
+      "zh": "顯然，會初始化每個生物。"
+    },
+    {
+      "start": 104.05,
+      "end": 105.78999999999999,
+      "en": "I'm going to sort of skip that part.",
+      "zh": "這部分先跳過。"
+    },
+    {
+      "start": 105.78999999999999,
+      "end": 112.6,
+      "en": "But then what you might want to do is you might want to take, for example, every single creature and increase their x coordinate.",
+      "zh": "接著可能想把每個生物的 x 座標遞增。"
+    },
+    {
+      "start": 112.6,
+      "end": 115.78,
+      "en": "So move them all to the right by one cell or whatever.",
+      "zh": "也就是全部向右移一格，或類似操作。"
+    },
+    {
+      "start": 115.78,
+      "end": 124.04,
+      "en": "So you would write something like the following for each var C in creatures and you would say C dot x plus plus.",
+      "zh": "所以 foreach (var c in creatures)，再寫 c.X++。"
+    },
+    {
+      "start": 124.07,
+      "end": 126.32,
+      "en": "This code looks very innocent.",
+      "zh": "這段程式碼看起來很無害。"
+    },
+    {
+      "start": 126.32,
+      "end": 127.37,
+      "en": "It looks very well.",
+      "zh": "看起來很好。"
+    },
+    {
+      "start": 127.37,
+      "end": 128.54,
+      "en": "It's correct code.",
+      "zh": "它是正確程式碼。"
+    },
+    {
+      "start": 128.54,
+      "end": 129.8,
+      "en": "It will in fact work.",
+      "zh": "確實能運作。"
+    },
+    {
+      "start": 129.8,
+      "end": 133.73,
+      "en": "But the problem with this is that this approach is not memory efficient.",
+      "zh": "但問題是，這種方式的記憶體處理效率不好。"
+    },
+    {
+      "start": 133.73,
+      "end": 138.89,
+      "en": "Modern CPUs really like data to be sort of next to one another.",
+      "zh": "現代 CPU 很喜歡資料彼此相鄰。"
+    },
+    {
+      "start": 138.89,
+      "end": 146.42000000000002,
+      "en": "They really like data to be in a predictable sequence so that you know how many bytes to move from one location to another.",
+      "zh": "喜歡資料以可預測的順序排列，能知道從一個位置移到另一個，要前進多少位元組。"
+    },
+    {
+      "start": 146.42000000000002,
+      "end": 156.68,
+      "en": "Now obviously in this particular case, the compiler and the CPU, they will collectively figure out how to access the x coordinate of each of the creatures.",
+      "zh": "顯然在這個情況下，編譯器和 CPU 會一起決定如何存取每個生物的 x 座標。"
+    },
+    {
+      "start": 156.68,
+      "end": 161.66,
+      "en": "But if you think about the memory layout, if you think about the way these creatures are laid out without",
+      "zh": "但想想記憶體配置，想想這些生物的排列方式，先不管"
+    },
+    {
+      "start": 161.66,
+      "end": 169.46,
+      "en": "all the net trappings and so on, so you have the layout is like this, you have age x, Y, and then",
+      "zh": ".NET 的各種額外內容：排列是 age、x、y，接著"
+    },
+    {
+      "start": 169.46,
+      "end": 174.32,
+      "en": "the other creature age x, y, and then age x, Y.",
+      "zh": "另一個生物的 age、x、y，再來 age、x、y。"
+    },
+    {
+      "start": 174.35,
+      "end": 182.81,
+      "en": "So essentially when it comes to actually changing the x coordinate, it has to go here and then it has to jump to here and then it has to jump to here.",
+      "zh": "因此真正修改 x 座標時，先到這裡，再跳到這裡，再跳到這裡。"
+    },
+    {
+      "start": 182.81,
+      "end": 183.65,
+      "en": "Well, guess what?",
+      "zh": "但你猜怎麼樣？"
+    },
+    {
+      "start": 183.65,
+      "end": 190.04,
+      "en": "The CPU would be much more efficient if you were to change the way things are laid out so that first",
+      "zh": "如果修改配置，讓"
+    },
+    {
+      "start": 190.04,
+      "end": 198.71,
+      "en": "of all, you have an array with all the age values and then you have an array with all the X values, and then you have an array with all the Y values.",
+      "zh": "所有 age 值放在一個陣列，所有 x 值放另一個，再把所有 y 值放另一個，CPU 會更有效率。"
+    },
+    {
+      "start": 198.71,
+      "end": 203.48,
+      "en": "Because then if you were to change all the X's, you would just go through this part of the array.",
+      "zh": "因為修改全部 x 時，只要走訪這個陣列部分。"
+    },
+    {
+      "start": 203.48,
+      "end": 210.02,
+      "en": "You would go nicely from one cell to another and it would be much faster in on a modern CPU.",
+      "zh": "能順順地從一格到下一格，在現代 CPU 上快得多。"
+    },
+    {
+      "start": 210.02,
+      "end": 212.21,
+      "en": "So the question is how can we actually implement this?",
+      "zh": "問題是，如何實作？"
+    },
+    {
+      "start": 212.21,
+      "end": 222.26,
+      "en": "How can we get this to perform better on modern hardware without really changing anything in terms of, you know, fundamentally reworking the creature class?",
+      "zh": "如何讓現代硬體執行得更快，又不真正從根本重做 Creature 類別？"
+    },
+    {
+      "start": 222.26,
+      "end": 229.28,
+      "en": "Well, the only way you can do this is if you actually implement what I would call a composite proxy,",
+      "zh": "唯一方式，是實作我所謂的組合代理，"
+    },
+    {
+      "start": 229.28,
+      "end": 240.53,
+      "en": "or you would, in other words, implement a collection of creatures where the internal storage is completely different, but the API is more or less the same because the only kind of API that we really want in",
+      "zh": "換句話說，建立生物集合，內部儲存完全不同，但 API 大致相同，因為這裡真正需要的 API，"
+    },
+    {
+      "start": 240.53,
+      "end": 243.26,
+      "en": "this case is we want to be able to enumerate something.",
+      "zh": "只不過是能列舉某個東西。"
+    },
+    {
+      "start": 243.26,
+      "end": 251,
+      "en": "So we want something that's enumerable and that stores the creature data but stores it in a very kind of bunched up order.",
+      "zh": "所以需要可列舉、能儲存生物資料的東西，但把資料集中排列。"
+    },
+    {
+      "start": 251,
+      "end": 254.96,
+      "en": "So first of all, you have all the ages, then you have all the X's, then you have all the Y's.",
+      "zh": "首先是所有年齡，再來所有 x，然後所有 y。"
+    },
+    {
+      "start": 254.96,
+      "end": 257.03,
+      "en": "So let's try to build such a class.",
+      "zh": "試著建立這種特殊類別。"
+    },
+    {
+      "start": 257.03,
+      "end": 260.39,
+      "en": "So you would have a class called Creatures.",
+      "zh": "所以有個叫 Creatures 的類別。"
+    },
+    {
+      "start": 260.69,
+      "end": 267.17,
+      "en": "So in the class you would have the size, so you would specify how many elements there are.",
+      "zh": "類別裡有 size，指定有多少元素。"
+    },
+    {
+      "start": 267.17,
+      "end": 271.85,
+      "en": "So I would have private read only int size like this.",
+      "zh": "所以 private readonly int size，像這樣。"
+    },
+    {
+      "start": 271.85,
+      "end": 278.99,
+      "en": "And this is something you would actually provide in the constructor, but in addition you would actually store the age as the X's and the Y's.",
+      "zh": "這會透過建構函式提供，但此外，還要真正儲存 ages、xs 和 ys。"
+    },
+    {
+      "start": 278.99,
+      "end": 282.40999999999997,
+      "en": "And once again, we can use arrays to store all of this data.",
+      "zh": "同樣能用陣列儲存所有資料。"
+    },
+    {
+      "start": 282.40999999999997,
+      "end": 291.62,
+      "en": "So here I can have private byte array for age and I can have a private integer arrays for X and Y.",
+      "zh": "這裡可以有 private byte 陣列 age，以及 private int 陣列 x、y。"
+    },
+    {
+      "start": 291.62,
+      "end": 299.72,
+      "en": "And then what I can do is I can initialize it here in the constructor so I can say that age is going to be a new byte array with a particular size.",
+      "zh": "接著在建構函式初始化，例如 age = new byte[size]。"
+    },
+    {
+      "start": 299.72,
+      "end": 302.06,
+      "en": "And the same goes for the X's and the Y's.",
+      "zh": "x、y 也一樣。"
+    },
+    {
+      "start": 302.68,
+      "end": 309.88,
+      "en": "So x equals new int array of size and let's just duplicate this and do the same for Y.",
+      "zh": "x = new int[size]，複製一份，y 也一樣。"
+    },
+    {
+      "start": 309.91,
+      "end": 312.01,
+      "en": "So this is how you would allocate the data.",
+      "zh": "這就是配置資料的方式。"
+    },
+    {
+      "start": 312.01,
+      "end": 321.61,
+      "en": "And now you notice that the data is nicely aligned, so to speak, in the sense that first of all, you have all the ages and then you have all the Xs and then you have all the Y's.",
+      "zh": "現在可以注意到，資料排列很整齊，先是全部 age，再是全部 x，再是全部 y。"
+    },
+    {
+      "start": 321.61,
+      "end": 331.02,
+      "en": "But the question is how can we actually access any element of this array and actually get an API which looks like a creature.",
+      "zh": "但問題是，如何存取陣列任意元素，並取得看起來像 Creature 的 API？"
+    },
+    {
+      "start": 331.03,
+      "end": 334.51,
+      "en": "Now I'm not even going to bother extracting the interface from creature.",
+      "zh": "我甚至不打算從 Creature 擷取介面。"
+    },
+    {
+      "start": 334.51,
+      "end": 339.82,
+      "en": "I'm just going to give you an identical interface, which is what the proxy pattern is all about.",
+      "zh": "只提供相同介面，這就是代理模式的核心。"
+    },
+    {
+      "start": 339.82,
+      "end": 346.36,
+      "en": "So you would have something like a creature proxy, a creature proxy.",
+      "zh": "所以有個 CreatureProxy，CreatureProxy。"
+    },
+    {
+      "start": 347.59000000000003,
+      "end": 356.02,
+      "en": "Now notice I'm using a struct here because it's not actually going to store any any significant values.",
+      "zh": "注意，我用 struct，因為它不會真正儲存什麼大量值。"
+    },
+    {
+      "start": 356.02,
+      "end": 363.86,
+      "en": "The only thing that we need to store is the index of the creature to access and a reference to the overall set of creatures.",
+      "zh": "唯一需要儲存的，是要存取生物的索引，以及對整個 Creatures 集合的參考。"
+    },
+    {
+      "start": 363.86,
+      "end": 365.6,
+      "en": "So let me show you how this will work.",
+      "zh": "來看看如何運作。"
+    },
+    {
+      "start": 365.6,
+      "end": 368.24,
+      "en": "We're going to start by building a constructor.",
+      "zh": "先建立建構函式。"
+    },
+    {
+      "start": 368.24,
+      "end": 370.15,
+      "en": "So the constructor is going to take two things.",
+      "zh": "建構函式接受兩樣東西。"
+    },
+    {
+      "start": 370.16,
+      "end": 379.01,
+      "en": "It's going to take a reference to all the creatures, and then it's going to take a reference to the index of the creature we're actually interested in.",
+      "zh": "接受指向所有生物的參考，以及我們真正關心生物的索引。"
+    },
+    {
+      "start": 379.01,
+      "end": 384.05,
+      "en": "And so what I'm going to do is I'm actually going to have fields for both of these.",
+      "zh": "接著替兩者都建立欄位。"
+    },
+    {
+      "start": 384.05,
+      "end": 388.16,
+      "en": "So let's initialize creatures, let's initialize the index as well.",
+      "zh": "初始化 creatures，也初始化 index。"
+    },
+    {
+      "start": 388.16,
+      "end": 399.86,
+      "en": "And then what we really want to be able to do is to give out a reference which actually refers to an age of a particular creature or their X or Y coordinates.",
+      "zh": "真正想做的，是提供參考，指向特定生物的 age，或 x、y 座標。"
+    },
+    {
+      "start": 399.86,
+      "end": 401.39,
+      "en": "Here is the interesting thing.",
+      "zh": "有趣的地方來了。"
+    },
+    {
+      "start": 401.39,
+      "end": 402.65,
+      "en": "Here is how you would define it.",
+      "zh": "定義方式如下。"
+    },
+    {
+      "start": 402.65,
+      "end": 413.99,
+      "en": "You would say public ref byte age and here you return ref creatures dot age at a particular index.",
+      "zh": "寫 public ref byte Age，在這裡 return ref creatures.age[index]。"
+    },
+    {
+      "start": 414.29,
+      "end": 415.61,
+      "en": "So what's going on here?",
+      "zh": "這裡發生什麼？"
+    },
+    {
+      "start": 415.61,
+      "end": 423.23,
+      "en": "Well, whenever somebody accesses this proxy, they can start working with things like age as well as the X and Y coordinates as well.",
+      "zh": "每當有人存取代理，就能操作 Age，以及 X、Y 座標。"
+    },
+    {
+      "start": 423.23,
+      "end": 426.29,
+      "en": "Let me actually just drop these down here below.",
+      "zh": "我把這些放到下面。"
+    },
+    {
+      "start": 426.29,
+      "end": 436.13,
+      "en": "So you have the age, the X and the Y, But all these really are is they are references into the arrays that we've defined up here.",
+      "zh": "有 Age、X、Y，但實際上都只是參考，指向上面定義的陣列。"
+    },
+    {
+      "start": 436.13,
+      "end": 437.27,
+      "en": "So they're not real.",
+      "zh": "所以它們不是真正的，"
+    },
+    {
+      "start": 437.27,
+      "end": 440.54,
+      "en": "They're not just ordinary fields of this particular struct.",
+      "zh": "不是這個 struct 的普通欄位。"
+    },
+    {
+      "start": 440.54,
+      "end": 444.23,
+      "en": "Instead, this struct is just a placeholder.",
+      "zh": "這個 struct 只是個佔位者。"
+    },
+    {
+      "start": 444.23,
+      "end": 448.4,
+      "en": "It's just something that allows you to access the particular element.",
+      "zh": "只是讓你能存取特定元素。"
+    },
+    {
+      "start": 448.4,
+      "end": 451.58,
+      "en": "All that's changeable in the struct is the index.",
+      "zh": "struct 中可變的是 index。"
+    },
+    {
+      "start": 451.58,
+      "end": 455.45,
+      "en": "So the index tells you where exactly you are looking into.",
+      "zh": "index 告訴你，真正查看哪個位置。"
+    },
+    {
+      "start": 455.78,
+      "end": 463.31,
+      "en": "Now, theoretically you could expose the index as public so that people could modify it, but I'm just going to keep it here as private.",
+      "zh": "理論上可以把 index 公開，讓大家修改，但我會保持 private。"
+    },
+    {
+      "start": 463.31,
+      "end": 469.58,
+      "en": "So another question is, well, how can we how can we have a for each on creatures?",
+      "zh": "另一個問題是，如何對 Creatures 使用 foreach？"
+    },
+    {
+      "start": 469.73,
+      "end": 471.68,
+      "en": "That's not exactly difficult.",
+      "zh": "並不困難。"
+    },
+    {
+      "start": 471.68,
+      "end": 474.89,
+      "en": "We don't even need to explicitly implement getenumerator.",
+      "zh": "甚至不必明確實作 GetEnumerator 介面成員。"
+    },
+    {
+      "start": 474.89,
+      "end": 476.21,
+      "en": "We just need to write it.",
+      "zh": "只要把方法寫出來。"
+    },
+    {
+      "start": 476.24,
+      "end": 479.6,
+      "en": "What I mean is we don't need to implement enumerable or anything.",
+      "zh": "意思是，不需要實作 IEnumerable 等介面。"
+    },
+    {
+      "start": 479.6,
+      "end": 482.33,
+      "en": "I can just say public I enumerator.",
+      "zh": "直接提供 public IEnumerator，"
+    },
+    {
+      "start": 483.48,
+      "end": 484.77,
+      "en": "Creature proxy.",
+      "zh": "CreatureProxy。"
+    },
+    {
+      "start": 484.8,
+      "end": 490.38,
+      "en": "So here, notice I'm going to be giving out these proxies as opposed to actual creatures.",
+      "zh": "注意，要交出去的是代理，不是真正的 Creature。"
+    },
+    {
+      "start": 490.38,
+      "end": 494.25,
+      "en": "And so I enumerated creature proxy getenumerator.",
+      "zh": "所以 IEnumerator<CreatureProxy> GetEnumerator。"
+    },
+    {
+      "start": 495.66,
+      "end": 495.98,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 495.99,
+      "end": 497.04,
+      "en": "And here is what we do.",
+      "zh": "這裡這樣做。"
+    },
+    {
+      "start": 497.04,
+      "end": 502.77,
+      "en": "So for every single position from zero to size, we return a new creature proxy.",
+      "zh": "對從 0 到 size 的每個位置，回傳新的 CreatureProxy。"
+    },
+    {
+      "start": 502.77,
+      "end": 509.91,
+      "en": "So here I'm going to say for int paws equals zero paws less than size plus plus paws.",
+      "zh": "所以 for (int pos = 0; pos < size; ++pos)。"
+    },
+    {
+      "start": 509.91,
+      "end": 513,
+      "en": "What we're going to do is we're going to return or yield.",
+      "zh": "接著 return，或 yield，"
+    },
+    {
+      "start": 513,
+      "end": 523.44,
+      "en": "Return rather yield return a new creature proxy where this gets passed into the actual proxy and the",
+      "zh": "應該是 yield return new CreatureProxy，把 this 傳入真正的代理，"
+    },
+    {
+      "start": 523.44,
+      "end": 524.85,
+      "en": "index is paws.",
+      "zh": "索引是 pos。"
+    },
+    {
+      "start": 525.6,
+      "end": 526.14,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 526.14,
+      "end": 534.12,
+      "en": "So what what we can do with this setup is we can use almost the same API as up here, but get all the performance benefits.",
+      "zh": "這樣就能使用與上面幾乎相同的 API，但得到所有效能好處。"
+    },
+    {
+      "start": 534.12,
+      "end": 543.46,
+      "en": "So essentially you'll say something like var creatures too, and instead of using an array you would say new creatures passing in the value 100.",
+      "zh": "基本上，寫 var creatures2，不再用陣列，而是 new Creatures，傳入 100。"
+    },
+    {
+      "start": 543.46,
+      "end": 545.83,
+      "en": "So here you would create 100 creatures.",
+      "zh": "這裡就建立 100 個生物。"
+    },
+    {
+      "start": 545.83,
+      "end": 555.7,
+      "en": "And obviously if you look at the actual constructor here for creatures, we are automatically allocating all the memory that those creatures actually require.",
+      "zh": "看 Creatures 的實際建構函式，就知道會自動配置所有生物需要的記憶體。"
+    },
+    {
+      "start": 555.7,
+      "end": 564.85,
+      "en": "So there is no need to then go through every single one of them and call a constructor on it like we would here, because this is just a placeholder for 100 nulls basically.",
+      "zh": "不必再遍歷每個生物，像這裡一樣呼叫建構函式，因為原本的陣列基本上只是 100 個 null 的佔位空間。"
+    },
+    {
+      "start": 564.85,
+      "end": 576.22,
+      "en": "So here, once you have creatures too, you can say for each var in creatures two and here you would say C dot x plus plus.",
+      "zh": "現在有了 creatures2，就能 foreach 遍歷，再寫 c.X++。"
+    },
+    {
+      "start": 576.22,
+      "end": 579.55,
+      "en": "So this is how you would actually modify every single one of the creatures.",
+      "zh": "這就是修改每個生物的方式。"
+    },
+    {
+      "start": 579.55,
+      "end": 581.2,
+      "en": "But this time around is completely different.",
+      "zh": "但這次完全不同。"
+    },
+    {
+      "start": 581.2,
+      "end": 588.37,
+      "en": "We can actually replace this var by specifying the type explicitly and you can see that the type here is creatures dot creature proxy.",
+      "zh": "明確指定型別取代 var，就會看到這裡型別是 Creatures.CreatureProxy。"
+    },
+    {
+      "start": 588.37,
+      "end": 591.13,
+      "en": "So we're essentially modifying something on the proxy.",
+      "zh": "因此，基本上是在修改代理上的某個東西。"
+    },
+    {
+      "start": 591.13,
+      "end": 602.38,
+      "en": "So when you say C dot x plus plus what you're really getting when you're saying C dot x is you're referencing into creatures, dot dot x at a particular index.",
+      "zh": "寫 c.X++ 時，真正取得 c.X，會參考到 creatures.x 的特定索引。"
+    },
+    {
+      "start": 602.38,
+      "end": 612.19,
+      "en": "So at the index that you've specified for that particular creature, you're going into it, you're getting that reference and then using that reference to increment that particular value.",
+      "zh": "也就是進入指定生物的那個索引，取得參考，再透過參考遞增特定值。"
+    },
+    {
+      "start": 612.19,
+      "end": 621.73,
+      "en": "So the takeaway from this example and it's sufficiently complicated example is that sometimes you build proxies for purposes of performance improvements.",
+      "zh": "這是個相當複雜的範例，重點是，有時建立代理，是為了改善效能。"
+    },
+    {
+      "start": 621.73,
+      "end": 627.97,
+      "en": "So in this case, we want all the data related to a particular well, all the data of a particular data",
+      "zh": "在這個情況下，希望與特定——其實是特定資料"
+    },
+    {
+      "start": 627.97,
+      "end": 638.89,
+      "en": "type in actual fact, being put together in an array of essentially a contiguous chunk of memory that's easier and more efficient to traverse than having to jump between the elements.",
+      "zh": "型別有關的所有資料，集中放進陣列，也就是連續的記憶體區塊，比起在元素間跳來跳去，更容易、更有效率地走訪。"
+    },
+    {
+      "start": 638.89,
+      "end": 645.1,
+      "en": "So we've put this all together and we now are able to to go through this.",
+      "zh": "我們把資料集中，現在就能這樣走訪。"
+    },
+    {
+      "start": 645.1,
+      "end": 649.81,
+      "en": "So just to explain you the terminology behind all of this.",
+      "zh": "再解釋一下相關術語。"
+    },
+    {
+      "start": 649.81,
+      "end": 658.9,
+      "en": "So this thing is essentially an array of structures, A, s, and what we've done here is we've made a structure of arrays.",
+      "zh": "原本這個是結構陣列，也就是 AoS；而我們在這裡建立的是陣列結構，也就是 SoA。"
+    },
+    {
+      "start": 658.9,
+      "end": 665.17,
+      "en": "And what we talk about is we talk about this as so duality.",
+      "zh": "我們談的就是 AoS、SoA 的二重性。"
+    },
+    {
+      "start": 665.17,
+      "end": 668.71,
+      "en": "So we talk about the way that you can represent things one way or another.",
+      "zh": "也就是可以用其中一種或另一種方式表示內容。"
+    },
+    {
+      "start": 668.71,
+      "end": 674.77,
+      "en": "If you look at programming languages such as J, for example, that's where this is implemented implicitly in the language.",
+      "zh": "例如看看 J 等程式語言，語言中會隱含實作這件事。"
+    },
+    {
+      "start": 674.77,
+      "end": 680.83,
+      "en": "You can just say this is this struct is going to be an so-a struct and then it gets automatically converted.",
+      "zh": "只要指定這個 struct 是 SoA struct，就會自動轉換。"
+    },
+    {
+      "start": 680.83,
+      "end": 688.36,
+      "en": "We don't have that kind of automation here in C sharp, but we are able to build proxies which do pretty much the same thing.",
+      "zh": "C# 沒有這種自動化，但能建立代理，達到大致相同的效果。"
+    }
+  ]
+}

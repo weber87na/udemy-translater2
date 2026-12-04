@@ -1,0 +1,763 @@
+{
+  "courseId": "1455016",
+  "lectureId": "51129855",
+  "title": "Creating a presence tracker",
+  "section": 17,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "d6e8f0912d24f85c8fe44ad233d261c3a128d62a6af29828ea230f611b094673",
+  "cues": [
+    {
+      "start": 0.52,
+      "end": 8.04,
+      "en": "So we want to be able to track the users that are currently connected to our SignalR hub in the presence hub, of course.",
+      "zh": "我們希望追蹤目前連到 SignalR Hub 的使用者，這裡當然是 PresenceHub。"
+    },
+    {
+      "start": 8.56,
+      "end": 14.12,
+      "en": "And to do that, we'll go back to VS code and inside the SignalR folder.",
+      "zh": "回到 VS Code 的 SignalR 資料夾。"
+    },
+    {
+      "start": 14.12,
+      "end": 16.04,
+      "en": "So back to Solution Explorer.",
+      "zh": "所以切到 Solution Explorer。"
+    },
+    {
+      "start": 16.52,
+      "end": 22.56,
+      "en": "Inside SignalR we'll create a new file and it's going to be a class and we'll call it Presence Tracker.",
+      "zh": "在 SignalR 建立新的類別檔案，名稱叫 PresenceTracker。"
+    },
+    {
+      "start": 23.52,
+      "end": 32.32,
+      "en": "And the purpose of this class is to hold in memory the users and their connections to our presence hub.",
+      "zh": "用途是在記憶體保存使用者，以及他們連到 PresenceHub 的連線。"
+    },
+    {
+      "start": 32.68,
+      "end": 38.92,
+      "en": "Now what we're going to take a look at in this example is something that is not scalable in terms of",
+      "zh": "這個範例的方式，無法擴充成跨多台"
+    },
+    {
+      "start": 38.92,
+      "end": 50.8,
+      "en": "working across multiple servers, because this is only going to track users connected to this hub service running on this particular server.",
+      "zh": "伺服器運作，因為只追蹤連到這一台伺服器上 Hub 服務的使用者。"
+    },
+    {
+      "start": 51.6,
+      "end": 58.96,
+      "en": "If we had two instances of our API that were load balanced, then some users would be connected to one",
+      "zh": "如果有兩個 API 實例做負載平衡，有些使用者連到一個"
+    },
+    {
+      "start": 58.96,
+      "end": 65.74,
+      "en": "instance of this, some would be connected to another and it simply wouldn't work because it's not scalable.",
+      "zh": "實例，其他連到另一個，就無法正常運作，因為它不能跨伺服器擴充。"
+    },
+    {
+      "start": 66.42,
+      "end": 72.86,
+      "en": "There is another approach that we'll look at soon when it comes to messages, we'll take a look at an approach that is scalable.",
+      "zh": "稍後處理訊息時，會介紹另一種可擴充的方式。"
+    },
+    {
+      "start": 73.02,
+      "end": 83.3,
+      "en": "So if we did have multiple instances of our API running Load Balanced, then we'll take a look at a way that we can track users using a different approach involving our database.",
+      "zh": "所以若多個 API 實例透過負載平衡運作，會示範用資料庫，以不同方式追蹤使用者。"
+    },
+    {
+      "start": 83.3,
+      "end": 87.58,
+      "en": "But for this one we'll just use an in-memory tracker.",
+      "zh": "但這裡先用記憶體追蹤器。"
+    },
+    {
+      "start": 87.78,
+      "end": 93.7,
+      "en": "So the way that we'll approach this is we'll create a private static read only variable.",
+      "zh": "做法是建立 private static readonly 變數。"
+    },
+    {
+      "start": 94.97999999999999,
+      "end": 99.02000000000001,
+      "en": "That's a type of a concurrent dictionary.",
+      "zh": "型別是 ConcurrentDictionary。"
+    },
+    {
+      "start": 100.06,
+      "end": 108.14,
+      "en": "And a concurrent dictionary is a thread safe collection of key value pairs that can be accessed by multiple threads concurrently.",
+      "zh": "ConcurrentDictionary 是執行緒安全的鍵值集合，能讓多個執行緒同時存取。"
+    },
+    {
+      "start": 108.9,
+      "end": 113.66,
+      "en": "Ideal for our purposes because we need a key value store.",
+      "zh": "很適合這裡，因為需要鍵值儲存。"
+    },
+    {
+      "start": 114.06,
+      "end": 124.55,
+      "en": "So the key in this case and we give this a type we'll have a string and each user could potentially have multiple connections to our application.",
+      "zh": "key 的型別是 string，而每位使用者可能有多個連線。"
+    },
+    {
+      "start": 125.15,
+      "end": 128.27,
+      "en": "So we're going to store the string that's going to represent their user ID.",
+      "zh": "所以儲存代表使用者 ID 的 string。"
+    },
+    {
+      "start": 128.27,
+      "end": 133.75,
+      "en": "But we also need to track each connection because they could connect to their browser on one computer.",
+      "zh": "但也需要追蹤每個連線，因為他可能在一台電腦的瀏覽器連線，"
+    },
+    {
+      "start": 134.11,
+      "end": 137.55,
+      "en": "They could make another connection using a different browser window.",
+      "zh": "又開另一個瀏覽器視窗連線。"
+    },
+    {
+      "start": 137.82999999999998,
+      "end": 141.75,
+      "en": "If we had a mobile version of the app, they could make another connection using that.",
+      "zh": "如果有行動版，也可能用它再連一次。"
+    },
+    {
+      "start": 142.82999999999998,
+      "end": 146.47,
+      "en": "And in each instance we would say that the user is online effectively.",
+      "zh": "每一種情況都算使用者在線上。"
+    },
+    {
+      "start": 146.47,
+      "end": 154.23,
+      "en": "So we want to track each connection inside here as well as just the string of their user ID.",
+      "zh": "所以除了使用者 ID，也需要追蹤每條連線。"
+    },
+    {
+      "start": 154.79,
+      "end": 158.19,
+      "en": "So we'll use another concurrent dictionary as the value.",
+      "zh": "value 再使用另一個 ConcurrentDictionary。"
+    },
+    {
+      "start": 158.59,
+      "end": 161.59,
+      "en": "And this is going to contain a string of the connection ID.",
+      "zh": "裡面包含 string 型別的 connectionId。"
+    },
+    {
+      "start": 161.63,
+      "end": 167.67000000000002,
+      "en": "But because a concurrent dictionary we need to provide it with a key and value pair.",
+      "zh": "但 ConcurrentDictionary 必須提供 key/value，"
+    },
+    {
+      "start": 167.99,
+      "end": 177.03,
+      "en": "We'll use a byte full of value which isn't going to contain any meaningful information, but it's about the smallest thing that we can store inside a dictionary.",
+      "zh": "所以 value 用 byte，不包含有意義的資訊，但算是字典裡能存放的最小值之一。"
+    },
+    {
+      "start": 177.32999999999998,
+      "end": 188.61,
+      "en": "We're really only interested in the string here, which is going to be the connection ID, so we'll have the user ID here for the key in the outer concurrent dictionary.",
+      "zh": "我們只關心這裡的 string，也就是 connectionId。外層字典的 key 是 userId。"
+    },
+    {
+      "start": 188.61,
+      "end": 193.09,
+      "en": "And then in the inner concurrent dictionary we'll have their connection ID.",
+      "zh": "內層字典則用 connectionId 作為 key。"
+    },
+    {
+      "start": 193.21,
+      "end": 194.85,
+      "en": "But the value is just going to be a byte.",
+      "zh": "value 只是一個 byte。"
+    },
+    {
+      "start": 194.89,
+      "end": 196.05,
+      "en": "Doesn't mean anything.",
+      "zh": "沒有特殊意義。"
+    },
+    {
+      "start": 196.25,
+      "end": 202.97,
+      "en": "It's just a very small amount of storage because we have to supply a value to a key value pair.",
+      "zh": "因為必須提供值，所以只使用非常少的儲存空間。"
+    },
+    {
+      "start": 203.25,
+      "end": 206.17000000000002,
+      "en": "And we'll call this online users.",
+      "zh": "名稱叫 OnlineUsers。"
+    },
+    {
+      "start": 206.17000000000002,
+      "end": 210.73,
+      "en": "And we'll just set it to be a new instance of a concurrent dictionary.",
+      "zh": "設為新的 ConcurrentDictionary 實例。"
+    },
+    {
+      "start": 211.29,
+      "end": 213.77,
+      "en": "And let's move that down.",
+      "zh": "把它移到下一行。"
+    },
+    {
+      "start": 214.32999999999998,
+      "end": 214.85,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 215.32999999999998,
+      "end": 223.17000000000002,
+      "en": "So underneath this we'll create a public task and call it user connected.",
+      "zh": "下方建立 public Task，名稱叫 UserConnected。"
+    },
+    {
+      "start": 223.93,
+      "end": 227.85,
+      "en": "And we'll take in the string of the user ID as a parameter.",
+      "zh": "參數接收 string userId。"
+    },
+    {
+      "start": 227.85,
+      "end": 231.45,
+      "en": "And we'll also take in the string of the connection ID.",
+      "zh": "以及 string connectionId。"
+    },
+    {
+      "start": 232.45,
+      "end": 236.54,
+      "en": "And then we'll use var connections Equals.",
+      "zh": "接著 var connections =。"
+    },
+    {
+      "start": 236.57999999999998,
+      "end": 238.82,
+      "en": "And we're going to use our online dictionaries.",
+      "zh": "使用 OnlineUsers 字典。"
+    },
+    {
+      "start": 238.82,
+      "end": 242.86,
+      "en": "And one of the methods inside here is to get or add.",
+      "zh": "其中一個方法是 GetOrAdd。"
+    },
+    {
+      "start": 243.5,
+      "end": 245.22,
+      "en": "And we'll pass in the user ID.",
+      "zh": "傳入 userId。"
+    },
+    {
+      "start": 245.7,
+      "end": 250.1,
+      "en": "And then as a second parameter we'll just use an underscore because we don't have anything here.",
+      "zh": "第二個參數用底線，因為不會用到它。"
+    },
+    {
+      "start": 250.38,
+      "end": 259.22,
+      "en": "And then we'll use new concurrent dictionary of type string or bytes as the value and use parentheses here.",
+      "zh": "接著 new ConcurrentDictionary<string, byte>，加上括號。"
+    },
+    {
+      "start": 259.58,
+      "end": 263.42,
+      "en": "And I'll also move that down as well.",
+      "zh": "也移到下一行。"
+    },
+    {
+      "start": 263.7,
+      "end": 268.14,
+      "en": "And then we can use connections and try adds.",
+      "zh": "然後呼叫 connections.TryAdd。"
+    },
+    {
+      "start": 268.98,
+      "end": 271.06,
+      "en": "And we can pass in the connection ID.",
+      "zh": "傳入 connectionId。"
+    },
+    {
+      "start": 271.7,
+      "end": 278.02,
+      "en": "And for the value because it's just a bytes we can just specify a zero because it doesn't mean anything.",
+      "zh": "value 因為只是 byte，可以直接指定 0，沒有特殊意思。"
+    },
+    {
+      "start": 278.02,
+      "end": 279.42,
+      "en": "And it's not something we're tracking.",
+      "zh": "我們並不追蹤這個值。"
+    },
+    {
+      "start": 279.42,
+      "end": 282.54,
+      "en": "We're only interested in the connection ID here.",
+      "zh": "只關心 connectionId。"
+    },
+    {
+      "start": 283.06,
+      "end": 286.22,
+      "en": "And then we can return task completed task.",
+      "zh": "接著 return Task.CompletedTask。"
+    },
+    {
+      "start": 286.94,
+      "end": 290.34000000000003,
+      "en": "We'll also have a method inside here for user disconnected.",
+      "zh": "也建立 UserDisconnected。"
+    },
+    {
+      "start": 290.34000000000003,
+      "end": 298.88,
+      "en": "So we'll say public task user dis Connected, and we'll pass in the string of the user ID and the string",
+      "zh": "寫 public Task UserDisconnected，接收 string userId 和 string"
+    },
+    {
+      "start": 298.92,
+      "end": 310.16,
+      "en": "of the connection ID, and we'll check to see if the online users and try get value.",
+      "zh": "connectionId，檢查 OnlineUsers.TryGetValue。"
+    },
+    {
+      "start": 310.88,
+      "end": 318.2,
+      "en": "And we'll pass in the user ID and we can use our var connections.",
+      "zh": "傳入 userId，再用 out var connections。"
+    },
+    {
+      "start": 318.8,
+      "end": 327.32,
+      "en": "And the out keyword here is going to give us all of the connections that match for this user ID.",
+      "zh": "out 關鍵字會讓我們取得符合這位使用者 ID 的所有連線。"
+    },
+    {
+      "start": 327.8,
+      "end": 334.08,
+      "en": "And then because we're using out, we can access connections as a variable inside the if statement.",
+      "zh": "因為使用 out，所以 if 裡能存取 connections 變數。"
+    },
+    {
+      "start": 334.08,
+      "end": 337.56,
+      "en": "So because we're removing a connection here we can say connections.",
+      "zh": "現在要移除連線，所以使用 connections。"
+    },
+    {
+      "start": 338.96,
+      "end": 344.44,
+      "en": "And we can use the try remove method pass in the connection ID.",
+      "zh": "呼叫 TryRemove，傳入 connectionId。"
+    },
+    {
+      "start": 345.2,
+      "end": 350.8,
+      "en": "And again because this is a try method, we can just out underscore which means we don't need to use",
+      "zh": "同樣是 Try 方法，所以用 out _，表示不需要使用"
+    },
+    {
+      "start": 350.8,
+      "end": 359.86,
+      "en": "what we're passing out of this method here, and then we'll check to see if the connections and use the Isempty method.",
+      "zh": "這個方法輸出的值。接著檢查 connections.IsEmpty。"
+    },
+    {
+      "start": 360.54,
+      "end": 367.5,
+      "en": "And if it is, then we can remove the user id from the outer concurrentdictionary.",
+      "zh": "如果空了，就從外層字典移除 userId。"
+    },
+    {
+      "start": 368.06,
+      "end": 369.98,
+      "en": "So we'll use the online users.",
+      "zh": "所以使用 OnlineUsers。"
+    },
+    {
+      "start": 369.98,
+      "end": 375.7,
+      "en": "And then we can use try remove for the outer dictionary and pass in the user ID.",
+      "zh": "呼叫外層字典的 TryRemove，傳入 userId。"
+    },
+    {
+      "start": 376.3,
+      "end": 378.54,
+      "en": "And again we need to specify something here.",
+      "zh": "這裡同樣要指定輸出，"
+    },
+    {
+      "start": 378.86,
+      "end": 380.66,
+      "en": "So just out underscore.",
+      "zh": "直接用 out _。"
+    },
+    {
+      "start": 381.3,
+      "end": 387.02,
+      "en": "And then underneath the if statement we can return task dot completed task.",
+      "zh": "if 下方 return Task.CompletedTask。"
+    },
+    {
+      "start": 387.9,
+      "end": 393.18,
+      "en": "And then also inside here we can create a method that returns the online users.",
+      "zh": "這裡也可以建立傳回線上使用者的方法。"
+    },
+    {
+      "start": 393.18,
+      "end": 401.02,
+      "en": "So we'll say public task that's a string array and say get online users.",
+      "zh": "宣告 public Task<string[]>，名稱叫 GetOnlineUsers。"
+    },
+    {
+      "start": 403.06,
+      "end": 411.47,
+      "en": "Open the curly brackets and we can return task and use the from results pass in the online users His",
+      "zh": "開啟大括號，return Task.FromResult，傳入 OnlineUsers"
+    },
+    {
+      "start": 412.19,
+      "end": 417.75,
+      "en": "boat keys and we can order by the key.",
+      "zh": ".Keys，並且依 key 排序。"
+    },
+    {
+      "start": 418.23,
+      "end": 428.55,
+      "en": "So we say K at the arrow and k, and then we're going to use two array so that we return an array of strings of the users that are online.",
+      "zh": "寫 k => k，最後 ToArray，傳回線上使用者 ID 的字串陣列。"
+    },
+    {
+      "start": 428.55,
+      "end": 432.71,
+      "en": "We're not interested in the connection IDs if they've got one or more connections.",
+      "zh": "不關心 connectionId，也不管每人有幾條連線。"
+    },
+    {
+      "start": 432.99,
+      "end": 442.95,
+      "en": "We're only interested in the online users based on the string value of the user ID and the second concurrent",
+      "zh": "只關心 userId 代表的線上使用者。而第二個 Concurrent"
+    },
+    {
+      "start": 442.95,
+      "end": 445.51,
+      "en": "dictionary, I'll call it the inner dictionary.",
+      "zh": "Dictionary，也就是內層字典，"
+    },
+    {
+      "start": 446.11,
+      "end": 450.35,
+      "en": "We're just tracking the connections for that user ID inside here.",
+      "zh": "只追蹤這位使用者的連線。"
+    },
+    {
+      "start": 450.71,
+      "end": 458.11,
+      "en": "And once the connections is empty, at that point, we just remove the user ID from our list of connections.",
+      "zh": "一旦連線集合為空，就從使用者清單移除該 ID。"
+    },
+    {
+      "start": 458.35,
+      "end": 463.15,
+      "en": "So when we call this method, that user wouldn't be returned in this result.",
+      "zh": "所以呼叫這個方法時，結果就不會包含那位使用者。"
+    },
+    {
+      "start": 463.43,
+      "end": 471.37,
+      "en": "Now we want this to track and retain in memory the list of users that are connected to our signal R hub.",
+      "zh": "希望它在記憶體持續追蹤連到 SignalR Hub 的使用者。"
+    },
+    {
+      "start": 471.61,
+      "end": 473.25,
+      "en": "So we need to add this as a service.",
+      "zh": "所以需要註冊服務。"
+    },
+    {
+      "start": 473.25,
+      "end": 475.40999999999997,
+      "en": "So we're going to go to our program class.",
+      "zh": "到 Program 類別。"
+    },
+    {
+      "start": 477.17,
+      "end": 486.93,
+      "en": "And this particular service is something that we'd like to register when our application starts up and live for as long as our application lives.",
+      "zh": "這個服務希望在應用程式啟動時註冊，並且和應用程式存活一樣久。"
+    },
+    {
+      "start": 487.45,
+      "end": 490.61,
+      "en": "So I'll add inside here builder Dot services.",
+      "zh": "加入 builder.Services。"
+    },
+    {
+      "start": 490.61,
+      "end": 494.25,
+      "en": "And we'll use an add singleton for this so it doesn't get destroyed.",
+      "zh": "使用 AddSingleton，讓它不會每次被銷毀。"
+    },
+    {
+      "start": 494.89,
+      "end": 497.41,
+      "en": "And we'll pass in the presence tracker.",
+      "zh": "指定 PresenceTracker。"
+    },
+    {
+      "start": 498.93,
+      "end": 502.21,
+      "en": "And then we can use this inside our signal R hub.",
+      "zh": "接著在 SignalR Hub 使用。"
+    },
+    {
+      "start": 502.81,
+      "end": 504.57,
+      "en": "So we'll go back to the Presence Hub.",
+      "zh": "回到 PresenceHub。"
+    },
+    {
+      "start": 505.13,
+      "end": 514.45,
+      "en": "And inside here we'll use the primary constructor and injects our presence tracker inside here.",
+      "zh": "透過主要建構函式注入 PresenceTracker。"
+    },
+    {
+      "start": 515.29,
+      "end": 521.77,
+      "en": "And then in the on connected async methods let's use await the presence tracker.",
+      "zh": "在 OnConnectedAsync 使用 await presenceTracker。"
+    },
+    {
+      "start": 522.73,
+      "end": 525.17,
+      "en": "And we'll use the user connected methods.",
+      "zh": "呼叫 UserConnected。"
+    },
+    {
+      "start": 525.53,
+      "end": 528.85,
+      "en": "And we can use our context dot user.",
+      "zh": "使用 Context.User。"
+    },
+    {
+      "start": 529.38,
+      "end": 532.62,
+      "en": "and we can use the get member id method we created earlier.",
+      "zh": "呼叫之前建立的 GetMemberId。"
+    },
+    {
+      "start": 532.62,
+      "end": 541.94,
+      "en": "That will work fine inside here, but we need to use the optional chaining there and then we can pass in the context dot connection id as the second parameter.",
+      "zh": "這裡可以用，不過要可選鏈結，第二個參數傳入 Context.ConnectionId。"
+    },
+    {
+      "start": 542.38,
+      "end": 547.14,
+      "en": "And I still get the warning about this potentially being null.",
+      "zh": "仍然有可能為 null 的警告。"
+    },
+    {
+      "start": 547.46,
+      "end": 554.02,
+      "en": "So let's create a helper method inside here because I don't like the warnings and I don't want to deal with the warnings inside here effectively.",
+      "zh": "所以建立輔助方法，因為我不喜歡警告，也不想每次處理。"
+    },
+    {
+      "start": 554.02,
+      "end": 565.02,
+      "en": "So let's create a private string called get user ID and we'll just return the context user dot, get",
+      "zh": "建立 private string GetUserId，回傳 Context.User.Get"
+    },
+    {
+      "start": 565.1,
+      "end": 569.9,
+      "en": "member ID and we'll use the optional chaining there.",
+      "zh": "MemberId，使用可選鏈結。"
+    },
+    {
+      "start": 570.22,
+      "end": 581.78,
+      "en": "But if we don't have it then we'll use the null coalescing and just throw a new hub exception and just say cannot get member ID.",
+      "zh": "如果沒有值，用 null 合併運算子拋出 new HubException，訊息寫 Cannot get member ID。"
+    },
+    {
+      "start": 582.86,
+      "end": 591.84,
+      "en": "And then we can use our get user ID method up here and then not have to worry about whether or not this could be null.",
+      "zh": "上方就能使用 GetUserId，不必擔心可能為 null。"
+    },
+    {
+      "start": 591.88,
+      "end": 596,
+      "en": "Because we're not going to be able to access this method if we don't have that user ID.",
+      "zh": "因為沒有 userId，就無法執行後續方法。"
+    },
+    {
+      "start": 596.4,
+      "end": 600.64,
+      "en": "And then for the notification we can say await client.",
+      "zh": "通知則使用 await Clients."
+    },
+    {
+      "start": 600.68,
+      "end": 603.4,
+      "en": "Others send async user online.",
+      "zh": "Others.SendAsync，事件是 UserOnline。"
+    },
+    {
+      "start": 603.68,
+      "end": 613.56,
+      "en": "And instead of the context user blah blah blah, we'll just use our get member ID methods or get user",
+      "zh": "不再使用原本 Context.User 那一串，而是 GetMemberId，或者說 GetUser"
+    },
+    {
+      "start": 613.56,
+      "end": 617.12,
+      "en": "ID method and just send back the user id.",
+      "zh": "Id，只送回使用者 ID。"
+    },
+    {
+      "start": 617.12,
+      "end": 621.12,
+      "en": "We'll still keep this method in place so that we can track this from the client perspective.",
+      "zh": "先保留這個事件，方便用戶端追蹤。"
+    },
+    {
+      "start": 621.92,
+      "end": 628.84,
+      "en": "But when the user first connects to this, then we'll send them back a list of currently online users.",
+      "zh": "使用者第一次連線時，還會傳回目前所有線上使用者清單。"
+    },
+    {
+      "start": 628.88,
+      "end": 630.24,
+      "en": "And that's the purpose of our tracker.",
+      "zh": "這就是 Tracker 的用途。"
+    },
+    {
+      "start": 630.24,
+      "end": 636.24,
+      "en": "So we'll save our current users equals await tracker or presence tracker.",
+      "zh": "寫 var currentUsers = await presenceTracker。"
+    },
+    {
+      "start": 636.84,
+      "end": 639,
+      "en": "And we'll get the online users.",
+      "zh": "呼叫 GetOnlineUsers。"
+    },
+    {
+      "start": 639.4,
+      "end": 641.16,
+      "en": "And then we can say await.",
+      "zh": "接著 await。"
+    },
+    {
+      "start": 641.36,
+      "end": 651.69,
+      "en": "And we'll use clients dot all dot send async and we'll just use a method called Get Online Users and",
+      "zh": "使用 Clients.All.SendAsync，事件名稱叫 GetOnlineUsers，"
+    },
+    {
+      "start": 651.69,
+      "end": 653.65,
+      "en": "we'll pass back the current users.",
+      "zh": "傳回 currentUsers。"
+    },
+    {
+      "start": 654.05,
+      "end": 661.85,
+      "en": "And then we'll update the on disconnected method and say await and presence tracker user disconnected",
+      "zh": "再更新 OnDisconnectedAsync，await presenceTracker.UserDisconnected，"
+    },
+    {
+      "start": 662.25,
+      "end": 667.85,
+      "en": "or user get user ID method and pass the context or connection ID.",
+      "zh": "傳入 GetUserId 與 Context.ConnectionId。"
+    },
+    {
+      "start": 669.17,
+      "end": 671.49,
+      "en": "And we'll keep this method in place.",
+      "zh": "保留這個通知方法。"
+    },
+    {
+      "start": 671.49,
+      "end": 677.53,
+      "en": "But instead of sending back the email, we'll use the get user ID method again.",
+      "zh": "但不再傳 Email，同樣使用 GetUserId。"
+    },
+    {
+      "start": 677.73,
+      "end": 687.13,
+      "en": "And then we'll just copy this and we'll pass back an updated list of current users to the connected",
+      "zh": "再複製這段，向已連線用戶端傳回更新後的線上"
+    },
+    {
+      "start": 687.13,
+      "end": 688.93,
+      "en": "clients at this point.",
+      "zh": "使用者清單。"
+    },
+    {
+      "start": 689.09,
+      "end": 690.37,
+      "en": "So that's our presence tracker.",
+      "zh": "這就是 PresenceTracker。"
+    },
+    {
+      "start": 690.37,
+      "end": 692.65,
+      "en": "And we'll be able to use that inside our client.",
+      "zh": "用戶端就能使用它。"
+    },
+    {
+      "start": 692.65,
+      "end": 697.29,
+      "en": "But just to finish off let's just restart our API because we've made a few changes inside here.",
+      "zh": "最後先重新啟動 API，因為這裡做了幾個修改，"
+    },
+    {
+      "start": 697.57,
+      "end": 698.69,
+      "en": "Added a service.",
+      "zh": "也新增服務。"
+    },
+    {
+      "start": 698.69,
+      "end": 703.05,
+      "en": "So we'll just restart our API just to be certain that our changes will take effect.",
+      "zh": "重新啟動，確保變更生效。"
+    },
+    {
+      "start": 703.05,
+      "end": 706.21,
+      "en": "And we'll take a look at what we do in the client side next.",
+      "zh": "下一堂看看用戶端如何處理。"
+    }
+  ]
+}

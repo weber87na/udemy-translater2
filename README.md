@@ -48,7 +48,28 @@ Udemy 課程的繁體中文字幕，搭配 Chrome 中英雙語字幕外掛。
 | [FastAPI - The Complete Course 2027 (Beginner + Advanced)](https://www.udemy.com/course/fastapi-the-complete-course/) | 221 | 12,868 | [字幕資料夾](subtitles/fastapi-the-complete-course/) |
 | [Manage spatial data with Microsoft SQL  Server](https://www.udemy.com/course/sqlserver-spatial/) | 22 | 2,348 | [字幕資料夾](subtitles/sqlserver-spatial/) |
 | [PLC Fundamentals (Level I)](https://www.udemy.com/course/plc-programming-from-scratch/) | 92 | 8,259 | [字幕資料夾](subtitles/plc-programming-from-scratch/) |
-| 合計 | **4614** | **459,227** | |
+| [RxJs In Practice (with FREE E-Book)](https://www.udemy.com/course/rxjs-course/) | 40 | 2,601 | [字幕資料夾](subtitles/rxjs-course/) |
+| [RxJS 7 and Observables: Introduction](https://www.udemy.com/course/rxjs-and-observables/) | 69 | 2,694 | [字幕資料夾](subtitles/rxjs-and-observables/) |
+| [Build an app with ASPNET Core and Angular from scratch](https://www.udemy.com/course/build-an-app-with-aspnet-core-and-angular-from-scratch/) | 254 | 23,632 | [字幕資料夾](subtitles/build-an-app-with-aspnet-core-and-angular-from-scratch/) |
+| [AI Reverse Engineering with OpenClaw, Codex, Claude and MCP](https://www.udemy.com/course/reverse-engineering-with-openclaw/) | 36 | 1,956 | [字幕資料夾](subtitles/reverse-engineering-with-openclaw/) |
+| [Angular Material In Depth (Angular 22)](https://www.udemy.com/course/angular-material-course/) | 42 | 3,802 | [字幕資料夾](subtitles/angular-material-course/) |
+| [SQL Server Performance Tuning Part 1](https://www.udemy.com/course/sql-server-performance-tuning-part-1/) | 37 | 4,347 | [字幕資料夾](subtitles/sql-server-performance-tuning-part-1/) |
+| [.NET Core Microservices - The Complete Guide [2026]](https://www.udemy.com/course/net-core-microservices-the-complete-guide-net-6-mvc/) | 379 | 16,665 | [字幕資料夾](subtitles/net-core-microservices-the-complete-guide-net-6-mvc/) |
+| [Design Patterns in C# and .NET](https://www.udemy.com/course/design-patterns-csharp-dotnet/) | 174 | 14,776 | [字幕資料夾](subtitles/design-patterns-csharp-dotnet/) |
+| [Creative CSS Drawing Course : Make Art With CSS](https://www.udemy.com/course/creative-css-drawing-course-make-art-with-css/) | 41 | 4,483 | [字幕資料夾](subtitles/creative-css-drawing-course-make-art-with-css/) |
+| [SQL Server Performance Tuning Part 2](https://www.udemy.com/course/sql-server-performance-tuning-part-2/) | 41 | 5,984 | [字幕資料夾](subtitles/sql-server-performance-tuning-part-2/) |
+| [Fundamentals of Building a Remote Access Tool (RAT1) in C#](https://www.udemy.com/course/build-remote-access-tool/) | 34 | 2,615 | [字幕資料夾](subtitles/build-remote-access-tool/) |
+| [Master ASP.NET Core 3.1 Razor Pages](https://www.udemy.com/course/aspnet-core-razor-pages/) | 151 | 5,895 | [字幕資料夾](subtitles/aspnet-core-razor-pages/) |
+| [{ C } Digital Image Processing From Ground Up™](https://www.udemy.com/course/image-processing-from-ground-uptm-in-c/) | 58 | 5,115 | [字幕資料夾](subtitles/image-processing-from-ground-uptm-in-c/) |
+| [Learn how to create a 2D Tower Defense Game in Unity](https://www.udemy.com/course/learn-how-to-create-a-2d-tower-defense-game-in-unity-2020/) | 54 | 5,301 | [字幕資料夾](subtitles/learn-how-to-create-a-2d-tower-defense-game-in-unity-2020/) |
+| [Remote Access Tool 2 (RAT2) : Desktop Capture and Keyloggers](https://www.udemy.com/course/remote-access-tool-2/) | 47 | 3,615 | [字幕資料夾](subtitles/remote-access-tool-2/) |
+| [{ C Language } Deep Learning From Ground Up™](https://www.udemy.com/course/c-language-deep-learning-from-ground-uptm/) | 51 | 4,515 | [字幕資料夾](subtitles/c-language-deep-learning-from-ground-uptm/) |
+| [Master ASP.NET Core Identity in .NET10: Auth & Authorization](https://www.udemy.com/course/complete-guide-to-aspnet-core-identity/) | 51 | 5,370 | [字幕資料夾](subtitles/complete-guide-to-aspnet-core-identity/) |
+| [Digital Signal Processing  (DSP)  From Ground Up™ in  C](https://www.udemy.com/course/digital-signal-processing-dsp-from-ground-uptm-in-c/) | 91 | 6,254 | [字幕資料夾](subtitles/digital-signal-processing-dsp-from-ground-uptm-in-c/) |
+| [Prep for the LPIC-1 Exam 101-500: Linux System Administrator](https://www.udemy.com/course/prep-for-the-lpic-1-exam-101-500-linux-system-administrator/) | 102 | 8,130 | [字幕資料夾](subtitles/prep-for-the-lpic-1-exam-101-500-linux-system-administrator/) |
+| [Linux for Network Engineers: Practical Linux with GNS3](https://www.udemy.com/course/linux-for-network-engineers-practical-linux-with-gns3/) | 119 | 8,870 | [字幕資料夾](subtitles/linux-for-network-engineers-practical-linux-with-gns3/) |
+| [Developing a C Compiler From Scratch - Module 1](https://www.udemy.com/course/creating-a-c-compiler-from-scratch-module-1/) | 102 | 10,496 | [字幕資料夾](subtitles/creating-a-c-compiler-from-scratch-module-1/) |
+| 合計 | **6587** | **606,343** | |
 
 譯文由 Codex 直接依英文字幕製作，不使用 Google、iAI 或其他翻譯 API。程式識別字與影片敘述的版本、日期保留原文語意。
 

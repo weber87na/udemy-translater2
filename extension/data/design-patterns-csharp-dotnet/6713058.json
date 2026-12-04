@@ -1,0 +1,1291 @@
+{
+  "courseId": "1148688",
+  "lectureId": "6713058",
+  "title": "Event Broker",
+  "section": 18,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "168b127a7cb9d0cf4e1773de76f9e1ae444cb8dce898ed307a57fa625c7d412a",
+  "cues": [
+    {
+      "start": 2.55,
+      "end": 8.58,
+      "en": "So in this demonstration, what I want to show you is a clip from my reactive extension course.",
+      "zh": "這個示範想展示的，是我 Reactive Extensions 課程中的一段內容。"
+    },
+    {
+      "start": 8.58,
+      "end": 13.87,
+      "en": "And the reason why it's relevant is because we're going to build something called an event broker.",
+      "zh": "之所以有關，是因為要建立所謂的事件仲介器。"
+    },
+    {
+      "start": 13.89,
+      "end": 24.6,
+      "en": "An event broker is a component which, just like in the case of a chat room, it allows the exchange of messages between different components without them being aware that they're present in the system.",
+      "zh": "事件仲介器是個元件，就像聊天室，讓不同元件交換訊息，不必知道彼此是否存在系統中。"
+    },
+    {
+      "start": 24.6,
+      "end": 30.48,
+      "en": "So we're going to take a look at how to build such an event broker, and we're going to use reactive extensions to do it.",
+      "zh": "我們來看如何建立，並使用 Reactive Extensions。"
+    },
+    {
+      "start": 30.48,
+      "end": 41.07,
+      "en": "So we're going to simulate a football game where you have a bunch of players and a football coach and they're all participating in the game and they're communicating with one another through some sort of",
+      "zh": "模擬足球比賽，有一組球員和足球教練，全部參與比賽，透過某種"
+    },
+    {
+      "start": 41.07,
+      "end": 44.04,
+      "en": "central agent, that agent being an event broker.",
+      "zh": "中央處理者互相通訊，那就是事件仲介器。"
+    },
+    {
+      "start": 44.04,
+      "end": 49.65,
+      "en": "So we're going to build the whole thing using reactive extensions as well as a dependency injection container.",
+      "zh": "會用 Reactive Extensions，加上相依性注入容器建立整套內容。"
+    },
+    {
+      "start": 49.65,
+      "end": 52.65,
+      "en": "In my case, I'm using Autofac, which is my favorite container.",
+      "zh": "我使用 Autofac，是我最喜歡的容器。"
+    },
+    {
+      "start": 52.65,
+      "end": 53.85,
+      "en": "So let's begin.",
+      "zh": "開始吧。"
+    },
+    {
+      "start": 53.85,
+      "end": 56.16,
+      "en": "Let's take a look at how we can build the whole thing.",
+      "zh": "看看如何建立。"
+    },
+    {
+      "start": 56.16,
+      "end": 60.75,
+      "en": "So we're building an actor model so we'll have the root actor class called Actor.",
+      "zh": "要建立 Actor 模型，所以根 Actor 類別叫 Actor。"
+    },
+    {
+      "start": 60.78,
+      "end": 63.01,
+      "en": "Now, in addition, we'll have different actors.",
+      "zh": "此外，有不同 Actor。"
+    },
+    {
+      "start": 63.01,
+      "end": 71.65,
+      "en": "We'll have a football player who happens to be an actor, and of course we'll have the coach as well.",
+      "zh": "有 FootballPlayer，是 Actor，當然還有教練。"
+    },
+    {
+      "start": 71.65,
+      "end": 77.23,
+      "en": "So let's have a football coach who also happens to be an actor.",
+      "zh": "所以 FootballCoach 也是 Actor。"
+    },
+    {
+      "start": 77.53,
+      "end": 80.14,
+      "en": "Okay, so we've got the actors in now.",
+      "zh": "好，現在有這些 Actor。"
+    },
+    {
+      "start": 80.14,
+      "end": 82.81,
+      "en": "What about the kind of things that the football player can actually do?",
+      "zh": "FootballPlayer 真正能做什麼？"
+    },
+    {
+      "start": 82.81,
+      "end": 89.28999999999999,
+      "en": "Like the player can score a goal, the player can be sent off so we can have a base class, some kind of player event.",
+      "zh": "球員能進球、能被罰下場，所以可以有個 PlayerEvent 基底類別。"
+    },
+    {
+      "start": 89.28999999999999,
+      "end": 91.45,
+      "en": "And then of course, we can have its descendants.",
+      "zh": "接著當然有衍生類別。"
+    },
+    {
+      "start": 91.45,
+      "end": 99.82,
+      "en": "So for example, we can have player scored event and we can also have player sent off event.",
+      "zh": "例如 PlayerScoredEvent，也有 PlayerSentOffEvent。"
+    },
+    {
+      "start": 100.09,
+      "end": 102.22,
+      "en": "Okay, so these are all player actions.",
+      "zh": "好，這些都是球員動作。"
+    },
+    {
+      "start": 102.22,
+      "end": 105.34,
+      "en": "So we might as well store the player name name like.",
+      "zh": "不妨儲存球員名稱 Name，像這樣。"
+    },
+    {
+      "start": 105.34,
+      "end": 112.15,
+      "en": "So now in addition for the player scored, we might want to store the number of goals which are actually scored.",
+      "zh": "此外，PlayerScoredEvent 可能想儲存實際進球數。"
+    },
+    {
+      "start": 112.15,
+      "end": 119.53,
+      "en": "So public int goals scored get set like so.",
+      "zh": "所以 public int GoalsScored，有 get、set，像這樣。"
+    },
+    {
+      "start": 119.53,
+      "end": 120.82,
+      "en": "Now for the player sent off.",
+      "zh": "PlayerSentOffEvent 則，"
+    },
+    {
+      "start": 120.82,
+      "end": 122.89,
+      "en": "We might want the reason why the player was sent off.",
+      "zh": "可能想知道球員被罰下場的原因。"
+    },
+    {
+      "start": 122.89,
+      "end": 124.18,
+      "en": "So let's have that as well.",
+      "zh": "所以也加上。"
+    },
+    {
+      "start": 124.18,
+      "end": 126.19,
+      "en": "So we now have a hierarchy of events.",
+      "zh": "現在有事件階層。"
+    },
+    {
+      "start": 126.19,
+      "end": 127.78,
+      "en": "We also have the different actors.",
+      "zh": "也有不同 Actor。"
+    },
+    {
+      "start": 127.78,
+      "end": 131.23,
+      "en": "All that's missing is the event broker to glue everything together.",
+      "zh": "只差把一切連起來的 EventBroker。"
+    },
+    {
+      "start": 131.23,
+      "end": 132.94,
+      "en": "So let's put that in.",
+      "zh": "來加入。"
+    },
+    {
+      "start": 132.94,
+      "end": 134.68,
+      "en": "So let's have event broker.",
+      "zh": "建立 EventBroker。"
+    },
+    {
+      "start": 134.71,
+      "end": 139.32999999999998,
+      "en": "Now Event broker is going to be an iobservable of these player events.",
+      "zh": "EventBroker 會是這些 PlayerEvent 的 IObservable。"
+    },
+    {
+      "start": 139.32999999999998,
+      "end": 144.16,
+      "en": "So it's essentially going to be iobservable of player event.",
+      "zh": "基本上就是 IObservable<PlayerEvent>。"
+    },
+    {
+      "start": 144.19,
+      "end": 147.28,
+      "en": "Now the question is, well, how do we want to implement our observable?",
+      "zh": "問題是，如何實作 Observable？"
+    },
+    {
+      "start": 147.28,
+      "end": 152.23,
+      "en": "And here to save some time, I'm going to cheat by using a subject because I'm allowed to cheat.",
+      "zh": "為了省時間，我會作弊，使用 Subject，因為我可以作弊。"
+    },
+    {
+      "start": 152.23,
+      "end": 152.98,
+      "en": "It's my course.",
+      "zh": "這是我的課程。"
+    },
+    {
+      "start": 152.98,
+      "end": 154.42000000000002,
+      "en": "I can cheat as much as I want.",
+      "zh": "想作弊多少都可以。"
+    },
+    {
+      "start": 154.42000000000002,
+      "end": 158.07999999999998,
+      "en": "So what I'm going to do is I'm going to make a subject of player event.",
+      "zh": "所以建立 Subject<PlayerEvent>。"
+    },
+    {
+      "start": 158.86,
+      "end": 160.93,
+      "en": "So it's going to be called subscriptions.",
+      "zh": "叫 subscriptions。"
+    },
+    {
+      "start": 162.1,
+      "end": 169.75,
+      "en": "I'll make a new subject of well, subject specifically of player event like so.",
+      "zh": "建立新的 Subject，具體來說是 Subject<PlayerEvent>，像這樣。"
+    },
+    {
+      "start": 169.75,
+      "end": 175.09,
+      "en": "And then when it comes to subscribing, all I'm going to do is I'm going to actually add it to the subscription.",
+      "zh": "訂閱時，只會真正加到這個訂閱集合。"
+    },
+    {
+      "start": 175.09,
+      "end": 183.79,
+      "en": "So I'm going to say subscriptions dot subscribe and add the appropriate argument, which is the observer.",
+      "zh": "所以 subscriptions.Subscribe，傳入適當引數，也就是 observer。"
+    },
+    {
+      "start": 183.79,
+      "end": 187.24,
+      "en": "And similarly, I'll have some sort of method for actually publishing events.",
+      "zh": "同樣，提供某種真正發布事件的方法。"
+    },
+    {
+      "start": 187.24,
+      "end": 196.72,
+      "en": "So public void publish player event P And here all I'm going to do is I'm going to go and do subscriptions",
+      "zh": "所以 public void Publish(PlayerEvent pe)，這裡只需要對 subscriptions"
+    },
+    {
+      "start": 196.72,
+      "end": 199.84,
+      "en": "dot on next and notify each one of those.",
+      "zh": "呼叫 OnNext，通知每個訂閱者。"
+    },
+    {
+      "start": 199.84,
+      "end": 205.84,
+      "en": "So essentially I'm reusing a part of reactive extensions infrastructure so that I don't have to implement this myself.",
+      "zh": "基本上，重用 Reactive Extensions 的部分基礎設施，不必自己實作。"
+    },
+    {
+      "start": 205.93,
+      "end": 207.37,
+      "en": "So there we go.",
+      "zh": "就這樣。"
+    },
+    {
+      "start": 207.4,
+      "end": 210.01,
+      "en": "We actually need to return from here and disposable.",
+      "zh": "這裡實際上需要回傳 IDisposable。"
+    },
+    {
+      "start": 210.01,
+      "end": 212.26,
+      "en": "But the broker itself is already done.",
+      "zh": "但 Broker 本身已經完成。"
+    },
+    {
+      "start": 212.26,
+      "end": 217.71,
+      "en": "So all we have to do is we have to propagate the broker so that when dependency injection kicks in, it's everywhere.",
+      "zh": "只要把 Broker 往下傳，讓相依性注入開始運作時，到處都拿得到。"
+    },
+    {
+      "start": 217.72,
+      "end": 225.55,
+      "en": "Now for that, we'll go into the actor, we'll make protected event broker, broker here, we'll make a constructor.",
+      "zh": "為此，到 Actor，這裡加 protected EventBroker broker，再建立建構函式。"
+    },
+    {
+      "start": 225.55,
+      "end": 228.28,
+      "en": "And now what happens after we use the latest?",
+      "zh": "使用最新的"
+    },
+    {
+      "start": 228.28,
+      "end": 232.66,
+      "en": "C-sharp seven features, of course, is we need to implement the constructors in the Descendant.",
+      "zh": "C# 7 功能之後，當然得在衍生類別實作建構函式。"
+    },
+    {
+      "start": 232.66,
+      "end": 233.56,
+      "en": "So let's do that.",
+      "zh": "來做。"
+    },
+    {
+      "start": 233.56,
+      "end": 238.51,
+      "en": "Let's implement the missing members here and let's implement the missing members here as well.",
+      "zh": "這裡實作缺少成員，這裡也一樣。"
+    },
+    {
+      "start": 238.54,
+      "end": 238.99,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 238.99,
+      "end": 242.44,
+      "en": "So now we need to decide what kind of information we want from the broker.",
+      "zh": "現在要決定，希望從 Broker 取得哪些資訊。"
+    },
+    {
+      "start": 242.47,
+      "end": 246.25,
+      "en": "Like, for example, if we've got a football coach, what does the coach care about?",
+      "zh": "例如足球教練，在意什麼？"
+    },
+    {
+      "start": 246.28,
+      "end": 250.54,
+      "en": "Now, the coach obviously wants the player to score goals, so let's do that.",
+      "zh": "教練顯然希望球員進球，來處理。"
+    },
+    {
+      "start": 250.54,
+      "end": 256.18,
+      "en": "So we take the broker, which by the way, is observable of player events and we say of type.",
+      "zh": "取 broker，順帶一提，它是 PlayerEvent 的 Observable，呼叫 OfType。"
+    },
+    {
+      "start": 256.18,
+      "end": 258.37,
+      "en": "So we want the player scored event.",
+      "zh": "我們要 PlayerScoredEvent。"
+    },
+    {
+      "start": 260.38,
+      "end": 262.9,
+      "en": "So for every single one of these, we subscribe.",
+      "zh": "對每個這種事件，進行訂閱。"
+    },
+    {
+      "start": 262.9,
+      "end": 266.2,
+      "en": "So we say subscribe with a dot.",
+      "zh": "所以 Subscribe，加上點。"
+    },
+    {
+      "start": 266.23,
+      "end": 267.65,
+      "en": "Obviously Subscribe.",
+      "zh": "當然是 Subscribe。"
+    },
+    {
+      "start": 267.67,
+      "end": 268.35,
+      "en": "There we go.",
+      "zh": "就這樣。"
+    },
+    {
+      "start": 268.36,
+      "end": 271.96,
+      "en": "We take the player event and then we process it somehow.",
+      "zh": "取得 PlayerEvent，再以某種方式處理。"
+    },
+    {
+      "start": 271.99,
+      "end": 279.49,
+      "en": "Okay, so here, if the player has scored less than three goals, so let's actually look at goal scored.",
+      "zh": "這裡，如果球員進球少於三次，實際查看 GoalsScored，"
+    },
+    {
+      "start": 279.49,
+      "end": 281.92,
+      "en": "If it's less than three, we want to congratulate the player.",
+      "zh": "如果小於 3，就祝賀球員。"
+    },
+    {
+      "start": 282.04,
+      "end": 286.03,
+      "en": "So the coach here says well done.",
+      "zh": "所以教練說「做得好」。"
+    },
+    {
+      "start": 286.03,
+      "end": 288.19,
+      "en": "And then the player name.",
+      "zh": "再加球員名稱。"
+    },
+    {
+      "start": 288.7,
+      "end": 289.9,
+      "en": "Exclamation mark.",
+      "zh": "驚嘆號。"
+    },
+    {
+      "start": 289.93,
+      "end": 290.65,
+      "en": "There we go.",
+      "zh": "就這樣。"
+    },
+    {
+      "start": 290.65,
+      "end": 291.64,
+      "en": "We should have the player.",
+      "zh": "應該有球員名稱。"
+    },
+    {
+      "start": 291.64,
+      "end": 295.93,
+      "en": "If we don't have it, that means we didn't do the inheritance on the events, which yes, we forgot to do.",
+      "zh": "如果沒有，代表忘了讓事件繼承；對，確實忘了。"
+    },
+    {
+      "start": 295.93,
+      "end": 298.87,
+      "en": "So both of these are actually player events.",
+      "zh": "兩者其實都應是 PlayerEvent。"
+    },
+    {
+      "start": 298.9,
+      "end": 300.1,
+      "en": "Player events.",
+      "zh": "PlayerEvent。"
+    },
+    {
+      "start": 300.1,
+      "end": 300.82,
+      "en": "There we go.",
+      "zh": "就這樣。"
+    },
+    {
+      "start": 300.91,
+      "end": 303.58,
+      "en": "Okay, so now we have the name itself correctly.",
+      "zh": "好，現在能正確取得 Name。"
+    },
+    {
+      "start": 303.58,
+      "end": 305.56,
+      "en": "So that's one of the things that the coach cares about.",
+      "zh": "這是教練關心的其中一件事。"
+    },
+    {
+      "start": 305.57,
+      "end": 308.2,
+      "en": "Another thing might be, for example, when the player is sent off.",
+      "zh": "另一件事，例如球員被罰下場。"
+    },
+    {
+      "start": 308.2,
+      "end": 312.4,
+      "en": "So here broker can say of type player sent off.",
+      "zh": "這裡 broker.OfType<PlayerSentOffEvent>。"
+    },
+    {
+      "start": 312.67,
+      "end": 315.01,
+      "en": "And if that happens, we also subscribe.",
+      "zh": "如果發生，也 Subscribe。"
+    },
+    {
+      "start": 315.01,
+      "end": 316.84,
+      "en": "So we have some sort of player event.",
+      "zh": "取得某個 PlayerEvent。"
+    },
+    {
+      "start": 316.84,
+      "end": 323.3,
+      "en": "And here if the reason for the sending off is violence, then we might want to say something sad.",
+      "zh": "如果下場原因是暴力，可能想說些難過的話。"
+    },
+    {
+      "start": 323.3,
+      "end": 332.6,
+      "en": "So if the player event reason is equal to violence, we might want to ask the player how could they do this whatever it is that they did?",
+      "zh": "如果 playerEvent.Reason 等於 Violence，可能想問球員，怎麼能做出那種事？"
+    },
+    {
+      "start": 332.6,
+      "end": 339.26,
+      "en": "So here the coach says, the coach says, How could you?",
+      "zh": "所以教練說，教練說「你怎麼能這樣？」"
+    },
+    {
+      "start": 339.77,
+      "end": 344.72,
+      "en": "And then the name of the player name again.",
+      "zh": "再加球員名稱，Name。"
+    },
+    {
+      "start": 344.72,
+      "end": 346.07,
+      "en": "So there we go.",
+      "zh": "就這樣。"
+    },
+    {
+      "start": 346.82,
+      "end": 349.19,
+      "en": "And that's the subscriptions of the coach.",
+      "zh": "這就是教練的訂閱。"
+    },
+    {
+      "start": 349.19,
+      "end": 356.54,
+      "en": "Now the player itself participating as another actor can also react to certain different things which are happening on the field.",
+      "zh": "球員本身也是另一個 Actor，也能回應場上發生的不同事情。"
+    },
+    {
+      "start": 356.54,
+      "end": 358.4,
+      "en": "So let's add those.",
+      "zh": "來加入。"
+    },
+    {
+      "start": 358.97,
+      "end": 359.3,
+      "en": "All right.",
+      "zh": "好。"
+    },
+    {
+      "start": 359.3,
+      "end": 371.21,
+      "en": "So I'm going to actually make a constructor if we go to the football player and if we actually well, we already have a constructor with the event broker, we may as well make some sort of more sophisticated",
+      "zh": "如果到 FootballPlayer，要建立建構函式，其實已經有接受 EventBroker 的建構函式，不妨改成更完整的"
+    },
+    {
+      "start": 371.21,
+      "end": 374.36,
+      "en": "constructor where we also specify the name.",
+      "zh": "版本，也指定 Name。"
+    },
+    {
+      "start": 374.36,
+      "end": 379.04,
+      "en": "But of course we haven't provided the name yet, so let's have the name like so.",
+      "zh": "但當然還沒有提供 Name，所以先加入。"
+    },
+    {
+      "start": 379.04,
+      "end": 383.21,
+      "en": "And then when we go and generate the constructor, it's going to be a bit more interesting.",
+      "zh": "接著產生建構函式，會比較有趣。"
+    },
+    {
+      "start": 383.21,
+      "end": 391.73,
+      "en": "So here is the constructor, but we also want to subscribe to particular events that are taking place on the event bus or the event broker.",
+      "zh": "這就是建構函式，但也想訂閱事件匯流排或事件仲介器上的特定事件。"
+    },
+    {
+      "start": 391.73,
+      "end": 395.81,
+      "en": "So for example, what we can say is broker dot of type.",
+      "zh": "例如 broker.OfType。"
+    },
+    {
+      "start": 395.81,
+      "end": 402.08,
+      "en": "Once again, we're interested for player scored events and we want to congratulate our fellow teammate,",
+      "zh": "同樣關心 PlayerScoredEvent，希望祝賀隊友，"
+    },
+    {
+      "start": 402.08,
+      "end": 408.47,
+      "en": "but we, we can filter it because when we ourselves score, we don't want to congratulate ourselves.",
+      "zh": "但可以過濾，因為自己進球時，不想祝賀自己。"
+    },
+    {
+      "start": 408.47,
+      "end": 417.14,
+      "en": "So we need to filter using the where operator where so where the name is not equal to our name.",
+      "zh": "所以用 Where 過濾，事件中的 Name 不等於自己的 Name。"
+    },
+    {
+      "start": 418.1,
+      "end": 420.35,
+      "en": "So we don't want this to be ourselves.",
+      "zh": "不希望是自己。"
+    },
+    {
+      "start": 420.35,
+      "end": 422.78,
+      "en": "We don't want to congratulate ourselves basically.",
+      "zh": "基本上，不想祝賀自己。"
+    },
+    {
+      "start": 422.78,
+      "end": 431.09,
+      "en": "But if it's not ourselves, then we can subscribe and we can congratulate regardless of the number of goals scored.",
+      "zh": "如果不是自己，就能訂閱並祝賀，不在乎進球數。"
+    },
+    {
+      "start": 431.09,
+      "end": 440.81,
+      "en": "So, for example, we can say Oops, and here we can write line and we can say that this is our name",
+      "zh": "例如這裡，喔，用 WriteLine，顯示自己的名字，"
+    },
+    {
+      "start": 440.9,
+      "end": 447.62,
+      "en": "and we say, nicely done, comma, and then BS dot name.",
+      "zh": "再說「做得漂亮」，逗號，再 ps.Name。"
+    },
+    {
+      "start": 447.62,
+      "end": 453.98,
+      "en": "So we're congratulating the other player and we can say it's your and then the number of goals they scored.",
+      "zh": "祝賀另一個球員，並說，這是你的第幾個，接進球數。"
+    },
+    {
+      "start": 453.98,
+      "end": 459.71,
+      "en": "So PS dot goals scored goal like so.",
+      "zh": "所以 ps.GoalsScored，再加「球」，像這樣。"
+    },
+    {
+      "start": 459.8,
+      "end": 465.32,
+      "en": "Okay so that's pretty much it for the subscriptions for other player scoring.",
+      "zh": "好，這大致就是訂閱其他球員進球的部分。"
+    },
+    {
+      "start": 465.32,
+      "end": 469.34000000000003,
+      "en": "However, if the player gets sent off, we might want to say something else.",
+      "zh": "但如果球員被罰下場，也許想說其他話。"
+    },
+    {
+      "start": 469.37,
+      "end": 474.23,
+      "en": "We actually want to maybe keep a subscription to it, but let's do it like this for now.",
+      "zh": "其實可能想保留這個訂閱，但目前先這樣做。"
+    },
+    {
+      "start": 474.23,
+      "end": 480.05,
+      "en": "So broker of type player sent off event in the case the player is sent off.",
+      "zh": "所以 broker.OfType<PlayerSentOffEvent>，當球員被罰下場時。"
+    },
+    {
+      "start": 480.05,
+      "end": 481.58,
+      "en": "We can once again filter that.",
+      "zh": "同樣能過濾。"
+    },
+    {
+      "start": 481.61,
+      "end": 483.59,
+      "en": "It's not ourselves we're listening to.",
+      "zh": "不要是自己。"
+    },
+    {
+      "start": 483.59,
+      "end": 490.79,
+      "en": "So PS goes to not PS dot name dot equals our name if we're not congratulating ourselves.",
+      "zh": "所以 ps => !ps.Name.Equals(自己的 Name)，不祝賀自己。"
+    },
+    {
+      "start": 490.79,
+      "end": 496.19,
+      "en": "So in this case, not congratulating because being sent off, but we're going to write line something different.",
+      "zh": "這裡當然不是祝賀，因為被罰下場，要用 WriteLine 顯示不同訊息。"
+    },
+    {
+      "start": 496.19,
+      "end": 500.75,
+      "en": "So we're going to write line and we're going to say name.",
+      "zh": "所以 WriteLine，再顯示 Name。"
+    },
+    {
+      "start": 500.75,
+      "end": 505.96,
+      "en": "That's how a name see you in the lockers.",
+      "zh": "那是自己的名字，說「更衣室見」。"
+    },
+    {
+      "start": 507.07,
+      "end": 510.1,
+      "en": "And then the name of the player that's just being sent off.",
+      "zh": "再加剛被罰下場的球員名稱。"
+    },
+    {
+      "start": 510.1,
+      "end": 511.51,
+      "en": "So PS dot name.",
+      "zh": "所以 ps.Name。"
+    },
+    {
+      "start": 511.51,
+      "end": 512.14,
+      "en": "There we go.",
+      "zh": "就這樣。"
+    },
+    {
+      "start": 512.26,
+      "end": 519.1,
+      "en": "Okay, so we have some subscriptions on the overall event bus on both the player as well as the coach.",
+      "zh": "好，球員和教練都對整體事件匯流排建立了訂閱。"
+    },
+    {
+      "start": 519.1,
+      "end": 525.25,
+      "en": "And what we need to do now is we need to glue everything together using a dependency injection container, which really isn't difficult.",
+      "zh": "接著透過相依性注入容器，把所有內容連起來，真的不困難。"
+    },
+    {
+      "start": 525.25,
+      "end": 532.21,
+      "en": "So in Autofac I'll make a new container builder like so let's get all the right imports in place.",
+      "zh": "在 Autofac 中建立 ContainerBuilder，像這樣，補上所有正確的匯入。"
+    },
+    {
+      "start": 532.21,
+      "end": 535.81,
+      "en": "I will first of all register a couple of types.",
+      "zh": "首先註冊幾個型別。"
+    },
+    {
+      "start": 535.81,
+      "end": 540.88,
+      "en": "I need to register the event broker and remember the event broker has to be shared between all the components.",
+      "zh": "需要註冊 EventBroker，記得必須在所有元件之間共用。"
+    },
+    {
+      "start": 540.88,
+      "end": 542.98,
+      "en": "It's injected into the same component.",
+      "zh": "要注入的是同一個元件。"
+    },
+    {
+      "start": 542.98,
+      "end": 545.77,
+      "en": "So it has to be a singleton because we only need one really.",
+      "zh": "因此必須是單例，因為真的只需要一個。"
+    },
+    {
+      "start": 545.77,
+      "end": 550.99,
+      "en": "And then of course we register the football types.",
+      "zh": "接著當然註冊足球相關型別。"
+    },
+    {
+      "start": 550.99,
+      "end": 556.09,
+      "en": "So we register the football coach, we register the player.",
+      "zh": "註冊 FootballCoach，再註冊 FootballPlayer。"
+    },
+    {
+      "start": 556.09,
+      "end": 559.57,
+      "en": "But remember with the player, we got this situation where you need to.",
+      "zh": "但記得，球員有個情況，需要"
+    },
+    {
+      "start": 559.81,
+      "end": 561.34,
+      "en": "Feed the player the name.",
+      "zh": "提供 Name。"
+    },
+    {
+      "start": 561.34,
+      "end": 565.51,
+      "en": "So we made a constructor, which actually takes not just the event broker but the name as well.",
+      "zh": "建立的建構函式，不只接受 EventBroker，也接受 Name。"
+    },
+    {
+      "start": 565.51,
+      "end": 566.89,
+      "en": "So that's going to be a bit tricky.",
+      "zh": "所以有點麻煩。"
+    },
+    {
+      "start": 566.89,
+      "end": 573.88,
+      "en": "But once again, in Autofac, everything is possible, so we're going to register the player just doing it differently.",
+      "zh": "但同樣地，在 Autofac 都做得到，所以註冊球員時，採取不同方式。"
+    },
+    {
+      "start": 573.88,
+      "end": 577.54,
+      "en": "So we're going to say register with a lambda.",
+      "zh": "使用接受 Lambda 的 Register。"
+    },
+    {
+      "start": 577.63,
+      "end": 585.55,
+      "en": "So it's going to be C comma P, And here what we're going to do is we're going to make a new football player",
+      "zh": "所以參數是 c、p，這裡建立 new FootballPlayer，"
+    },
+    {
+      "start": 587.92,
+      "end": 591.34,
+      "en": "and the event broker has to be resolved from the container.",
+      "zh": "EventBroker 必須從容器解析。"
+    },
+    {
+      "start": 591.34,
+      "end": 593.23,
+      "en": "So that's what we're going to do here.",
+      "zh": "所以在這裡這樣做。"
+    },
+    {
+      "start": 593.23,
+      "end": 595.6,
+      "en": "I'll just lay it out nicely.",
+      "zh": "把它排得整齊一點。"
+    },
+    {
+      "start": 595.63,
+      "end": 605.35,
+      "en": "So here the first argument is that we take the container and we resolve a football or we resolve the event broker rather.",
+      "zh": "第一個引數，是從容器 Resolve 足球——更正，是 Resolve<EventBroker>。"
+    },
+    {
+      "start": 605.35,
+      "end": 607.09,
+      "en": "So that's the first argument.",
+      "zh": "這是第一個引數。"
+    },
+    {
+      "start": 607.21,
+      "end": 610.27,
+      "en": "And the second argument is going to be provided later on.",
+      "zh": "第二個引數之後才提供。"
+    },
+    {
+      "start": 610.27,
+      "end": 616.75,
+      "en": "So that's going to be an argument named it's going to be a string argument named name.",
+      "zh": "所以是具名引數，string 型別，名稱是 name。"
+    },
+    {
+      "start": 616.75,
+      "end": 617.38,
+      "en": "There we go.",
+      "zh": "就這樣。"
+    },
+    {
+      "start": 617.38,
+      "end": 623.99,
+      "en": "So this is how you configure things in the dependency injection container so you can subsequently provide the names of whatever players you need.",
+      "zh": "這是相依性注入容器的設定方式，之後就能提供需要的球員名稱。"
+    },
+    {
+      "start": 623.99,
+      "end": 625.67,
+      "en": "So now we're going to build the container.",
+      "zh": "現在建置容器。"
+    },
+    {
+      "start": 625.67,
+      "end": 635.57,
+      "en": "So using var C equals container builder dot build, and we can actually start using the container to actually set up our scenario.",
+      "zh": "所以 using，var c = containerBuilder.Build，接著能開始用容器設定情境。"
+    },
+    {
+      "start": 635.62,
+      "end": 637.49,
+      "en": "We're going to have some players and whatnot.",
+      "zh": "會有一些球員等等。"
+    },
+    {
+      "start": 637.49,
+      "end": 646.19,
+      "en": "So I'm going to have a coach that's going to be C dot resolve and get the coach in here, football coach like so.",
+      "zh": "建立教練，c.Resolve，取得 FootballCoach，像這樣。"
+    },
+    {
+      "start": 646.19,
+      "end": 649.76,
+      "en": "Now in addition, I'm going to make two football players.",
+      "zh": "此外，建立兩位足球員。"
+    },
+    {
+      "start": 649.76,
+      "end": 655.25,
+      "en": "So var player one equals and then I'll resolve the football player.",
+      "zh": "所以 var player1 =，再 Resolve<FootballPlayer>。"
+    },
+    {
+      "start": 656.33,
+      "end": 657.8,
+      "en": "But I'll give them names.",
+      "zh": "但要給名稱。"
+    },
+    {
+      "start": 657.8,
+      "end": 667.19,
+      "en": "So here I make a new named parameter called Name, and I'll provide the name John and I'll duplicate",
+      "zh": "這裡 new NamedParameter，叫 name，提供 John，再複製，"
+    },
+    {
+      "start": 667.19,
+      "end": 669.17,
+      "en": "this and provide the name Chris.",
+      "zh": "提供 Chris。"
+    },
+    {
+      "start": 670.79,
+      "end": 673.19,
+      "en": "Okay, so that's going to be player one and player two.",
+      "zh": "好，所以是 player1 和 player2。"
+    },
+    {
+      "start": 673.19,
+      "end": 676.16,
+      "en": "And then of course, I want to simulate them scoring goals.",
+      "zh": "接著當然想模擬他們進球。"
+    },
+    {
+      "start": 676.16,
+      "end": 679.07,
+      "en": "So I'm going to have player one dot score.",
+      "zh": "所以 player1.Score。"
+    },
+    {
+      "start": 681.14,
+      "end": 683.38,
+      "en": "Do we have score or we haven't done it yet?",
+      "zh": "有 Score 嗎，還沒做？"
+    },
+    {
+      "start": 683.39,
+      "end": 690.17,
+      "en": "Yes, that's another thing that we need to do because notifications, because you need to actually notify when somebody scores a goal.",
+      "zh": "對，還需要做這件事：通知，因為有人進球時，需要真的通知。"
+    },
+    {
+      "start": 690.17,
+      "end": 693.05,
+      "en": "So we haven't implemented this yet, but we're going to do it now.",
+      "zh": "這還沒實作，現在來做。"
+    },
+    {
+      "start": 693.05,
+      "end": 694.49,
+      "en": "It's not particularly difficult.",
+      "zh": "不特別困難。"
+    },
+    {
+      "start": 694.49,
+      "end": 700.55,
+      "en": "So let's go to football player and let's add a particular method for scoring goals.",
+      "zh": "到 FootballPlayer，加入一個進球方法。"
+    },
+    {
+      "start": 700.55,
+      "end": 703.34,
+      "en": "So in this case, I'm going to just have a method called score.",
+      "zh": "這裡提供叫 Score 的方法。"
+    },
+    {
+      "start": 703.34,
+      "end": 706.25,
+      "en": "And essentially we're going to keep the number of goals scored.",
+      "zh": "基本上，保留進球數。"
+    },
+    {
+      "start": 706.25,
+      "end": 719.33,
+      "en": "So I'll have public int, int goals scored, get set originally zero, and whenever you score, you",
+      "zh": "所以 public int GoalsScored，有 get、set，起初是 0；每當進球，"
+    },
+    {
+      "start": 719.33,
+      "end": 724.43,
+      "en": "do goals scored plus plus followed by publishing something on the broker.",
+      "zh": "GoalsScored++，接著在 Broker 上發布事件。"
+    },
+    {
+      "start": 724.43,
+      "end": 729.98,
+      "en": "So here we're going to say broker dot publish and we're going to publish an event on the broker for everyone to see.",
+      "zh": "所以 broker.Publish，發布事件，讓大家都看到。"
+    },
+    {
+      "start": 729.98,
+      "end": 737.54,
+      "en": "So that's going to be a player scored event where the name of the player is the name and the number",
+      "zh": "它是 PlayerScoredEvent，球員 Name 是自己的 Name，而"
+    },
+    {
+      "start": 737.54,
+      "end": 743.28,
+      "en": "of goals scored is the number of goals scored that we are kind of storing here.",
+      "zh": "GoalsScored 是這裡儲存的進球數。"
+    },
+    {
+      "start": 743.31,
+      "end": 744.96,
+      "en": "Goals scored.",
+      "zh": "GoalsScored。"
+    },
+    {
+      "start": 745.05,
+      "end": 745.59,
+      "en": "Interesting.",
+      "zh": "有趣。"
+    },
+    {
+      "start": 745.59,
+      "end": 747.9,
+      "en": "I got too many equals in here.",
+      "zh": "這裡放太多等號了。"
+    },
+    {
+      "start": 747.99,
+      "end": 750.42,
+      "en": "Okay, so this is how you publish a score event.",
+      "zh": "好，這就是發布進球事件的方式。"
+    },
+    {
+      "start": 750.42,
+      "end": 757.11,
+      "en": "And similarly, if you decide to assault the referee, then you're going to be sent off.",
+      "zh": "同樣，如果決定攻擊裁判，就會被罰下場。"
+    },
+    {
+      "start": 757.44,
+      "end": 764.28,
+      "en": "So in this case, all you do is you publish a different event, you publish a new player sent off event.",
+      "zh": "這時只要發布另一種事件，new PlayerSentOffEvent。"
+    },
+    {
+      "start": 764.28,
+      "end": 768.3,
+      "en": "And here the the name is still the name.",
+      "zh": "這裡 Name 仍然是自己的 Name。"
+    },
+    {
+      "start": 768.57,
+      "end": 771.27,
+      "en": "And the reason is violence.",
+      "zh": "Reason 是 Violence。"
+    },
+    {
+      "start": 772.05,
+      "end": 773.64,
+      "en": "Reason is violence.",
+      "zh": "Reason 是 Violence。"
+    },
+    {
+      "start": 773.67,
+      "end": 774.36,
+      "en": "There we go.",
+      "zh": "就這樣。"
+    },
+    {
+      "start": 774.51,
+      "end": 776.72,
+      "en": "In quotes, obviously, because it's a string.",
+      "zh": "當然要引號，因為是字串。"
+    },
+    {
+      "start": 776.73,
+      "end": 778.8,
+      "en": "So let's do this.",
+      "zh": "來做。"
+    },
+    {
+      "start": 779.22,
+      "end": 779.7,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 779.7,
+      "end": 786.42,
+      "en": "We're now done in terms of actually having methods for generating different events on the player.",
+      "zh": "現在真的有了替球員產生不同事件的方法。"
+    },
+    {
+      "start": 786.42,
+      "end": 794.25,
+      "en": "So coming back to our set up, what we can do is we can get the player scoring first of all and maybe player getting sent off.",
+      "zh": "回到設定，首先可以讓球員進球，也許再讓球員被罰下場。"
+    },
+    {
+      "start": 794.25,
+      "end": 803.7,
+      "en": "So Player one dot score, well we already got it once, so we may as well do it three times in a row because only get two notifications thanks to the code.",
+      "zh": "player1.Score，已經呼叫一次，不妨連續三次，因為依程式碼，教練只通知兩次。"
+    },
+    {
+      "start": 803.7,
+      "end": 804.87,
+      "en": "So we shouldn't get this one.",
+      "zh": "所以這個不該收到教練通知。"
+    },
+    {
+      "start": 804.87,
+      "end": 807.18,
+      "en": "This should be completely ignored.",
+      "zh": "會被完全忽略。"
+    },
+    {
+      "start": 807.18,
+      "end": 814.08,
+      "en": "And then of course, player one gets to assault the referee and subsequently gets sent off and then player two scores.",
+      "zh": "接著當然，player1 攻擊裁判，被罰下場，再由 player2 進球。"
+    },
+    {
+      "start": 815.13,
+      "end": 815.52,
+      "en": "All right.",
+      "zh": "好。"
+    },
+    {
+      "start": 815.52,
+      "end": 822.54,
+      "en": "So we now have this rather large setup for the coach and two players being created using a dependency injection container.",
+      "zh": "現在有個相當大的設定，透過相依性注入容器，建立教練與兩位球員。"
+    },
+    {
+      "start": 822.57,
+      "end": 827.85,
+      "en": "This is relevant because the event broker gets automatically injected and it's a singleton.",
+      "zh": "這有關係，因為 EventBroker 會自動注入，而且是單例。"
+    },
+    {
+      "start": 827.85,
+      "end": 832.98,
+      "en": "So let's see if we can actually get this to run and to provide certain amount of output.",
+      "zh": "看看能不能執行，提供一些輸出。"
+    },
+    {
+      "start": 833.01,
+      "end": 837.72,
+      "en": "It should be quite a lot because, well, we have many places where there is output.",
+      "zh": "應該有很多，因為很多位置都有輸出。"
+    },
+    {
+      "start": 837.81,
+      "end": 840.12,
+      "en": "Okay, so let's go through this step by step.",
+      "zh": "好，逐步看看。"
+    },
+    {
+      "start": 840.12,
+      "end": 846.3,
+      "en": "So player one scores the player, one name is John, so the coach is happy and also Chris, the other player is happy.",
+      "zh": "player1 進球，名字是 John，所以教練高興，另一個球員 Chris 也高興。"
+    },
+    {
+      "start": 846.3,
+      "end": 848.37,
+      "en": "Then player one scores again.",
+      "zh": "player1 再進球。"
+    },
+    {
+      "start": 848.37,
+      "end": 849.33,
+      "en": "So we have well done.",
+      "zh": "所以顯示「做得好，"
+    },
+    {
+      "start": 849.33,
+      "end": 851.25,
+      "en": "John from both the player and the coach.",
+      "zh": "John」，球員和教練都會說。"
+    },
+    {
+      "start": 851.25,
+      "end": 859.26,
+      "en": "But the third one, remember the coach doesn't care if you score more than two goals, so we only get the congratulations from the second player.",
+      "zh": "但第三次，記得教練不在乎超過兩球，所以只有另一位球員祝賀。"
+    },
+    {
+      "start": 859.62,
+      "end": 865.53,
+      "en": "Now what happens is player one decides to assault the referee so they get sent off and the coach says, How could you, John?",
+      "zh": "接著 player1 決定攻擊裁判，被罰下場，教練說「你怎麼能這樣，John？」"
+    },
+    {
+      "start": 865.53,
+      "end": 869.49,
+      "en": "And by this point, John has effectively left.",
+      "zh": "此時 John 實際上已經離場。"
+    },
+    {
+      "start": 869.49,
+      "end": 872.4,
+      "en": "But when he's leaving, Chris says, See you in the lockers.",
+      "zh": "離場時，Chris 說「更衣室見，"
+    },
+    {
+      "start": 872.4,
+      "end": 874.35,
+      "en": "John So that's exactly what we wanted.",
+      "zh": "John」。這正是我們想要的。"
+    },
+    {
+      "start": 874.35,
+      "end": 878.25,
+      "en": "And then finally Chris scores and the coach says, Well done, Chris.",
+      "zh": "最後 Chris 進球，教練說「做得好，Chris」。"
+    },
+    {
+      "start": 878.25,
+      "end": 889.35,
+      "en": "And John also says, Nicely done, Chris And this is one of the things that you could probably kill in the sense that this subscription has to be ended because John is not on the field.",
+      "zh": "John 也說「做得漂亮，Chris」。這個行為也許應該取消，因為 John 不在場上，訂閱應該結束。"
+    },
+    {
+      "start": 889.35,
+      "end": 895.38,
+      "en": "So if you want to end the subscription prematurely, there's absolutely no problem in actually doing",
+      "zh": "如果想提早結束訂閱，完全可以"
+    },
+    {
+      "start": 895.38,
+      "end": 902.55,
+      "en": "this because essentially you can you can store the subscription in the sense that whenever you have",
+      "zh": "做到，因為基本上，可以把訂閱存起來；每當球員有這些"
+    },
+    {
+      "start": 902.55,
+      "end": 910.47,
+      "en": "these things on the player, you can say that, Oh, whenever we're sent off, the subscriptions are actually, you know, off the table.",
+      "zh": "訂閱，就能指定，當我們被罰下場，這些訂閱就不再保留。"
+    },
+    {
+      "start": 910.47,
+      "end": 913.17,
+      "en": "They are no longer no longer relevant.",
+      "zh": "不再有關。"
+    },
+    {
+      "start": 913.17,
+      "end": 914.97,
+      "en": "So that's, that's quite easy to do.",
+      "zh": "所以很容易。"
+    },
+    {
+      "start": 915,
+      "end": 917.4,
+      "en": "You just store the subscription and you get rid of it.",
+      "zh": "只要儲存訂閱，再移除它。"
+    },
+    {
+      "start": 917.4,
+      "end": 928.5,
+      "en": "So this is a small demo of how you would set up an event bus or an event broker, depending on the terminology you prefer, using reactive extensions as well as a dependency injection container.",
+      "zh": "這是透過 Reactive Extensions 和相依性注入容器，設定事件匯流排，或事件仲介器的小示範，取決於你偏好的術語。"
+    }
+  ]
+}

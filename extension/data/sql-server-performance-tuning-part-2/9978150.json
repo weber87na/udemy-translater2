@@ -1,0 +1,1507 @@
+{
+  "courseId": "1446866",
+  "lectureId": "9978150",
+  "title": "DTA INDEXING AND QUERY STORE",
+  "section": 1,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "0b4c0536917367dc22c6c26193e8eeed7d992bf641f9fedc93223f1e0d6e08c1",
+  "cues": [
+    {
+      "start": 0.38,
+      "end": 3.62,
+      "en": "Welcome to How to Become a Production SQL Database Administrator.",
+      "zh": "歡迎來到「如何成為正式環境 SQL 資料庫管理員」。"
+    },
+    {
+      "start": 3.62,
+      "end": 4.67,
+      "en": "My name is Raphael.",
+      "zh": "我是 Raphael。"
+    },
+    {
+      "start": 4.82,
+      "end": 14.27,
+      "en": "Before we leave indexing and the solutions of indexing, I want to go over one more thing regarding indexing, and that is following.",
+      "zh": "在結束索引及其處理方法之前，我還想再談一件與索引有關的事。"
+    },
+    {
+      "start": 14.27,
+      "end": 19.19,
+      "en": "What if you had so many tables and blocks and statements to index and fine tune?",
+      "zh": "如果有很多資料表、程式區塊與陳述式需要建立索引並調校，該怎麼辦？"
+    },
+    {
+      "start": 19.22,
+      "end": 22.7,
+      "en": "Do you have to do them a little bit at a time or as we've been doing?",
+      "zh": "一定要像前面那樣，一次處理一小部分嗎？"
+    },
+    {
+      "start": 22.7,
+      "end": 24.19,
+      "en": "And the answer is no.",
+      "zh": "答案是不必。"
+    },
+    {
+      "start": 24.2,
+      "end": 32.93,
+      "en": "What we can do and what you should do is collect a workload similar to collecting a workload with the SQL profiler.",
+      "zh": "我們可以、也應該收集工作負載，方式類似先前用 SQL Profiler 收集工作負載。"
+    },
+    {
+      "start": 32.93,
+      "end": 40.67,
+      "en": "But this time we're going to use the query store that is exclusive to only 2016 and 17 and beyond.",
+      "zh": "不過這次要使用 Query Store；它只適用於 SQL Server 2016、2017 與之後的版本。"
+    },
+    {
+      "start": 40.67,
+      "end": 42.35,
+      "en": "So take a note of that.",
+      "zh": "請記住這點。"
+    },
+    {
+      "start": 42.53,
+      "end": 46.01,
+      "en": "What I'm going to demonstrate to you here is moving forward.",
+      "zh": "接下來我要示範的是往後應採用的方法。"
+    },
+    {
+      "start": 46.01,
+      "end": 47.87,
+      "en": "I don't want to go backwards in teaching.",
+      "zh": "我不想一直回頭教舊方法。"
+    },
+    {
+      "start": 47.87,
+      "end": 52.16,
+      "en": "I want to move forwards because SQL Profiler will become deprecated.",
+      "zh": "我想往前走，因為 SQL Profiler 將被淘汰。"
+    },
+    {
+      "start": 52.16,
+      "end": 55.88,
+      "en": "And that's how we used to do it, along with events, extended events.",
+      "zh": "過去我們就是用它，以及事件、擴充事件來處理。"
+    },
+    {
+      "start": 55.88,
+      "end": 60.9,
+      "en": "But since the query store is a great tool, I'm going to use that in this demonstration.",
+      "zh": "Query Store 是很棒的工具，所以這次示範會使用它。"
+    },
+    {
+      "start": 61.41,
+      "end": 69.75,
+      "en": "So what you have to do in order to index the entire database, if you will, is first, create a workload",
+      "zh": "若想替整個資料庫進行索引調校，首先要建立工作負載。"
+    },
+    {
+      "start": 70.17,
+      "end": 77.22,
+      "en": "workload and then run the database tuning advisor or the DTA against it to see which tables need indexing.",
+      "zh": "接著讓 Database Tuning Advisor，也就是 DTA，分析這份工作負載，判斷哪些資料表需要索引。"
+    },
+    {
+      "start": 77.22,
+      "end": 79.35,
+      "en": "And this is what I'm going to demonstrate to you here.",
+      "zh": "這就是這段影片要示範的內容。"
+    },
+    {
+      "start": 79.35,
+      "end": 84.18,
+      "en": "So this will this video will demonstrate how to use the database.",
+      "zh": "這段影片會示範如何使用資料庫……"
+    },
+    {
+      "start": 85.35,
+      "end": 86.94,
+      "en": "How do you do the bass tuning?",
+      "zh": "如何使用 Database Tuning……"
+    },
+    {
+      "start": 86.94,
+      "end": 88.47,
+      "en": "Oops, poor typing here.",
+      "zh": "哎，這裡打字打錯了。"
+    },
+    {
+      "start": 88.47,
+      "end": 96.72,
+      "en": "Sorry, advisor and query store for finding out which scripts sprockets need fine index tuning.",
+      "zh": "抱歉，是 Advisor，搭配 Query Store，找出哪些指令碼與預存程序需要調校索引。"
+    },
+    {
+      "start": 96.72,
+      "end": 102.87,
+      "en": "Now a couple of things we need to do before we actually do this, and that is we're going to use the query store.",
+      "zh": "實際開始之前，有幾件事要先準備；我們會使用 Query Store。"
+    },
+    {
+      "start": 102.87,
+      "end": 113.67,
+      "en": "And as you know, query store is a great tool that is a monitoring tool for all What's going on behind the scenes for the SQL Server and as such, it collects all the data, relevant data.",
+      "zh": "大家知道，Query Store 是很棒的監控工具，會收集 SQL Server 幕後運作的相關資料。"
+    },
+    {
+      "start": 114.06,
+      "end": 120.33,
+      "en": "So for our purposes, what we're going to do as you notice query store is database level.",
+      "zh": "就這次的用途來說，要注意 Query Store 是資料庫層級的功能。"
+    },
+    {
+      "start": 120.36,
+      "end": 125.94,
+      "en": "What that means is I can execute the query store for specific databases and collect the data from them.",
+      "zh": "也就是說，我可以針對特定資料庫啟用 Query Store，收集該資料庫的資料。"
+    },
+    {
+      "start": 125.94,
+      "end": 127.41,
+      "en": "So that's one of the benefit.",
+      "zh": "這是它的一項優點。"
+    },
+    {
+      "start": 127.41,
+      "end": 139.23,
+      "en": "So we're the first thing we're going to do is turn on the query store for each database that I want to monitor for index tuning and then using the index tuning advisor with the query store to determine",
+      "zh": "首先，要替每個想監控並進行索引調校的資料庫啟用 Query Store，再搭配索引調校顧問，判斷……"
+    },
+    {
+      "start": 139.23,
+      "end": 141.75,
+      "en": "which table needs indexing.",
+      "zh": "哪些資料表需要索引。"
+    },
+    {
+      "start": 141.84,
+      "end": 144.36,
+      "en": "So a couple of things also must be used.",
+      "zh": "另外還有幾項使用條件。"
+    },
+    {
+      "start": 144.39,
+      "end": 149.34,
+      "en": "Must be SQL SSmS version 16.4 or higher.",
+      "zh": "SQL Server Management Studio，也就是 SSMS，必須是 16.4 或更新版本。"
+    },
+    {
+      "start": 149.37,
+      "end": 151.92000000000002,
+      "en": "Now how do you check if you've got that?",
+      "zh": "要怎麼確認版本呢？"
+    },
+    {
+      "start": 151.92000000000002,
+      "end": 156.24,
+      "en": "Obviously I'm using a version of SQL 2016.",
+      "zh": "我這裡使用 SQL Server 2016。"
+    },
+    {
+      "start": 156.24,
+      "end": 159.51,
+      "en": "You can use 17, 16 and 17.",
+      "zh": "你可以使用 2016 或 2017。"
+    },
+    {
+      "start": 159.54,
+      "end": 162.39,
+      "en": "How do you find out what version of the SSmS?",
+      "zh": "要如何查看 SSMS 的版本？"
+    },
+    {
+      "start": 162.42000000000002,
+      "end": 166.07999999999998,
+      "en": "Not the SQL Server but the SSmS version?",
+      "zh": "注意，是 SSMS 的版本，不是 SQL Server 的版本。"
+    },
+    {
+      "start": 166.07999999999998,
+      "end": 169.11,
+      "en": "And to do that you go simply here go to help.",
+      "zh": "很簡單，到這裡選 Help。"
+    },
+    {
+      "start": 169.73,
+      "end": 170.6,
+      "en": "About.",
+      "zh": "再選 About。"
+    },
+    {
+      "start": 170.87,
+      "end": 178.21,
+      "en": "And as you can see, I've got the Zmz 17.4, which is greater obviously than 16.4.",
+      "zh": "可以看到，我的 SSMS 是 17.4，當然比 16.4 更新。"
+    },
+    {
+      "start": 178.22,
+      "end": 179.69,
+      "en": "So take a note of that.",
+      "zh": "請記住這點。"
+    },
+    {
+      "start": 180.43,
+      "end": 181.78,
+      "en": "A couple other things.",
+      "zh": "另外還有幾件事。"
+    },
+    {
+      "start": 182.56,
+      "end": 187.63,
+      "en": "If you wanted to check for updates, go to Tools, Check, update, and then click update.",
+      "zh": "如果想檢查更新，就到 Tools、Check for Updates，再按 Update。"
+    },
+    {
+      "start": 187.63,
+      "end": 199.27,
+      "en": "So if you want to if you don't have the older version, go over here to tools, check for updates and it'll give you this option here of what needs to be updating and you'll get a list here and you can",
+      "zh": "如果版本不符合要求，就到 Tools、Check for Updates，這裡會列出需要更新的項目……"
+    },
+    {
+      "start": 199.27,
+      "end": 200.44,
+      "en": "click on Update.",
+      "zh": "然後按 Update。"
+    },
+    {
+      "start": 200.44,
+      "end": 202.84,
+      "en": "So that will do it if you don't have the versions.",
+      "zh": "版本不符時，這樣就能處理。"
+    },
+    {
+      "start": 202.84,
+      "end": 205.21,
+      "en": "So having said that, let's move along now.",
+      "zh": "說完這些，我們繼續。"
+    },
+    {
+      "start": 205.21,
+      "end": 211.99,
+      "en": "The other couple of things that I noticed is that you cannot use query store with multiple databases at once.",
+      "zh": "我還發現，不能同時對多個資料庫使用 Query Store 進行這項操作。"
+    },
+    {
+      "start": 211.99,
+      "end": 218.82999999999998,
+      "en": "So since the query store is based on each individual database, when you run the query store against",
+      "zh": "Query Store 是各資料庫各自獨立的，所以把它當成……"
+    },
+    {
+      "start": 218.82999999999998,
+      "end": 227.44,
+      "en": "the database tuning advisor, the database tuning advisor or the DTA will only execute against one query store with one database at a time.",
+      "zh": "Database Tuning Advisor，也就是 DTA，的輸入時，一次只能分析一個資料庫的 Query Store。"
+    },
+    {
+      "start": 227.44,
+      "end": 228.7,
+      "en": "So this is something I found.",
+      "zh": "這是我實際發現的情況。"
+    },
+    {
+      "start": 228.73,
+      "end": 231.34,
+      "en": "Unless it's recently changed, I'm not familiar with it.",
+      "zh": "除非最近有變更，否則就我所知是如此。"
+    },
+    {
+      "start": 231.34,
+      "end": 237.79,
+      "en": "So DTA action apply and save the query when creating this and I'll be showing you that now.",
+      "zh": "建立之後，可以在 DTA 的 Actions 中套用或儲存建議；等一下我會示範。"
+    },
+    {
+      "start": 237.79,
+      "end": 239.87,
+      "en": "So let's start beginning.",
+      "zh": "那就開始吧。"
+    },
+    {
+      "start": 239.87,
+      "end": 243.89,
+      "en": "So the first thing is I'm just going to view the plan cache.",
+      "zh": "首先，我要查看計畫快取。"
+    },
+    {
+      "start": 243.89,
+      "end": 250.37,
+      "en": "And as you probably know or you certainly should know if I highlight this and execute it, these are",
+      "zh": "大家應該知道，選取這段並執行後，這裡顯示的是……"
+    },
+    {
+      "start": 250.37,
+      "end": 257.54,
+      "en": "all the planned caches that we have for all the various various text and query plans that we've been executed.",
+      "zh": "各種已執行陳述式的文字及查詢計畫快取。"
+    },
+    {
+      "start": 257.54,
+      "end": 262.25,
+      "en": "So just to get to the queries, I'm going to be executing in the front line.",
+      "zh": "為了讓接下來要執行的查詢更容易辨識，"
+    },
+    {
+      "start": 262.25,
+      "end": 269.42,
+      "en": "I'm going to actually clear the clear the cache using this DB, CC three pro cache.",
+      "zh": "我要用 DBCC FREEPROCCACHE 清除快取。"
+    },
+    {
+      "start": 269.42,
+      "end": 271.73,
+      "en": "Now look at this right here.",
+      "zh": "注意這裡的說明。"
+    },
+    {
+      "start": 271.85,
+      "end": 273.68,
+      "en": "Clear plan cache.",
+      "zh": "清除計畫快取。"
+    },
+    {
+      "start": 273.68,
+      "end": 276.11,
+      "en": "Do not do this in a production base.",
+      "zh": "不要在正式環境資料庫做這件事。"
+    },
+    {
+      "start": 276.14,
+      "end": 278.57,
+      "en": "Do not do this in a production server.",
+      "zh": "不要在正式環境伺服器執行。"
+    },
+    {
+      "start": 278.57,
+      "end": 279.51,
+      "en": "Do not do this.",
+      "zh": "不要這樣做。"
+    },
+    {
+      "start": 279.56,
+      "end": 283.76,
+      "en": "Do this in a production server or you're going to have a lot of problems and issues.",
+      "zh": "如果在正式環境伺服器做，會引發很多問題。"
+    },
+    {
+      "start": 283.76,
+      "end": 285.35,
+      "en": "So this is only for demonstration.",
+      "zh": "這裡只是示範。"
+    },
+    {
+      "start": 285.35,
+      "end": 287.39,
+      "en": "That's why I've said it three times.",
+      "zh": "所以我才重複強調三次。"
+    },
+    {
+      "start": 287.39,
+      "end": 288.71,
+      "en": "So I'm going to execute this.",
+      "zh": "現在我要執行它。"
+    },
+    {
+      "start": 288.71,
+      "end": 291.05,
+      "en": "Do not do this in a production only on test.",
+      "zh": "不要在正式環境執行，只能在測試環境做。"
+    },
+    {
+      "start": 291.08,
+      "end": 301.1,
+      "en": "Everything I've been teaching you from day one class should be always on a test until you've tested it thoroughly and fairly confident before you move to prod.",
+      "zh": "從第一堂課開始，我教的操作都應該先在測試環境充分驗證，確定有把握後再移到正式環境。"
+    },
+    {
+      "start": 301.1,
+      "end": 302.84,
+      "en": "So let's execute that.",
+      "zh": "執行吧。"
+    },
+    {
+      "start": 302.93,
+      "end": 305.27,
+      "en": "And now obviously most of it is going to be gone.",
+      "zh": "現在可以看到，大部分快取已經清掉了。"
+    },
+    {
+      "start": 306.05,
+      "end": 312.5,
+      "en": "So having said that, the first thing I want to do is set up the query store and generate some activity.",
+      "zh": "接著，第一件事是設定 Query Store，並產生一些活動。"
+    },
+    {
+      "start": 312.53,
+      "end": 315.44,
+      "en": "Now, obviously, as you know, if I go here.",
+      "zh": "大家可以看到，如果我到這裡，"
+    },
+    {
+      "start": 316.06,
+      "end": 317.81,
+      "en": "And go here.",
+      "zh": "再到這裡。"
+    },
+    {
+      "start": 317.83,
+      "end": 319.53,
+      "en": "This is the database I'm going to be using.",
+      "zh": "這就是我要使用的資料庫。"
+    },
+    {
+      "start": 319.54,
+      "end": 326.74,
+      "en": "If I click on it and refresh, you'll see that I do not have a folder called Query Store, and that's because I have not activated it.",
+      "zh": "點選並重新整理後，可以看到沒有 Query Store 資料夾，因為我還沒啟用它。"
+    },
+    {
+      "start": 326.77,
+      "end": 331.24,
+      "en": "You can do it two ways with the SQL script or the gooey.",
+      "zh": "有兩種啟用方式：SQL 指令碼或圖形介面。"
+    },
+    {
+      "start": 331.24,
+      "end": 337.6,
+      "en": "The gooey is very simple right click and this is specific to databases properties.",
+      "zh": "圖形介面很簡單，對個別資料庫按右鍵，選 Properties。"
+    },
+    {
+      "start": 338.27,
+      "end": 338.72,
+      "en": "Right here.",
+      "zh": "就在這裡。"
+    },
+    {
+      "start": 338.72,
+      "end": 339.95,
+      "en": "You'll see the query store.",
+      "zh": "可以看到 Query Store。"
+    },
+    {
+      "start": 339.98,
+      "end": 344.96,
+      "en": "Then all you have to do is go here and go read, write and go as soon as you go.",
+      "zh": "把這裡設為 Read Write，再按……"
+    },
+    {
+      "start": 344.96,
+      "end": 345.68,
+      "en": "Okay?",
+      "zh": "OK。"
+    },
+    {
+      "start": 345.71,
+      "end": 346.64,
+      "en": "It'll execute.",
+      "zh": "設定就會執行。"
+    },
+    {
+      "start": 346.67,
+      "end": 347.54,
+      "en": "Now I'm going to do it.",
+      "zh": "現在我要來操作。"
+    },
+    {
+      "start": 347.54,
+      "end": 348.65,
+      "en": "You can do it that way also.",
+      "zh": "你也可以採用剛才那種方式。"
+    },
+    {
+      "start": 348.65,
+      "end": 359.32,
+      "en": "And I've gone over the query query stores in SQL 2016 new features course, so I highly recommend you do that because it's time to catch up if you haven't.",
+      "zh": "我在「SQL Server 2016 新功能」課程介紹過 Query Store；如果還沒跟上，強烈建議去學一下。"
+    },
+    {
+      "start": 359.33,
+      "end": 362.84,
+      "en": "So you can also, of course, script it out, which I'm going to.",
+      "zh": "當然，也可以寫成指令碼，我現在就用這種方式。"
+    },
+    {
+      "start": 362.87,
+      "end": 368.6,
+      "en": "So here you can see if I highlight this and execute it, it's successful.",
+      "zh": "選取這段並執行，可以看到已成功。"
+    },
+    {
+      "start": 368.6,
+      "end": 371.74,
+      "en": "And if I go back here, remember there's no query store.",
+      "zh": "再回到這裡，記得剛才沒有 Query Store。"
+    },
+    {
+      "start": 371.75,
+      "end": 373.7,
+      "en": "If I highlight it, there it is.",
+      "zh": "重新整理後，它就出現了。"
+    },
+    {
+      "start": 373.7,
+      "end": 378.41,
+      "en": "So if I expand that these are the things that are capturing the data.",
+      "zh": "展開後，可以看到這些用來呈現收集資料的項目。"
+    },
+    {
+      "start": 378.41,
+      "end": 390.23,
+      "en": "We've got the regressed queries which are long running queries, we've got overall resource consumptions, top resource consuming queries, which we'll be looking at those queries that are being forced plans,",
+      "zh": "有 Regressed Queries，也就是效能退化的查詢、Overall Resource Consumption、等一下會看的 Top Resource Consuming Queries，以及使用強制計畫的查詢……"
+    },
+    {
+      "start": 390.32,
+      "end": 392.39,
+      "en": "high variation and then tracked queries.",
+      "zh": "還有 High Variation 和 Tracked Queries。"
+    },
+    {
+      "start": 392.39,
+      "end": 396.44,
+      "en": "The tracked queries are basically any of the queries that are running in this part.",
+      "zh": "Tracked Queries 基本上就是追蹤這裡正在執行的個別查詢。"
+    },
+    {
+      "start": 396.44,
+      "end": 402,
+      "en": "Here I place here migrate to trackers, then I can individually monitor it.",
+      "zh": "把查詢加入追蹤清單後，就能單獨監控它。"
+    },
+    {
+      "start": 402,
+      "end": 410.28,
+      "en": "So and I've gone over the query store, as I mentioned in the previous courses of SQL performance tuning one, So you should certainly be aware of that.",
+      "zh": "如前面提過的，我也在先前的 SQL 效能調校課程介紹過 Query Store，大家應該已經了解。"
+    },
+    {
+      "start": 410.28,
+      "end": 415.56,
+      "en": "And if you haven't even understood Query store, please take the course.",
+      "zh": "如果還不懂 Query Store，請先去上那門課。"
+    },
+    {
+      "start": 416.01,
+      "end": 422.46,
+      "en": "SQL Administration New Features 2016 is you must now get caught up.",
+      "zh": "也就是「SQL Administration New Features 2016」，現在必須把進度補上。"
+    },
+    {
+      "start": 422.46,
+      "end": 426.15,
+      "en": "So now that that's stored, let's generate some activity.",
+      "zh": "設定好之後，來產生一些活動。"
+    },
+    {
+      "start": 426.15,
+      "end": 435.36,
+      "en": "So as you can see, I've just got a few scripts here using the Adventureworks 2017, it's going to delay it for five seconds, then it'll execute this query.",
+      "zh": "這裡有幾段使用 AdventureWorks2017 的指令碼：先等五秒，再執行這段查詢。"
+    },
+    {
+      "start": 435.36,
+      "end": 446.53,
+      "en": "Basically it's just an inner join between several tables and it'll give me data and then it'll wait five seconds and give me a slightly different one where the product ID is 54, then it'll wait five",
+      "zh": "基本上就是幾個資料表之間的 INNER JOIN，傳回資料後再等五秒，執行另一個稍有不同、ProductID 為 54 的查詢。"
+    },
+    {
+      "start": 446.53,
+      "end": 452.31,
+      "en": "seconds and then it'll give me a count of all the this activity here and that's it.",
+      "zh": "接著再等五秒，計算這裡的資料筆數，就這樣。"
+    },
+    {
+      "start": 452.31,
+      "end": 458.94,
+      "en": "So let's highlight this and this now will generate and this is going to take 42 seconds.",
+      "zh": "選取並執行，讓它產生活動；這段需要 42 秒。"
+    },
+    {
+      "start": 461.15,
+      "end": 466.46,
+      "en": "So remember, while this is a while, this is generating, as you can see now we're getting result set.",
+      "zh": "在它執行期間，可以看到結果集陸續出現。"
+    },
+    {
+      "start": 466.49,
+      "end": 471.26,
+      "en": "What's happening is the query store is capturing all that data.",
+      "zh": "同時，Query Store 正在收集這些資料。"
+    },
+    {
+      "start": 471.29,
+      "end": 473.54,
+      "en": "That's the great benefit of the query store.",
+      "zh": "這就是 Query Store 的一大優點。"
+    },
+    {
+      "start": 473.57,
+      "end": 480.89,
+      "en": "It's I wouldn't say replaced, but it's highly substitutable for the profiler in itself.",
+      "zh": "我不會說它完全取代 Profiler，但很多情況下確實可以替代它。"
+    },
+    {
+      "start": 480.89,
+      "end": 482.71,
+      "en": "And here it does a tremendous amount.",
+      "zh": "它能做非常多事。"
+    },
+    {
+      "start": 482.72,
+      "end": 488.9,
+      "en": "It's also doing, as you've noticed, it's also doing not only the profiler work, but it's also doing",
+      "zh": "大家也注意到了，它不只在做類似 Profiler 的工作，還會……"
+    },
+    {
+      "start": 488.9,
+      "end": 496.04,
+      "en": "the SQL Perfmon work because it is capturing CPU utilization and hardware utilization.",
+      "zh": "收集 CPU 與硬體資源使用情況，發揮一些類似 SQL PerfMon 的作用。"
+    },
+    {
+      "start": 496.04,
+      "end": 501.24,
+      "en": "So this is a great feature that I certainly like and I like to use it more and more.",
+      "zh": "這是很棒的功能，我很喜歡，也越來越常用。"
+    },
+    {
+      "start": 501.26,
+      "end": 503.72,
+      "en": "So while this is finished, as you can see, it's finished.",
+      "zh": "現在已經執行完畢。"
+    },
+    {
+      "start": 503.72,
+      "end": 506.88,
+      "en": "That particular query store has gathered that data.",
+      "zh": "這個 Query Store 已經收集到那些資料。"
+    },
+    {
+      "start": 506.9,
+      "end": 515.96,
+      "en": "So now that it's gathered that data, what I'm going to do now is try to find which which of these need fine tuning indexing.",
+      "zh": "資料收集完後，我接著要找出哪些查詢需要透過索引來調校。"
+    },
+    {
+      "start": 515.96,
+      "end": 522.3,
+      "en": "So to do that, we use the data or the database index tuning advisor.",
+      "zh": "為此，要使用資料庫索引調校顧問。"
+    },
+    {
+      "start": 522.3,
+      "end": 529.71,
+      "en": "So to get to that and there are several ways, but go tools database engine tuning advisor and execute it.",
+      "zh": "開啟方式有幾種，這裡到 Tools，選 Database Engine Tuning Advisor。"
+    },
+    {
+      "start": 530.13,
+      "end": 531.15,
+      "en": "Connect.",
+      "zh": "按 Connect。"
+    },
+    {
+      "start": 531.9,
+      "end": 536.91,
+      "en": "Now, one thing you'll note I want to note immediately here, let's just make this a little bit better.",
+      "zh": "有一點我想立刻提醒大家，先把畫面調整一下。"
+    },
+    {
+      "start": 536.91,
+      "end": 537.37,
+      "en": "Real estate.",
+      "zh": "讓可用空間大一點。"
+    },
+    {
+      "start": 537.39,
+      "end": 540.3,
+      "en": "One thing you'll notice here, right here, this is what I'm talking about.",
+      "zh": "注意這裡，這就是我要說的。"
+    },
+    {
+      "start": 540.36,
+      "end": 546,
+      "en": "If you if you open the and you do not see this option where it says query store.",
+      "zh": "如果開啟之後，沒有看到 Query Store 這個選項，"
+    },
+    {
+      "start": 546.03,
+      "end": 548.73,
+      "en": "Then you have not updated your SSmS.",
+      "zh": "代表你還沒更新 SSMS。"
+    },
+    {
+      "start": 548.73,
+      "end": 549.87,
+      "en": "So make sure you do that.",
+      "zh": "務必先更新。"
+    },
+    {
+      "start": 549.87,
+      "end": 556.19,
+      "en": "And it's only versions 16.4 and I believe 16 SQL 16 and higher.",
+      "zh": "需要 16.4 或更新的 SSMS，而且我認為 SQL Server 也要 2016 或更新版本。"
+    },
+    {
+      "start": 556.2,
+      "end": 566.25,
+      "en": "So you may not see this actually you will not see this in SQL SQL version 2014 since Query store is a new version of 2016.",
+      "zh": "SQL Server 2014 不會有這項功能，因為 Query Store 是 2016 才加入的新功能。"
+    },
+    {
+      "start": 566.25,
+      "end": 569.46,
+      "en": "So now having said that, what I want to do is click here.",
+      "zh": "接下來，我要點選這裡。"
+    },
+    {
+      "start": 570.15,
+      "end": 572.88,
+      "en": "Here are the options of the databases.",
+      "zh": "這裡可以選擇資料庫。"
+    },
+    {
+      "start": 572.88,
+      "end": 574.17,
+      "en": "So I'm going to select.",
+      "zh": "我要選擇……"
+    },
+    {
+      "start": 574.88,
+      "end": 575.87,
+      "en": "Against the database.",
+      "zh": "要分析的資料庫。"
+    },
+    {
+      "start": 575.87,
+      "end": 578.87,
+      "en": "I'd want to check now here if I expand this.",
+      "zh": "展開這裡。"
+    },
+    {
+      "start": 579.02,
+      "end": 583.01,
+      "en": "It'll just take a few seconds to populate all the tables for that database.",
+      "zh": "它需要幾秒鐘，載入這個資料庫的所有資料表。"
+    },
+    {
+      "start": 583.04,
+      "end": 585.08,
+      "en": "Now I'm going to uncheck this.",
+      "zh": "我先取消勾選這個。"
+    },
+    {
+      "start": 585.08,
+      "end": 595.4,
+      "en": "And since I want this to be relatively quick and only perform index tuning towards the tables that I want, I'm going to be actually selecting in a production database.",
+      "zh": "為了讓示範快一點，只分析指定資料表的索引，我會手動挑選；在正式環境中……"
+    },
+    {
+      "start": 595.4,
+      "end": 596.78,
+      "en": "You may not necessarily be selecting.",
+      "zh": "不一定會這樣挑選。"
+    },
+    {
+      "start": 596.81,
+      "end": 603.98,
+      "en": "You'll probably select them all because you don't know which tables, but for demonstration purposes, I know the tables, so we know the tables.",
+      "zh": "你可能會全選，因為不確定哪些資料表需要處理；但這次示範已經知道是哪些資料表。"
+    },
+    {
+      "start": 603.98,
+      "end": 608.81,
+      "en": "They are so they are product product category.",
+      "zh": "包括 Product、ProductCategory。"
+    },
+    {
+      "start": 608.81,
+      "end": 611.9,
+      "en": "And again, in a production environment, you wouldn't necessarily do this.",
+      "zh": "再次提醒，在正式環境中不一定會這樣選。"
+    },
+    {
+      "start": 611.93,
+      "end": 613.4,
+      "en": "You would just let it run.",
+      "zh": "通常會讓它完整分析。"
+    },
+    {
+      "start": 613.43,
+      "end": 619.28,
+      "en": "Now, this can be a little taxing and and product sub category and takes consumes time and space.",
+      "zh": "這會消耗一些資源；再選 ProductSubcategory，也會花費時間與空間。"
+    },
+    {
+      "start": 619.28,
+      "end": 621.62,
+      "en": "So take in consideration of that also.",
+      "zh": "這些因素也要考量。"
+    },
+    {
+      "start": 621.89,
+      "end": 623.54,
+      "en": "So go over here.",
+      "zh": "到這裡。"
+    },
+    {
+      "start": 624.74,
+      "end": 629.12,
+      "en": "And then we had sales order details and sales order header.",
+      "zh": "還有 SalesOrderDetail 與 SalesOrderHeader。"
+    },
+    {
+      "start": 629.12,
+      "end": 635.9,
+      "en": "So as soon as I click that, it's got five of those tables to, to to index.",
+      "zh": "選好之後，一共是五個要進行索引分析的資料表。"
+    },
+    {
+      "start": 635.9,
+      "end": 639.35,
+      "en": "And let's change this to Adventureworks 2017.",
+      "zh": "把這裡改成 AdventureWorks2017。"
+    },
+    {
+      "start": 639.35,
+      "end": 640.46,
+      "en": "And this is what I mean.",
+      "zh": "這就是我剛才說的情況。"
+    },
+    {
+      "start": 640.46,
+      "end": 651.53,
+      "en": "If you had another database here and I clicked on this, you would get an error saying you cannot you cannot run the data and the query query store with multiple databases at a time.",
+      "zh": "如果另外再勾選一個資料庫，就會出現錯誤，表示不能同時以多個資料庫的 Query Store 執行 DTA。"
+    },
+    {
+      "start": 651.53,
+      "end": 653.09,
+      "en": "So it has to be one at a time.",
+      "zh": "所以一次只能處理一個資料庫。"
+    },
+    {
+      "start": 653.09,
+      "end": 658.97,
+      "en": "So now that I know what I'm going to be doing, let's look at some of the options of the tuning options right here.",
+      "zh": "確定分析範圍後，來看看這裡的 Tuning Options。"
+    },
+    {
+      "start": 659.06,
+      "end": 659.57,
+      "en": "Here.",
+      "zh": "就在這裡。"
+    },
+    {
+      "start": 659.57,
+      "end": 665.45,
+      "en": "I've gone through this data before, but again, it can stop at a limited time.",
+      "zh": "我以前介紹過 DTA；這裡可以限制分析的結束時間。"
+    },
+    {
+      "start": 665.45,
+      "end": 667.91,
+      "en": "If you want to set it up time, that's fine.",
+      "zh": "如果想設定時間，就在這裡設。"
+    },
+    {
+      "start": 667.94,
+      "end": 674.12,
+      "en": "The PDS, which is the physical design structures in the database, we're going to just leave it as indexing.",
+      "zh": "PDS 是資料庫中的 Physical Design Structures，也就是實體設計結構；這裡先維持索引選項。"
+    },
+    {
+      "start": 674.39,
+      "end": 676.49,
+      "en": "We have obviously the option of Non-clustered.",
+      "zh": "當然，也可以選擇只分析非叢集索引。"
+    },
+    {
+      "start": 676.49,
+      "end": 678.89,
+      "en": "This is both clustered and non clustered.",
+      "zh": "這個選項則包含叢集與非叢集索引。"
+    },
+    {
+      "start": 679.43,
+      "end": 680.87,
+      "en": "I'm just going to leave it at partitioning.",
+      "zh": "分割區設定這裡我也先維持原樣。"
+    },
+    {
+      "start": 680.87,
+      "end": 687.21,
+      "en": "I've never had the need personally to change any of these options, but if you do, if you want to, you certainly can.",
+      "zh": "就我個人而言，從來沒有需要修改這些選項，但你有需要時當然可以改。"
+    },
+    {
+      "start": 687.21,
+      "end": 693.9,
+      "en": "If you go to the advanced, here's a few more other options that we have and you can certainly read this on your own.",
+      "zh": "到 Advanced，還有其他選項，可以自行閱讀。"
+    },
+    {
+      "start": 693.9,
+      "end": 695.64,
+      "en": "But at this point, we're good to go.",
+      "zh": "目前已經可以開始了。"
+    },
+    {
+      "start": 695.64,
+      "end": 702.99,
+      "en": "So now that we've got that, and if you notice here, these this is the one I was doing earlier and this is the newest one.",
+      "zh": "注意這裡，這是我稍早做的工作階段，這個則是最新的。"
+    },
+    {
+      "start": 702.99,
+      "end": 704.76,
+      "en": "And you can change it if you want.",
+      "zh": "名稱也可以修改。"
+    },
+    {
+      "start": 704.76,
+      "end": 707.25,
+      "en": "So let's call it demo.",
+      "zh": "我們就叫它 demo。"
+    },
+    {
+      "start": 709.21,
+      "end": 715.75,
+      "en": "And once you've done that, what we're going to do now is execute the database tuning advisor or DTA.",
+      "zh": "設定完成後，接著執行 Database Tuning Advisor，也就是 DTA。"
+    },
+    {
+      "start": 715.96,
+      "end": 719.82,
+      "en": "And what that does basically is got a it's got a workload.",
+      "zh": "它的基本作法是使用一份工作負載。"
+    },
+    {
+      "start": 719.83,
+      "end": 722.82,
+      "en": "The workload is came from the query store.",
+      "zh": "這份工作負載來自 Query Store。"
+    },
+    {
+      "start": 722.83,
+      "end": 727.33,
+      "en": "Previously we used to save a file from SQL Profiler.",
+      "zh": "過去則是把 SQL Profiler 的結果儲存成檔案。"
+    },
+    {
+      "start": 727.33,
+      "end": 735.01,
+      "en": "We would save the file that was activity against the database using the profiler and then run it against the workload there.",
+      "zh": "先用 Profiler 擷取資料庫活動、存檔，再讓 DTA 分析那份工作負載。"
+    },
+    {
+      "start": 735.01,
+      "end": 737.83,
+      "en": "But as I said, this is a lightweight, the query store.",
+      "zh": "不過，前面說過，Query Store 是比較輕量的方式。"
+    },
+    {
+      "start": 737.83,
+      "end": 741.46,
+      "en": "So what we have to do now is just go start analysis.",
+      "zh": "現在只要按 Start Analysis。"
+    },
+    {
+      "start": 742.55,
+      "end": 747.83,
+      "en": "And this won't take that long because again I've I've filtered the tables.",
+      "zh": "這次不會太久，因為我已經篩選資料表。"
+    },
+    {
+      "start": 747.83,
+      "end": 755.18,
+      "en": "Had I not filtered the tables, of course, it would go through the process of trying to find all indexes throughout each table.",
+      "zh": "如果沒有篩選，它就得逐一分析各資料表的索引。"
+    },
+    {
+      "start": 755.18,
+      "end": 759.95,
+      "en": "But for demonstration purposes and for time constraints, I want it to be a little less.",
+      "zh": "為了示範並節省時間，我把分析範圍縮小。"
+    },
+    {
+      "start": 759.95,
+      "end": 762.47,
+      "en": "So this is going to go through these various actions.",
+      "zh": "它會依序執行這些步驟。"
+    },
+    {
+      "start": 762.47,
+      "end": 765.59,
+      "en": "As you can see, it starts submitting the information.",
+      "zh": "可以看到，開始提交資訊了。"
+    },
+    {
+      "start": 765.71,
+      "end": 773.24,
+      "en": "It's going to consume the query store workload, it's going to perform the analysis, generate some reports and generate recommendations.",
+      "zh": "它會讀取 Query Store 工作負載、進行分析、產生報告，最後提出建議。"
+    },
+    {
+      "start": 773.24,
+      "end": 775.19,
+      "en": "And this is what we're looking for.",
+      "zh": "這正是我們要的結果。"
+    },
+    {
+      "start": 775.22,
+      "end": 786.98,
+      "en": "It's going to actually provide us for recommendations if it finds that we need to either create, create or drop indexing and we don't have to take the recommendations, we can certainly save them, which",
+      "zh": "如果發現應該建立或刪除索引，它就會提出建議；我們不一定要採用，也可以先儲存……"
+    },
+    {
+      "start": 786.98,
+      "end": 787.7,
+      "en": "I will.",
+      "zh": "我等一下就會這樣做。"
+    },
+    {
+      "start": 787.7,
+      "end": 789.38,
+      "en": "And then there we go.",
+      "zh": "好了。"
+    },
+    {
+      "start": 789.38,
+      "end": 791.3,
+      "en": "So that's the ending of the process.",
+      "zh": "分析流程到此結束。"
+    },
+    {
+      "start": 791.3,
+      "end": 799.43,
+      "en": "And as you can see, running those scripts, the data found that, A, if we execute and create these",
+      "zh": "可以看到，根據剛才執行的指令碼，DTA 判斷，若建立這些……"
+    },
+    {
+      "start": 799.43,
+      "end": 804.35,
+      "en": "target indexes, it would increase improvement by 52%.",
+      "zh": "建議的索引，預估效能可以改善 52%。"
+    },
+    {
+      "start": 804.35,
+      "end": 811.79,
+      "en": "So the question now becomes, hey, if the data has found all these indexing, should we actually execute them?",
+      "zh": "問題來了，DTA 找到這些索引建議，我們就應該全部執行嗎？"
+    },
+    {
+      "start": 812.03,
+      "end": 820.43,
+      "en": "Before I mentioned that if you go click on the definition, it will actually generate the SQL script for you to execute.",
+      "zh": "回答之前，先說明一下：點選 Definition，就會產生可供執行的 SQL 指令碼。"
+    },
+    {
+      "start": 820.43,
+      "end": 824.9,
+      "en": "So you don't have to actually write all the things it's already written the indexes for you.",
+      "zh": "因此不必自己從頭寫，索引建立指令已經替你準備好了。"
+    },
+    {
+      "start": 824.9,
+      "end": 826.4,
+      "en": "So I'm just going to close this.",
+      "zh": "我先把它關掉。"
+    },
+    {
+      "start": 826.7,
+      "end": 828.92,
+      "en": "So now what do you do?",
+      "zh": "接下來該怎麼做？"
+    },
+    {
+      "start": 828.92,
+      "end": 836.12,
+      "en": "The I would not necessarily go and start start executing these for a simple reason is remember, just",
+      "zh": "我不會直接開始執行，理由很簡單，請記得……"
+    },
+    {
+      "start": 836.12,
+      "end": 843.14,
+      "en": "because an index can improve, a improve, it doesn't necessarily mean we have to create an index.",
+      "zh": "某個索引可能改善效能，不代表就一定要建立它。"
+    },
+    {
+      "start": 843.14,
+      "end": 848.87,
+      "en": "Remember, the key thing about indexing is we don't create indexing on every table.",
+      "zh": "索引的一個重點是，不需要在每個資料表上都建立索引。"
+    },
+    {
+      "start": 848.87,
+      "end": 855.82,
+      "en": "If the table only has a few thousand records, is it necessarily advantageous to create an index and support it?",
+      "zh": "如果資料表只有幾千筆資料，建立並維護索引是否真的有利？"
+    },
+    {
+      "start": 855.83,
+      "end": 856.43,
+      "en": "Maybe not.",
+      "zh": "不一定。"
+    },
+    {
+      "start": 856.43,
+      "end": 859.61,
+      "en": "So these are very small tables, so I wouldn't even recommend them here.",
+      "zh": "這些資料表都很小，所以這裡我甚至不會建議建立。"
+    },
+    {
+      "start": 859.61,
+      "end": 861.74,
+      "en": "But for our purposes that's fine.",
+      "zh": "不過用來示範就沒問題。"
+    },
+    {
+      "start": 861.83,
+      "end": 868.11,
+      "en": "And so what we do now, rather than save them, what I would do is go to action.",
+      "zh": "接著，到 Actions 看看如何處理與儲存建議。"
+    },
+    {
+      "start": 868.26,
+      "end": 869.7,
+      "en": "Now here you have two options.",
+      "zh": "這裡有兩個選項。"
+    },
+    {
+      "start": 869.7,
+      "end": 876.3,
+      "en": "If you go apply recommendations, it will actually create the indexes for you for the various tables",
+      "zh": "如果選 Apply Recommendations，它就會實際替各個資料表建立索引……"
+    },
+    {
+      "start": 876.3,
+      "end": 881.85,
+      "en": "using these terms, these names.",
+      "zh": "使用這些名稱。"
+    },
+    {
+      "start": 881.85,
+      "end": 886.47,
+      "en": "And as you can see, they're kind of kooky names that you can certainly change them when you go over here.",
+      "zh": "可以看到，名稱有點奇怪；等一下可以自行修改。"
+    },
+    {
+      "start": 886.47,
+      "end": 894.18,
+      "en": "Oh, what I would do is save the recommendations to a SQL script file, look them over and one by one",
+      "zh": "我會選擇把建議儲存成 SQL 指令碼檔，再逐項檢查……"
+    },
+    {
+      "start": 894.18,
+      "end": 898.89,
+      "en": "and then determine, okay, I will maybe I want to create an index for this and maybe not.",
+      "zh": "判斷哪些索引要建立，哪些不需要。"
+    },
+    {
+      "start": 898.89,
+      "end": 899.85,
+      "en": "So let's do that.",
+      "zh": "那就這樣做。"
+    },
+    {
+      "start": 899.85,
+      "end": 900.81,
+      "en": "Let's save it.",
+      "zh": "把它儲存下來。"
+    },
+    {
+      "start": 900.84,
+      "end": 904.59,
+      "en": "Now, I've created a folder in C drive.",
+      "zh": "我已經在 C 槽建立一個資料夾。"
+    },
+    {
+      "start": 905.31,
+      "end": 909.5,
+      "en": "This is your virtual, of course, and I just called it data files.",
+      "zh": "當然，這是虛擬機器裡的 C 槽；資料夾就叫 DataFiles。"
+    },
+    {
+      "start": 909.51,
+      "end": 910.64,
+      "en": "That's what I'm going to dump it.",
+      "zh": "我要把檔案放在這裡。"
+    },
+    {
+      "start": 910.65,
+      "end": 912.51,
+      "en": "So I'll just call this demo.",
+      "zh": "檔名就叫 demo。"
+    },
+    {
+      "start": 913.02,
+      "end": 914.13,
+      "en": "You can call it whatever you want.",
+      "zh": "你可以自行命名。"
+    },
+    {
+      "start": 914.25,
+      "end": 916.77,
+      "en": "I usually like to actually place the data, so.",
+      "zh": "我通常喜歡加上日期。"
+    },
+    {
+      "start": 916.8,
+      "end": 925.47,
+      "en": "0307 18 I always like to put the date as to when it is, so it gives me a little more information and saved.",
+      "zh": "030718；我總是喜歡寫上當時的日期，讓檔名提供更多資訊，然後儲存。"
+    },
+    {
+      "start": 927.06,
+      "end": 929.31,
+      "en": "Basically all that file is going to be saved.",
+      "zh": "這樣就把指令碼存下來了。"
+    },
+    {
+      "start": 929.34,
+      "end": 935.55,
+      "en": "As you can see, successful a script was successfully saved to this to this path.",
+      "zh": "可以看到，訊息顯示指令碼已成功儲存到這個路徑。"
+    },
+    {
+      "start": 935.73,
+      "end": 940.94,
+      "en": "What that did is basically took all these definitions and scripted them out.",
+      "zh": "基本上，就是把這些定義輸出成指令碼。"
+    },
+    {
+      "start": 940.95,
+      "end": 942.75,
+      "en": "So now if I close this.",
+      "zh": "現在把它關掉。"
+    },
+    {
+      "start": 943.31,
+      "end": 950.12,
+      "en": "So now when you have when you have time on your hands and we need to actually look at those go over here.",
+      "zh": "之後有時間、需要檢查時，就到這裡。"
+    },
+    {
+      "start": 951.5,
+      "end": 956.03,
+      "en": "Go to your folder and here is the folder that I saved and it is a SQL file.",
+      "zh": "開啟資料夾，可以看到剛才儲存的 SQL 檔。"
+    },
+    {
+      "start": 956.03,
+      "end": 967.46,
+      "en": "So if I just double click it, you can see now that the clustered indexes have been created for you and now you can actually go over this and say, Hey, do you all want to create this particular index",
+      "zh": "按兩下，就能看到已產生叢集索引的建立指令；接著可以逐一判斷，要不要建立這個索引……"
+    },
+    {
+      "start": 967.46,
+      "end": 969.77,
+      "en": "or this particular index and so on.",
+      "zh": "或另一個索引，依此類推。"
+    },
+    {
+      "start": 969.77,
+      "end": 976.7,
+      "en": "So let's just say that you're successful and you want to improve it and 52% isn't bad, then you can just execute it.",
+      "zh": "假設檢查後決定採用，畢竟預估改善 52% 也不差，就可以執行。"
+    },
+    {
+      "start": 978.12,
+      "end": 979.41,
+      "en": "And it's done.",
+      "zh": "完成了。"
+    },
+    {
+      "start": 979.56,
+      "end": 985,
+      "en": "And then what I would do always is I always like to save a tremendous amount of data so I know what I do.",
+      "zh": "我一向喜歡保存很多資訊，好記得自己做過什麼。"
+    },
+    {
+      "start": 985.02,
+      "end": 987.43,
+      "en": "Just I comment them out.",
+      "zh": "我會把這些指令註解掉。"
+    },
+    {
+      "start": 987.45,
+      "end": 987.95,
+      "en": "I comment.",
+      "zh": "加上註解。"
+    },
+    {
+      "start": 987.96,
+      "end": 991.32,
+      "en": "I tend to comment most of the things out, like suddenly the update statements.",
+      "zh": "我習慣把多數操作，尤其是 UPDATE 陳述式，先註解掉。"
+    },
+    {
+      "start": 991.65,
+      "end": 996.03,
+      "en": "Because when you go over here, you never know what's here and if you execute it, it could be problematic.",
+      "zh": "因為之後回來時，不一定記得檔案內容；不小心執行可能造成問題。"
+    },
+    {
+      "start": 996.03,
+      "end": 1003.11,
+      "en": "So always comment it out and then just put a little notes as to what this did and what you did.",
+      "zh": "所以先註解，再留下簡短筆記，記錄它的作用，以及自己做了什麼。"
+    },
+    {
+      "start": 1003.11,
+      "end": 1011,
+      "en": "So you can always come back to it and say, Oh, I updated the clustered indexes using the data and so on.",
+      "zh": "之後就可以回頭查看，知道自己曾用 DTA 更新叢集索引等等。"
+    },
+    {
+      "start": 1011,
+      "end": 1012.23,
+      "en": "But that's entirely up to you.",
+      "zh": "當然，要怎麼做由你決定。"
+    },
+    {
+      "start": 1012.23,
+      "end": 1013.85,
+      "en": "But that's just good management.",
+      "zh": "這只是比較好的管理習慣。"
+    },
+    {
+      "start": 1014.09,
+      "end": 1015.53,
+      "en": "It's a personal thing.",
+      "zh": "也是我個人的習慣。"
+    },
+    {
+      "start": 1015.77,
+      "end": 1018.83,
+      "en": "But anyway, so now that we've got the file, that's it.",
+      "zh": "總之，檔案已經準備好了，就是這樣。"
+    },
+    {
+      "start": 1019.33,
+      "end": 1026.29,
+      "en": "That is how you would improve indexing on those particular on those particular scripts.",
+      "zh": "這就是針對那些指令碼改善索引的方法。"
+    },
+    {
+      "start": 1026.93,
+      "end": 1028.19,
+      "en": "So let's actually.",
+      "zh": "那我們實際來……"
+    },
+    {
+      "start": 1028.19,
+      "end": 1029.48,
+      "en": "Let's see if we can.",
+      "zh": "看看能不能……"
+    },
+    {
+      "start": 1031.12,
+      "end": 1032.26,
+      "en": "Execute this.",
+      "zh": "執行這段。"
+    },
+    {
+      "start": 1032.53,
+      "end": 1033.37,
+      "en": "Run it.",
+      "zh": "讓它跑。"
+    },
+    {
+      "start": 1035.61,
+      "end": 1037.15,
+      "en": "Now, obviously, it was 42 seconds.",
+      "zh": "原本花了 42 秒。"
+    },
+    {
+      "start": 1037.17,
+      "end": 1039.27,
+      "en": "Now, he may he may not even see a significance.",
+      "zh": "現在也可能看不到太明顯的差異。"
+    },
+    {
+      "start": 1039.45,
+      "end": 1043.86,
+      "en": "But you have to remember, I'm also taking into consideration the five seconds also.",
+      "zh": "但要記得，這個時間還包含那些五秒鐘的等待。"
+    },
+    {
+      "start": 1045.79,
+      "end": 1047.14,
+      "en": "But this isn't that deal.",
+      "zh": "不過這個範例問題不大。"
+    },
+    {
+      "start": 1047.14,
+      "end": 1054.97,
+      "en": "This isn't really a complicated script, but as you can see, it certainly did improve it actually to 50%, which was 42 over three.",
+      "zh": "這段指令碼並不複雜，但可以看到，確實改善了；我這裡說約 50%，並提到 42 除以 3。"
+    },
+    {
+      "start": 1054.97,
+      "end": 1056.92,
+      "en": "So it did improve it radically.",
+      "zh": "總之，效能明顯改善。"
+    },
+    {
+      "start": 1056.92,
+      "end": 1064.03,
+      "en": "So now you can see the great advantage of capturing a workload using the query store, using the database",
+      "zh": "現在可以看到，用 Query Store 擷取工作負載的好處，再搭配……"
+    },
+    {
+      "start": 1064.03,
+      "end": 1072.7,
+      "en": "tuning advisor, which is a great tool personally, and it allows you to actually shortcut a lot of",
+      "zh": "我個人認為很棒的 Database Tuning Advisor，就能省下很多……"
+    },
+    {
+      "start": 1073.39,
+      "end": 1076,
+      "en": "kind of detail things that you would do ordinarily.",
+      "zh": "平常需要手動處理的細節工作。"
+    },
+    {
+      "start": 1076.09,
+      "end": 1078.76,
+      "en": "So I hope you gained a tremendous amount of information.",
+      "zh": "希望大家學到了很多資訊。"
+    },
+    {
+      "start": 1078.76,
+      "end": 1084.04,
+      "en": "Just to take a couple of notes here that, as I mentioned, just to reiterate, the query store is only",
+      "zh": "最後再提醒幾點，重申一次，Query Store 只適用於……"
+    },
+    {
+      "start": 1084.04,
+      "end": 1092.92,
+      "en": "on 2016 and onwards, you must have the 16.4 version of SSmS and before you can execute this.",
+      "zh": "SQL Server 2016 與更新版本，而且執行這項操作之前，SSMS 必須是 16.4 或更新版本。"
+    },
+    {
+      "start": 1092.92,
+      "end": 1096.63,
+      "en": "So I think I'm going to leave it here and we'll continue with the next course.",
+      "zh": "這一段就到這裡，下一堂繼續。"
+    },
+    {
+      "start": 1096.64,
+      "end": 1101.16,
+      "en": "So my name is Raphael and this is how to become a Production SQL database Administrator.",
+      "zh": "我是 Raphael，這裡是「如何成為正式環境 SQL 資料庫管理員」。"
+    },
+    {
+      "start": 1101.17,
+      "end": 1102.4,
+      "en": "See you in the next video.",
+      "zh": "下一段影片見。"
+    }
+  ]
+}

@@ -1,0 +1,811 @@
+{
+  "courseId": "1455016",
+  "lectureId": "51121097",
+  "title": "Persisting the login with signals",
+  "section": 5,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "43d20a257c2305714cef0836fe46645e4aaf8b7c60cd918ea4d33f819d4a965a",
+  "cues": [
+    {
+      "start": 0.12,
+      "end": 11.64,
+      "en": "Okay, now that we know a bit more about observables and signals, we're going to put them into action so that we can do something to fix the fragileness of the nature of our current login system, because",
+      "zh": "好，對 Observable 和 signal 更了解之後，現在實際運用它們，修正目前登入系統不夠穩定的問題，因為，"
+    },
+    {
+      "start": 11.68,
+      "end": 16.8,
+      "en": "as soon as we refresh the page, we immediately lose our login status.",
+      "zh": "只要重新整理頁面，登入狀態就立刻消失。"
+    },
+    {
+      "start": 16.8,
+      "end": 21.24,
+      "en": "And if I just login at Bob as test.com with the password, I log in.",
+      "zh": "以 bob@test.com 及密碼登入。"
+    },
+    {
+      "start": 21.4,
+      "end": 28.16,
+      "en": "But then as soon as I refresh the page, boom, back to where I was before because we're not persisting our login now.",
+      "zh": "但一重新整理，就回到原來的狀態，因為目前沒有保存登入狀態。"
+    },
+    {
+      "start": 28.16,
+      "end": 34.84,
+      "en": "When we do refresh the page, that's the equivalent of restarting angular or our angular application.",
+      "zh": "重新整理頁面，等同於重新啟動 Angular 應用程式。"
+    },
+    {
+      "start": 34.84,
+      "end": 37.56,
+      "en": "Everything gets reset back to its defaults.",
+      "zh": "所有內容都會重設為預設值。"
+    },
+    {
+      "start": 37.84,
+      "end": 41.88,
+      "en": "So we need to think about how we're going to persist our login status.",
+      "zh": "所以要想想如何持續保存登入狀態。"
+    },
+    {
+      "start": 41.88,
+      "end": 44.52,
+      "en": "And it's fine when we're moving between components.",
+      "zh": "只是切換元件，其實沒問題。"
+    },
+    {
+      "start": 44.72,
+      "end": 49.12,
+      "en": "That's easy because we can just store the logged in status in the service.",
+      "zh": "很容易，只要把登入狀態放在服務裡。"
+    },
+    {
+      "start": 49.12,
+      "end": 57.28,
+      "en": "But we also need to think about a situation where we do refresh the browser, because that's equivalent to restarting our angular app and everything being reset.",
+      "zh": "但也要考慮瀏覽器重新整理的情況，因為這等同重新啟動 Angular 應用程式，一切都會重設。"
+    },
+    {
+      "start": 57.28,
+      "end": 62.81,
+      "en": "So let's go back to VS code and we're going to think about how we're going to achieve this.",
+      "zh": "回到 VS Code，想想如何達成。"
+    },
+    {
+      "start": 63.41,
+      "end": 68.49,
+      "en": "So the approach that we'll take is in our account service, we're going to store our current user.",
+      "zh": "我們會在 AccountService 儲存目前使用者。"
+    },
+    {
+      "start": 68.77,
+      "end": 72.21000000000001,
+      "en": "And we're going to add a property inside here for the current user.",
+      "zh": "加上 currentUser 屬性。"
+    },
+    {
+      "start": 72.77,
+      "end": 74.49,
+      "en": "And this is going to be a signal.",
+      "zh": "它會是一個 signal。"
+    },
+    {
+      "start": 75.01,
+      "end": 76.93,
+      "en": "And what type are we going to use for this.",
+      "zh": "型別要用什麼？"
+    },
+    {
+      "start": 76.97,
+      "end": 79.05,
+      "en": "Well I'll start off with an any type.",
+      "zh": "先用 any。"
+    },
+    {
+      "start": 79.33,
+      "end": 82.01,
+      "en": "And we're going to give it an initial value of null.",
+      "zh": "初始值給 null。"
+    },
+    {
+      "start": 82.53,
+      "end": 86.21000000000001,
+      "en": "But I want to move away from the any type now because it's not helpful.",
+      "zh": "不過現在想開始擺脫 any，因為它沒有幫助。"
+    },
+    {
+      "start": 86.21000000000001,
+      "end": 94.45,
+      "en": "It's not best practice and it will come back and bite us if we use TypeScript this way at some point in our near futures.",
+      "zh": "這不是最佳實務；這樣使用 TypeScript，遲早會惹上麻煩。"
+    },
+    {
+      "start": 94.72999999999999,
+      "end": 102.37,
+      "en": "And if we're going to use any for everything, we might as well be using plain old JavaScript because we lose all of the benefits of TypeScript.",
+      "zh": "如果每個地方都用 any，乾脆用一般 JavaScript，因為 TypeScript 的好處全都沒了。"
+    },
+    {
+      "start": 102.72999999999999,
+      "end": 104.69,
+      "en": "So let's fix that now.",
+      "zh": "現在來修正。"
+    },
+    {
+      "start": 104.89,
+      "end": 110.65,
+      "en": "And inside the let's see where should we put our types.",
+      "zh": "型別應該放哪裡呢？"
+    },
+    {
+      "start": 111.09,
+      "end": 119.97,
+      "en": "And I'm going to create a folder inside the source folder called types, which is going to store all of the type related files that we create.",
+      "zh": "在 src 建立 Types 資料夾，儲存所有型別相關檔案。"
+    },
+    {
+      "start": 119.97,
+      "end": 123.73,
+      "en": "And I'm going to right click and create a new file and just call it user.",
+      "zh": "按右鍵建立新檔案，命名為 user.ts。"
+    },
+    {
+      "start": 125.37,
+      "end": 128.53,
+      "en": "And inside here I'm going to export.",
+      "zh": "在裡面使用 export。"
+    },
+    {
+      "start": 128.57,
+      "end": 129.81,
+      "en": "And we have choices here.",
+      "zh": "這裡有幾種選擇。"
+    },
+    {
+      "start": 129.85,
+      "end": 134.13,
+      "en": "Now my preference normally is to use a type in TypeScript.",
+      "zh": "我通常偏好使用 TypeScript 的 type。"
+    },
+    {
+      "start": 134.13,
+      "end": 138.73,
+      "en": "And I'd say export type user equals open curly brackets.",
+      "zh": "寫 export type User =，再開大括號。"
+    },
+    {
+      "start": 139.09,
+      "end": 142.93,
+      "en": "And then I'd specify the properties that we're using for our user.",
+      "zh": "指定 User 要用的屬性。"
+    },
+    {
+      "start": 143.17000000000002,
+      "end": 145.13,
+      "en": "So we have an ID that is a string.",
+      "zh": "有 string 型別的 id。"
+    },
+    {
+      "start": 145.13,
+      "end": 147.49,
+      "en": "We have a display name that is a string.",
+      "zh": "string 型別的 displayName。"
+    },
+    {
+      "start": 148.61,
+      "end": 151.89,
+      "en": "We have an email that's a type of string.",
+      "zh": "string 型別的 email。"
+    },
+    {
+      "start": 152.29,
+      "end": 154.69,
+      "en": "We have a token that's a type of string.",
+      "zh": "string 型別的 token。"
+    },
+    {
+      "start": 154.69,
+      "end": 157.97,
+      "en": "And we have an image URL which is optional.",
+      "zh": "以及可選的 imageUrl。"
+    },
+    {
+      "start": 157.97,
+      "end": 161.77,
+      "en": "So we use the optional chaining operator there which is the question mark.",
+      "zh": "這裡用問號標示可選，講師稱它為可選串連運算子。"
+    },
+    {
+      "start": 162.05,
+      "end": 164.21,
+      "en": "And that's also a type of string.",
+      "zh": "它同樣是 string 型別。"
+    },
+    {
+      "start": 164.25,
+      "end": 165.57,
+      "en": "Now this is my preference.",
+      "zh": "這是我的偏好。"
+    },
+    {
+      "start": 165.57,
+      "end": 171.45,
+      "en": "And I think this might have changed because whilst in the angular style guide for angular 19, they",
+      "zh": "我想建議可能已經改了，因為 Angular 19 的風格指南，"
+    },
+    {
+      "start": 171.45,
+      "end": 178.41,
+      "en": "did suggest that interfaces were the recommendation in their style guide.",
+      "zh": "原本建議使用 interface。"
+    },
+    {
+      "start": 179.22,
+      "end": 187.62,
+      "en": "And when it comes to using types and interfaces in TypeScript for typing, it really doesn't make any difference which we use.",
+      "zh": "在 TypeScript 裡用 type 或 interface 定義這裡的型別，其實沒有差別。"
+    },
+    {
+      "start": 187.62,
+      "end": 194.98,
+      "en": "It's just a slightly different syntax in the fact that we use an equals with a type and not with an interface.",
+      "zh": "只是語法稍微不同，type 使用等號，interface 不使用。"
+    },
+    {
+      "start": 195.26,
+      "end": 200.34,
+      "en": "And I think my reason for the preference of using type is because of the nature in C sharp.",
+      "zh": "我偏好 type，原因可能和 C# 有關。"
+    },
+    {
+      "start": 200.74,
+      "end": 206.38,
+      "en": "When we use an interface, we always prefix it with an I, but we don't do that in TypeScript.",
+      "zh": "C# 的 interface 總是以 I 開頭，但 TypeScript 不這樣做。"
+    },
+    {
+      "start": 206.38,
+      "end": 208.54,
+      "en": "We don't have to do that in TypeScript.",
+      "zh": "TypeScript 不必加 I。"
+    },
+    {
+      "start": 209.54,
+      "end": 212.7,
+      "en": "We normally do not prefix it with an I.",
+      "zh": "通常也不會加 I 前綴。"
+    },
+    {
+      "start": 212.82,
+      "end": 220.54,
+      "en": "So oftentimes to avoid the confusion of that, I just really just use a type because nobody expects to see this prefixed with an I.",
+      "zh": "為了避免混淆，我經常直接用 type，因為沒人會期待它以 I 開頭。"
+    },
+    {
+      "start": 220.74,
+      "end": 223.7,
+      "en": "So later on we'll take a look at angular linting.",
+      "zh": "稍後會看 Angular 的程式碼檢查。"
+    },
+    {
+      "start": 223.74,
+      "end": 230.02,
+      "en": "And the last time I tested the angular linter it complained about my usage of using type instead of interface.",
+      "zh": "上次測試 Angular linter，它會抱怨我用 type，而不是 interface。"
+    },
+    {
+      "start": 230.02,
+      "end": 236.38,
+      "en": "But I don't make any mention of interfaces in the updated style guide, so I'm going to keep it as type because that's just my preference.",
+      "zh": "但更新後的風格指南沒有再提介面，所以我會保留 type，因為我個人偏好它。"
+    },
+    {
+      "start": 236.7,
+      "end": 241.15,
+      "en": "And this will suffice as our user object and our user type.",
+      "zh": "這樣就足以表示我們的使用者物件及型別。"
+    },
+    {
+      "start": 241.15,
+      "end": 242.79,
+      "en": "So when we do use this.",
+      "zh": "使用它時，"
+    },
+    {
+      "start": 242.83,
+      "end": 247.19,
+      "en": "We're going to get good intellisense and good auto completion as well.",
+      "zh": "就會有良好的 IntelliSense 和自動完成。"
+    },
+    {
+      "start": 247.23,
+      "end": 251.47,
+      "en": "And do watch out for casing when it comes to TypeScript and C-sharp.",
+      "zh": "使用 TypeScript 和 C# 時，也要留意大小寫。"
+    },
+    {
+      "start": 251.51,
+      "end": 255.79,
+      "en": "These are both case sensitive languages and display name with an uppercase N.",
+      "zh": "兩者都區分大小寫；displayName 裡的大寫 N，"
+    },
+    {
+      "start": 256.03,
+      "end": 261.51,
+      "en": "Is completely different to display name with a lowercase n, they are not the same thing.",
+      "zh": "和 displayname 裡的小寫 n 完全不同，不是同一個東西。"
+    },
+    {
+      "start": 261.75,
+      "end": 265.11,
+      "en": "So please do double check and be careful of casing in here.",
+      "zh": "所以請仔細確認大小寫。"
+    },
+    {
+      "start": 265.63,
+      "end": 273.47,
+      "en": "Now you're probably thinking, well, hold on a minute because you're saying that casing is important, but I'm using a lowercase d for display name here.",
+      "zh": "你可能會想：既然大小寫很重要，這裡的 displayName，開頭 d 卻是小寫？"
+    },
+    {
+      "start": 273.47,
+      "end": 280.31,
+      "en": "And if I go and take a look at my user DTO in the net world, then C-sharp uses Pascal casing.",
+      "zh": "看看 .NET 的 UserDTO，C# 用的是 PascalCase。"
+    },
+    {
+      "start": 280.95,
+      "end": 282.27,
+      "en": "What's going on there?",
+      "zh": "這是怎麼回事？"
+    },
+    {
+      "start": 282.71,
+      "end": 287.55,
+      "en": "Well, it's all due to conventions and how things are returned from an API server.",
+      "zh": "原因是慣例，以及 API 伺服器回傳資料的方式。"
+    },
+    {
+      "start": 287.83,
+      "end": 294.39,
+      "en": "The convention the default that our API server, the format it returns the data in is JSON.",
+      "zh": "API 伺服器預設依照慣例，使用 JSON 格式回傳資料。"
+    },
+    {
+      "start": 294.90999999999997,
+      "end": 299.51,
+      "en": "And the convention for JSON Jason is to use camel casing.",
+      "zh": "JSON 的慣例是 camelCase。"
+    },
+    {
+      "start": 299.55,
+      "end": 306.43,
+      "en": "The convention for C sharp classes and properties is to use Pascal casing and the framework itself.",
+      "zh": "C# 類別及屬性則慣用 PascalCase，框架本身，"
+    },
+    {
+      "start": 306.43,
+      "end": 315.39,
+      "en": "As we send data to our API and we receive data from our API, it understands what the conventions are when it comes to JSON data and C data.",
+      "zh": "會在收送 API 資料時，理解 JSON 資料與 C# 資料各自的慣例。"
+    },
+    {
+      "start": 315.67,
+      "end": 322.23,
+      "en": "And in the case of TypeScript, when we get the data back from our API server, this is coming back in camel case formatting.",
+      "zh": "TypeScript 從 API 伺服器收到的資料，會是 camelCase 格式。"
+    },
+    {
+      "start": 322.23,
+      "end": 324.15,
+      "en": "So it is going to match what we're doing here.",
+      "zh": "因此符合這裡的寫法。"
+    },
+    {
+      "start": 324.59,
+      "end": 330.03,
+      "en": "But camel case still has an uppercase N for the second part or the second word.",
+      "zh": "但 camelCase 第二個單字的 N 仍然是大寫。"
+    },
+    {
+      "start": 330.03,
+      "end": 333.23,
+      "en": "So what we're doing is matching it based on the conventions.",
+      "zh": "我們依照這些慣例對應名稱。"
+    },
+    {
+      "start": 333.35,
+      "end": 337.87,
+      "en": "And yes, strictly speaking we're using an uppercase D for display name in C sharp.",
+      "zh": "沒錯，嚴格來說，C# 的 DisplayName 開頭 D 是大寫。"
+    },
+    {
+      "start": 338.03,
+      "end": 339.47,
+      "en": "But that's absolutely fine.",
+      "zh": "但這完全沒問題。"
+    },
+    {
+      "start": 339.87,
+      "end": 346.55,
+      "en": "And we'll also create two more types inside here I'm going to say export type and login creds equals.",
+      "zh": "再建立另外兩個型別，寫 export type LoginCreds =。"
+    },
+    {
+      "start": 346.59000000000003,
+      "end": 352.75,
+      "en": "And we're just going to have the email which is a string and the password which is a string.",
+      "zh": "只有 string 型別的 email 和 password。"
+    },
+    {
+      "start": 353.15,
+      "end": 358.28,
+      "en": "And I'll just copy this and we'll also have a separate one for the register creds as well.",
+      "zh": "複製這段，再建立獨立的 RegisterCreds。"
+    },
+    {
+      "start": 358.8,
+      "end": 363.52,
+      "en": "Just so that we can fix all of the usages of any inside our application.",
+      "zh": "這樣就能修正應用程式裡所有使用 any 的地方。"
+    },
+    {
+      "start": 363.52,
+      "end": 369.88,
+      "en": "So now we've got the types set up and we also need the display name by the way as well in the register creds.",
+      "zh": "型別準備好了；順帶一提，RegisterCreds 還需要 displayName。"
+    },
+    {
+      "start": 369.88,
+      "end": 374.08,
+      "en": "So let's also add display name which is a type of string inside there.",
+      "zh": "所以也加入 string 型別的 displayName。"
+    },
+    {
+      "start": 374.08,
+      "end": 378.72,
+      "en": "Even though we don't actually have this available to work with yet, we will do soon.",
+      "zh": "雖然目前還沒用到，但很快就會用。"
+    },
+    {
+      "start": 378.72,
+      "end": 380.36,
+      "en": "So let's go back to our account service.",
+      "zh": "回到 AccountService。"
+    },
+    {
+      "start": 380.36,
+      "end": 383.2,
+      "en": "And now we can give our signal its correct typing.",
+      "zh": "現在可以替 signal 指定正確型別。"
+    },
+    {
+      "start": 383.4,
+      "end": 387.48,
+      "en": "So we can specify the signal is going to be using a type of user.",
+      "zh": "設為 User 型別。"
+    },
+    {
+      "start": 387.48,
+      "end": 391.4,
+      "en": "And we can import this from the types user file.",
+      "zh": "從 types/user 檔案匯入。"
+    },
+    {
+      "start": 391.68,
+      "end": 399.48,
+      "en": "But now we get a complaint and it's saying hey argument of type null is not assignable to argument of type user.",
+      "zh": "但現在出現錯誤，指出 null 型別引數不能指定給 User 型別參數。"
+    },
+    {
+      "start": 400.15999999999997,
+      "end": 405.2,
+      "en": "So for this kind of situation we use what's referred to as a union type.",
+      "zh": "這種情況要使用所謂的聯集型別。"
+    },
+    {
+      "start": 405.44,
+      "end": 407.48,
+      "en": "As in, our type can be one of two things.",
+      "zh": "表示型別可以是兩種之一。"
+    },
+    {
+      "start": 407.48,
+      "end": 410.15999999999997,
+      "en": "It can be the user or it can be null.",
+      "zh": "可以是 User，也可以是 null。"
+    },
+    {
+      "start": 410.15999999999997,
+      "end": 411.72,
+      "en": "And then the warning goes away.",
+      "zh": "警告就消失了。"
+    },
+    {
+      "start": 411.72,
+      "end": 418.92,
+      "en": "And when we log in then we're going to set the current user with what we get back from the API.",
+      "zh": "登入時，把 API 回傳的內容設為 currentUser。"
+    },
+    {
+      "start": 419.32,
+      "end": 425,
+      "en": "Now, when it comes to observables, we still want to return the observable from our login method,",
+      "zh": "至於 Observable，Login 方法仍然要回傳 Observable，"
+    },
+    {
+      "start": 425.68,
+      "end": 431.72,
+      "en": "but what we can utilize is methods and operators from the RxJS library.",
+      "zh": "但可以利用 RxJS 程式庫的方法和運算子。"
+    },
+    {
+      "start": 431.72,
+      "end": 438.28,
+      "en": "And in order to use an RxJS operator, we use the pipe method attached to this.",
+      "zh": "使用 RxJS 運算子時，先接上 pipe 方法。"
+    },
+    {
+      "start": 439,
+      "end": 440.48,
+      "en": "And then we open parentheses.",
+      "zh": "再開小括號。"
+    },
+    {
+      "start": 440.48,
+      "end": 447.52,
+      "en": "And inside here we can use an RxJS operator to do something with the response that we get back from the API.",
+      "zh": "裡面就能使用 RxJS 運算子，對 API 回傳的回應做些處理。"
+    },
+    {
+      "start": 448,
+      "end": 452.52,
+      "en": "So what I'm going to use the RxJS operator I'm going to use is tap.",
+      "zh": "我要用的運算子是 tap。"
+    },
+    {
+      "start": 452.96,
+      "end": 459.6,
+      "en": "So what the tap is with regards to an RxJS operator is well, we don't get any good descriptions there,",
+      "zh": "RxJS 的 tap 是什麼？這裡沒有很好的說明，"
+    },
+    {
+      "start": 459.6,
+      "end": 467.12,
+      "en": "but the tap function allows us to use a side effect on what we get back from our API without actually modifying the data.",
+      "zh": "但 tap 讓我們對 API 回傳的內容執行副作用，而不修改資料本身。"
+    },
+    {
+      "start": 467.92,
+      "end": 470.08,
+      "en": "So we want a side effect when we log in.",
+      "zh": "登入時，我們需要一個副作用。"
+    },
+    {
+      "start": 470.08,
+      "end": 474.32,
+      "en": "And the side effect is we're going to set the current user with what we get back from the API.",
+      "zh": "就是把 API 回傳的內容設為 currentUser。"
+    },
+    {
+      "start": 474.64,
+      "end": 481.13,
+      "en": "So I'm going to specify user as the thing that we get back from our API at the arrow, open curly brackets.",
+      "zh": "把 API 回傳值命名為 user，加上箭頭及大括號。"
+    },
+    {
+      "start": 481.57,
+      "end": 484.17,
+      "en": "And then I'm going to check to see if we have the user.",
+      "zh": "檢查是否有 user。"
+    },
+    {
+      "start": 484.53,
+      "end": 496.37,
+      "en": "And if we do I'll open curly brackets and we'll say list current user set and pass in the user, which is going to set our current user to be what we get back from the API.",
+      "zh": "如果有，就寫 this.currentUser.set，傳入 user，把 currentUser 設成 API 回傳的內容。"
+    },
+    {
+      "start": 496.73,
+      "end": 503.45,
+      "en": "Now, because we're making use of TypeScript, now, we're going to get some help from our compiler and it's going to give us warnings about certain things.",
+      "zh": "現在開始善用 TypeScript，編譯器會提供協助，針對某些問題提出警告。"
+    },
+    {
+      "start": 503.45,
+      "end": 508.13,
+      "en": "And it tells us that argument of type object is not assignable to parameter of type user.",
+      "zh": "它說 object 型別引數不能指定給 User 型別參數。"
+    },
+    {
+      "start": 508.41,
+      "end": 514.37,
+      "en": "And what this is really telling us is that from our HTTP post, it doesn't know what we're getting back from this.",
+      "zh": "其實就是 HTTP POST 不知道回傳的內容是什麼。"
+    },
+    {
+      "start": 515.33,
+      "end": 517.45,
+      "en": "So we need to give this some type information.",
+      "zh": "因此需要提供型別資訊。"
+    },
+    {
+      "start": 517.45,
+      "end": 522.85,
+      "en": "And we can say from our HTTP post, we're going to get back a user from this.",
+      "zh": "告訴 HTTP POST，這裡會回傳 User。"
+    },
+    {
+      "start": 523.41,
+      "end": 532.41,
+      "en": "And now that the HTTP request knows what it's going to get back, the error inside here goes away because our user now is a type of user.",
+      "zh": "HTTP 請求知道回傳型別後，錯誤就消失了，因為現在的 user 是 User 型別。"
+    },
+    {
+      "start": 532.61,
+      "end": 538.5,
+      "en": "And we'll also add a logout out method inside here as well, so I'll specify log out as.",
+      "zh": "這裡也加一個 logout 方法。"
+    },
+    {
+      "start": 538.5,
+      "end": 542.26,
+      "en": "We also need the ability to not set the current user.",
+      "zh": "因為也需要能把目前使用者清空。"
+    },
+    {
+      "start": 542.26,
+      "end": 544.82,
+      "en": "So we'll say this dot current user dot set.",
+      "zh": "使用 this.currentUser.set。"
+    },
+    {
+      "start": 545.18,
+      "end": 547.3,
+      "en": "And we'll set the current user to be null.",
+      "zh": "把 currentUser 設為 null。"
+    },
+    {
+      "start": 547.3,
+      "end": 557.54,
+      "en": "And this is going to help us out right up until the point where we refresh our browser, because everything inside our account service on a page refresh is going to be cleaned out and reset to their initial values,",
+      "zh": "這可以運作，直到重新整理瀏覽器；重新整理時，AccountService 所有內容都會清空並重設為初始值，"
+    },
+    {
+      "start": 557.54,
+      "end": 558.74,
+      "en": "in this case null.",
+      "zh": "這裡就是 null。"
+    },
+    {
+      "start": 559.02,
+      "end": 561.82,
+      "en": "So we need a way to persist this data as well.",
+      "zh": "所以還需要持續儲存資料的方式。"
+    },
+    {
+      "start": 561.82,
+      "end": 567.34,
+      "en": "And what we can use to persist this data is browser storage local storage in our browser.",
+      "zh": "可以使用瀏覽器儲存空間，也就是 localStorage。"
+    },
+    {
+      "start": 567.66,
+      "end": 571.58,
+      "en": "And if I go and take a look at our browser, I'll just right click and inspect again.",
+      "zh": "看看瀏覽器，再按右鍵選 Inspect。"
+    },
+    {
+      "start": 571.58,
+      "end": 574.86,
+      "en": "And inside the application tab what we have inside here.",
+      "zh": "Application 分頁裡有，"
+    },
+    {
+      "start": 574.86,
+      "end": 578.42,
+      "en": "And let's just remove some values from previous testing.",
+      "zh": "先刪除之前測試留下的值。"
+    },
+    {
+      "start": 578.98,
+      "end": 581.3,
+      "en": "What we have inside here is local storage.",
+      "zh": "這裡有 Local Storage。"
+    },
+    {
+      "start": 581.3,
+      "end": 584.1,
+      "en": "This is persistent storage for our browser.",
+      "zh": "這是瀏覽器的持續性儲存空間。"
+    },
+    {
+      "start": 584.34,
+      "end": 588.7,
+      "en": "And anything that we put inside here does indeed survive a page refresh.",
+      "zh": "放在裡面的東西，重新整理後仍然存在。"
+    },
+    {
+      "start": 589.02,
+      "end": 593.3,
+      "en": "It survives, a computer restarts and it is persistent storage.",
+      "zh": "電腦重新啟動後也仍然存在，它是持續性儲存，"
+    },
+    {
+      "start": 593.3,
+      "end": 593.42,
+      "en": "Orange.",
+      "zh": "空間。"
+    },
+    {
+      "start": 593.7,
+      "end": 605.3,
+      "en": "So we can store our user inside here so that when we do refresh the page, we can fish that user out of here and effectively persist our login status.",
+      "zh": "所以可以把使用者存進這裡，重新整理頁面後再取出，藉此維持登入狀態。"
+    },
+    {
+      "start": 605.3,
+      "end": 608.22,
+      "en": "So let's go back to the service.",
+      "zh": "回到服務。"
+    },
+    {
+      "start": 608.22,
+      "end": 613.46,
+      "en": "And as well as setting the current user we'll also use local storage.",
+      "zh": "除了設定 currentUser，也要使用 localStorage。"
+    },
+    {
+      "start": 613.82,
+      "end": 616.26,
+      "en": "And we can use the set item method.",
+      "zh": "可以呼叫 setItem。"
+    },
+    {
+      "start": 616.78,
+      "end": 623.58,
+      "en": "We'll give it a key of user and we'll use Json.stringify and pass in the user.",
+      "zh": "鍵設為 user，再用 JSON.stringify，傳入 user。"
+    },
+    {
+      "start": 623.58,
+      "end": 630.34,
+      "en": "So it stores our user as a string inside local storage, because local storage is really just a key and value pair.",
+      "zh": "把使用者以字串存進 localStorage，因為它其實是鍵值配對。"
+    },
+    {
+      "start": 630.46,
+      "end": 633.06,
+      "en": "So it has to be a string that we store inside there.",
+      "zh": "所以儲存的內容必須是字串。"
+    },
+    {
+      "start": 633.66,
+      "end": 637.1,
+      "en": "And then for our logout method we can say local storage.",
+      "zh": "logout 方法裡，則使用 localStorage。"
+    },
+    {
+      "start": 637.34,
+      "end": 641.22,
+      "en": "We can remove item and we can remove the user from there.",
+      "zh": "呼叫 removeItem，移除 user。"
+    },
+    {
+      "start": 642.02,
+      "end": 646.42,
+      "en": "So that's what we need to do from our account service perspective.",
+      "zh": "AccountService 這邊需要做的就是這些。"
+    },
+    {
+      "start": 646.42,
+      "end": 654.06,
+      "en": "And what we'll take a look at in the next lesson is how we use what we've done here in our component, so that we persist our login.",
+      "zh": "下一堂看看如何在元件裡使用剛才的內容，維持登入狀態。"
+    }
+  ]
+}

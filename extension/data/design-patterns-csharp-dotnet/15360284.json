@@ -1,0 +1,1867 @@
+{
+  "courseId": "1148688",
+  "lectureId": "15360284",
+  "title": "CQRS and Event Sourcing",
+  "section": 27,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "4330411fa1000bb332ead500a40fe14b2827d5af25e97a4441800266aa797ab1",
+  "cues": [
+    {
+      "start": 1.3,
+      "end": 7.75,
+      "en": "Seekers and event sourcing are both very simple, trivial concepts.",
+      "zh": "CQRS 和事件溯源都是很簡單、很基本的概念。"
+    },
+    {
+      "start": 7.75,
+      "end": 10.15,
+      "en": "In actual fact, they're very easy to understand.",
+      "zh": "實際上，非常容易理解。"
+    },
+    {
+      "start": 10.15,
+      "end": 12.67,
+      "en": "There is absolutely no magic involved in them.",
+      "zh": "完全沒有任何魔法。"
+    },
+    {
+      "start": 12.67,
+      "end": 21.16,
+      "en": "And on the other hand, the approach you might argue is a bit heavy handed compared to how we do it in the real world.",
+      "zh": "另一方面，相較於真實世界通常的做法，你可能會覺得這種方法有點大費周章。"
+    },
+    {
+      "start": 21.16,
+      "end": 25.57,
+      "en": "So let's imagine that you have a class called person, you're modeling a human being.",
+      "zh": "想像你有名叫 Person 的類別，用來建模一個人。"
+    },
+    {
+      "start": 25.6,
+      "end": 32.71,
+      "en": "Typically what you would do in the sort of domain model scenario, you would just give this person an",
+      "zh": "通常在領域模型的情境裡，你只會替這個人加上"
+    },
+    {
+      "start": 32.71,
+      "end": 38.41,
+      "en": "age, for example, as a property, and then you would go off and you would actually instantiate this object directly.",
+      "zh": "例如 Age 屬性，然後直接建立這個物件。"
+    },
+    {
+      "start": 38.41,
+      "end": 44.77,
+      "en": "So you say var P equals new person, and then you would say P dot age equals 123, whatever.",
+      "zh": "所以寫 var p = new Person，再寫 p.Age = 123，隨便一個值。"
+    },
+    {
+      "start": 44.77,
+      "end": 48.49,
+      "en": "You could then print out P or PS age or whatever you want.",
+      "zh": "接著可以列印 p、p 的年齡，或任何想要的內容。"
+    },
+    {
+      "start": 49,
+      "end": 49.36,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 49.36,
+      "end": 60.95,
+      "en": "The only problem is that at this point, I mean, like here you've, you've made a change and let's suppose that you want to track the change.",
+      "zh": "唯一問題是，這時你已經做了修改，假設你想追蹤這次修改。"
+    },
+    {
+      "start": 60.95,
+      "end": 65.87,
+      "en": "You want to remember that at some point you set the age to 123.",
+      "zh": "想記住曾在某個時間點，把年齡設為一百二十三。"
+    },
+    {
+      "start": 65.9,
+      "end": 67.85,
+      "en": "Now why would you want to track things?",
+      "zh": "為什麼要追蹤？"
+    },
+    {
+      "start": 67.85,
+      "end": 78.68,
+      "en": "Well, one reason is audits and, you know, a form of logging in the sense that you can track what your what this particular field of property was set to.",
+      "zh": "一個原因是稽核，或某種記錄，讓你追蹤這個欄位或屬性被設成什麼值。"
+    },
+    {
+      "start": 78.71000000000001,
+      "end": 83.69,
+      "en": "That's kind of like having a historical debugger, kind of like the Intel trace approach, very similar.",
+      "zh": "有點像歷史偵錯器，和 IntelliTrace 的做法非常類似。"
+    },
+    {
+      "start": 83.69,
+      "end": 86.51,
+      "en": "But the other thing is you might want to backtrack.",
+      "zh": "另一個原因是，也許你想往回走。"
+    },
+    {
+      "start": 86.51,
+      "end": 98.42,
+      "en": "So you want to take your entire massive super complicated system and you want to take it back a couple of hundred states or you want to take it back an entire day, maybe because you want to perform a rollback,",
+      "zh": "想把整個龐大、超級複雜的系統，回復到幾百個狀態之前，或回到一整天以前。也許是為了回復操作，"
+    },
+    {
+      "start": 98.42,
+      "end": 103.4,
+      "en": "but maybe because you just want to investigate how you ended up with the values you ended up with.",
+      "zh": "也許只是想調查，為什麼最後得到現在這些值。"
+    },
+    {
+      "start": 103.4,
+      "end": 113.24000000000001,
+      "en": "And not having this information is really detrimental to fixing fixing systemic issues in your in your",
+      "zh": "沒有這些資訊，會非常不利於修正"
+    },
+    {
+      "start": 113.24000000000001,
+      "end": 122,
+      "en": "services, in your applications, because you have no idea the exact set of circumstances which led to a particular situation.",
+      "zh": "服務、應用程式裡的系統性問題，因為不知道哪些確切情況導致特定狀況。"
+    },
+    {
+      "start": 122,
+      "end": 130.31,
+      "en": "So two ideas related to this are one, which is command query responsibility, segregation.",
+      "zh": "與此相關的兩個概念，其中一個是命令查詢職責分離。"
+    },
+    {
+      "start": 130.31,
+      "end": 140.78,
+      "en": "Essentially the idea that a typical component does not communicate does not give you a direct interface for changing something or getting something.",
+      "zh": "基本概念是，典型元件不直接提供修改或取得內容的介面。"
+    },
+    {
+      "start": 140.78,
+      "end": 152.24,
+      "en": "Instead, it receives a command or it receives a query and it responds on the basis of what it actually received, or it might choose not to respond, for example.",
+      "zh": "而是接收命令或查詢，根據實際收到的內容回應，也可以選擇不回應。"
+    },
+    {
+      "start": 152.24,
+      "end": 154.28,
+      "en": "And the other is event sourcing.",
+      "zh": "另一個是事件溯源。"
+    },
+    {
+      "start": 154.28,
+      "end": 162.07999999999998,
+      "en": "And the idea here is that all the changes, like, for example, the fact that you set a property to",
+      "zh": "概念是，所有變更，例如把屬性設為"
+    },
+    {
+      "start": 162.07999999999998,
+      "end": 166.31,
+      "en": "123, all the changes are encapsulated as events.",
+      "zh": "一百二十三，全部封裝成事件。"
+    },
+    {
+      "start": 166.7,
+      "end": 172.19,
+      "en": "And now the advantage, as I said, is that you can review and roll back and whatever and you want these",
+      "zh": "好處如我所說，就是可以檢視、回復等等。而且你會希望這些"
+    },
+    {
+      "start": 172.19,
+      "end": 179.32999999999998,
+      "en": "things to be serializable as well, which means that even though in this example I'm operating on references",
+      "zh": "東西能序列化。這表示，雖然在這個範例裡，我操作的是指向物件的"
+    },
+    {
+      "start": 179.32999999999998,
+      "end": 186.86,
+      "en": "to objects, really you would have objects which have unique identifiers which are themselves serializable,",
+      "zh": "參考，但實際上，你會讓物件具有可序列化的唯一識別碼，"
+    },
+    {
+      "start": 186.98,
+      "end": 192.92,
+      "en": "You can persist the entire state of events plus the current object graph on whatever is in it.",
+      "zh": "就能持久儲存完整的事件狀態，加上目前的物件圖形，以及其中的內容。"
+    },
+    {
+      "start": 192.92,
+      "end": 199.73,
+      "en": "So at any point in time you can take your system throughout its entire lifetime using event sourcing.",
+      "zh": "所以透過事件溯源，能取得系統整個生命週期中任何時間點的狀況。"
+    },
+    {
+      "start": 199.73,
+      "end": 200.45,
+      "en": "And this is great.",
+      "zh": "這很好。"
+    },
+    {
+      "start": 200.45,
+      "end": 207.05,
+      "en": "And this is what we're going to take a look at from the from the c sharp perspective.",
+      "zh": "我們會從 C# 的角度來看。"
+    },
+    {
+      "start": 207.05,
+      "end": 214.28,
+      "en": "Now, what first of all, let's talk about actors and the two different types of things that exist.",
+      "zh": "首先，談談參與者，以及兩種不同的東西。"
+    },
+    {
+      "start": 214.28,
+      "end": 215.72,
+      "en": "So command.",
+      "zh": "先是命令。"
+    },
+    {
+      "start": 216.74,
+      "end": 222.05,
+      "en": "Command is when you want an object to do or change something.",
+      "zh": "命令是你想要求物件執行或修改某件事。"
+    },
+    {
+      "start": 222.05,
+      "end": 226.64,
+      "en": "So if I want to set the person's age, I don't say person dot age equals whatever.",
+      "zh": "如果想設定某人的年齡，不再寫 person.Age 等於某個值。"
+    },
+    {
+      "start": 226.7,
+      "end": 227.96,
+      "en": "This no longer works.",
+      "zh": "這樣已經不適用。"
+    },
+    {
+      "start": 227.96,
+      "end": 232.34,
+      "en": "Instead, I send it a command, I send it a command saying, Can you please change your age?",
+      "zh": "而是送出命令，告訴它，可以請你改變年齡嗎？"
+    },
+    {
+      "start": 232.34,
+      "end": 234.89,
+      "en": "And then it can change its age.",
+      "zh": "接著它可以改變年齡。"
+    },
+    {
+      "start": 234.89,
+      "end": 236.87,
+      "en": "It can avoid changing its age.",
+      "zh": "也可以不改變年齡。"
+    },
+    {
+      "start": 236.87,
+      "end": 244.88,
+      "en": "Some other component can interfere in our sending of a command to person and cancel it or modify it.",
+      "zh": "其他元件也能介入傳送給 Person 的命令，取消或修改它。"
+    },
+    {
+      "start": 244.88,
+      "end": 254.78,
+      "en": "For example, we could have a separate component, which when you sort of lie on your driver's license, it actually decreases your age by three.",
+      "zh": "例如，可以有另一個元件，在你對駕照上的年齡說謊時，實際把年齡減三。"
+    },
+    {
+      "start": 254.78,
+      "end": 259.82,
+      "en": "And so the value you actually set is not the real value that was passed in because it was intercepted.",
+      "zh": "所以真正設定的值，不是原本傳入的值，因為被攔截了。"
+    },
+    {
+      "start": 259.82,
+      "end": 267.05,
+      "en": "And stuff like that is generally, generally very easy to do if you adopt this approach.",
+      "zh": "採用這種方法，一般來說就很容易做到這些事。"
+    },
+    {
+      "start": 267.05,
+      "end": 277.13,
+      "en": "So instead, person still has an age, so you still have a private field called age with a small A because it's private and you're not really.",
+      "zh": "Person 仍然有年齡，所以仍然有小寫 a 開頭的私用欄位 age，因為它是私用的，"
+    },
+    {
+      "start": 277.37,
+      "end": 284.75,
+      "en": "At no point in time will you be exposing it to anybody because you want to make it impossible to manipulate the object directly.",
+      "zh": "你不會在任何時間把它公開給任何人，因為希望讓直接操作物件變得不可能。"
+    },
+    {
+      "start": 284.75,
+      "end": 287.48,
+      "en": "And in fact, this reference shouldn't exist either.",
+      "zh": "事實上，這個參考也不應該存在。"
+    },
+    {
+      "start": 287.48,
+      "end": 292.64,
+      "en": "But we're sort of we're going to ignore this particular bit.",
+      "zh": "不過我們先忽略這部分。"
+    },
+    {
+      "start": 292.64,
+      "end": 300.32,
+      "en": "So what happens typically is that person as well as other objects in the system they would typically have.",
+      "zh": "通常 Person 和系統裡的其他物件，會透過"
+    },
+    {
+      "start": 300.5,
+      "end": 303.44,
+      "en": "Communication organized through a centralized component.",
+      "zh": "中央元件來組織通訊。"
+    },
+    {
+      "start": 303.47,
+      "end": 307.4,
+      "en": "I call this component an event broker.",
+      "zh": "我稱這個元件為事件仲介者。"
+    },
+    {
+      "start": 307.7,
+      "end": 310.46,
+      "en": "Other people give it different kind of names.",
+      "zh": "其他人會用不同名稱。"
+    },
+    {
+      "start": 310.85,
+      "end": 315.26,
+      "en": "So I like the I like the event broker notation.",
+      "zh": "我喜歡事件仲介者這個稱呼。"
+    },
+    {
+      "start": 315.26,
+      "end": 317.33,
+      "en": "So there are three things in the event broker.",
+      "zh": "事件仲介者裡有三件事。"
+    },
+    {
+      "start": 317.33,
+      "end": 326.84,
+      "en": "So one is you have a set of all events that happened or you could have some time horizon of events.",
+      "zh": "第一，你會有所有已發生事件的集合，也可以只保留某段時間範圍的事件。"
+    },
+    {
+      "start": 326.84,
+      "end": 329.27,
+      "en": "So essentially or you could be serializing them, of course.",
+      "zh": "當然，也可以把它們序列化。"
+    },
+    {
+      "start": 329.27,
+      "end": 335.48,
+      "en": "And the reason why you want all events is that when you want to backtrack to a particular state in the system, you can do it easily.",
+      "zh": "想保留所有事件，是因為要回到系統某個特定狀態時，可以輕鬆做到。"
+    },
+    {
+      "start": 335.48,
+      "end": 338.6,
+      "en": "And if you want to get back to where you were, you can do that easily.",
+      "zh": "想再回到原本的位置，也很容易。"
+    },
+    {
+      "start": 338.6,
+      "end": 344.51,
+      "en": "If you want to backtrack and then forget all the changes and do a do a new branch, for example.",
+      "zh": "如果想先回到過去，再忘掉所有後續修改，建立新的分支，例如，"
+    },
+    {
+      "start": 344.51,
+      "end": 349.28,
+      "en": "So you can have several branches of the development of your system, you can do that easily.",
+      "zh": "讓系統發展有多個分支，也能輕鬆做到。"
+    },
+    {
+      "start": 349.28,
+      "end": 352.76,
+      "en": "And the reason for that is that you essentially have a list of all the events.",
+      "zh": "原因是，你基本上擁有所有事件的串列。"
+    },
+    {
+      "start": 352.76,
+      "end": 362.03,
+      "en": "I'm going to trivialize what's actually a fairly complicated construct here, and I'm just going to represent it as a list.",
+      "zh": "這裡我會把實際上相當複雜的結構簡化，只用一個串列表示。"
+    },
+    {
+      "start": 362.03,
+      "end": 370.31,
+      "en": "So you would essentially have something like a public list of event and event is something we're going to specify.",
+      "zh": "所以基本上是 public List<Event>，Event 稍後會定義。"
+    },
+    {
+      "start": 370.31,
+      "end": 375.65,
+      "en": "So I'll call this all events equals new list of events.",
+      "zh": "叫 AllEvents，等於 new List<Event>。"
+    },
+    {
+      "start": 375.68,
+      "end": 376.46,
+      "en": "There we go.",
+      "zh": "好了。"
+    },
+    {
+      "start": 376.46,
+      "end": 384.14,
+      "en": "So event at the moment is just, you know, some, some type, some type with some type of polymorphism on top of it.",
+      "zh": "目前 Event 只是某個型別，上面再具有某種多型。"
+    },
+    {
+      "start": 384.14,
+      "end": 388.97,
+      "en": "So essentially we store all the things that happen, like for example, somebody changes person's age.",
+      "zh": "基本上儲存所有發生的事情，例如有人改變某人的年齡。"
+    },
+    {
+      "start": 388.97,
+      "end": 394.01,
+      "en": "That's an event that gets stored, somebody removes an object, moves an object from location to location.",
+      "zh": "這是一個被儲存的事件。有人移除物件，或把物件從位置 A 移到位置"
+    },
+    {
+      "start": 394.04,
+      "end": 394.76,
+      "en": "B that's an event.",
+      "zh": "B，也是一個事件。"
+    },
+    {
+      "start": 394.76,
+      "end": 398.72,
+      "en": "All of these things can be recorded.",
+      "zh": "所有這些都可以記錄。"
+    },
+    {
+      "start": 398.72,
+      "end": 406.13,
+      "en": "And the critical thing about events is that you should really be able to backtrack.",
+      "zh": "事件的關鍵是，應該真的能往回走。"
+    },
+    {
+      "start": 406.73,
+      "end": 415.01,
+      "en": "So once an event happened and you recorded it from that event, you should reconstruct a command which undos the event.",
+      "zh": "所以事件一旦發生並被記錄，就應該能從事件重建一個復原它的命令。"
+    },
+    {
+      "start": 415.01,
+      "end": 419.15,
+      "en": "Assuming that the concept of undo is applicable because sometimes it really isn't.",
+      "zh": "前提是復原這個概念適用，因為有時確實不適用。"
+    },
+    {
+      "start": 419.33,
+      "end": 419.78,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 419.78,
+      "end": 429.24,
+      "en": "So second thing is you want the commands to be able to be able to post commands on the broker to send",
+      "zh": "第二件事是命令，你希望能把命令發布到仲介者，基本上傳送"
+    },
+    {
+      "start": 429.24,
+      "end": 431.4,
+      "en": "them to everybody basically.",
+      "zh": "給所有人。"
+    },
+    {
+      "start": 431.4,
+      "end": 434.73,
+      "en": "And the third thing is you want queries.",
+      "zh": "第三件事是查詢。"
+    },
+    {
+      "start": 435.59,
+      "end": 441.92,
+      "en": "And you want to be able to query, for example, ask the person, Well, can you tell me what your age is, for example?",
+      "zh": "希望可以查詢，例如問這個人，你能告訴我你的年齡嗎？"
+    },
+    {
+      "start": 442.04,
+      "end": 444.59,
+      "en": "Okay, so we're going to implement all of this now.",
+      "zh": "現在來實作這些內容。"
+    },
+    {
+      "start": 444.59,
+      "end": 448.01,
+      "en": "Now, obviously, event broker is something which is everywhere.",
+      "zh": "顯然，事件仲介者會出現在各個地方。"
+    },
+    {
+      "start": 448.01,
+      "end": 456.86,
+      "en": "And since we we might have it as a static object, but we might also simply inject it as a constructor parameter.",
+      "zh": "我們可以把它做成靜態物件，也可以直接把它當成建構函式參數注入。"
+    },
+    {
+      "start": 456.86,
+      "end": 464.18,
+      "en": "For example, if we assume that the event broker actually represents a system which kind of lives or",
+      "zh": "例如，如果認為事件仲介者實際代表一個可能啟動、"
+    },
+    {
+      "start": 464.21,
+      "end": 469.64,
+      "en": "doesn't live, then it makes sense to use dependency injection and just inject the entire thing.",
+      "zh": "也可能不存在的系統，那麼使用相依性注入，把整個東西注入，就很合理。"
+    },
+    {
+      "start": 469.64,
+      "end": 475.88,
+      "en": "So essentially you have event broker, broker like this and then you initialize it from the constructor.",
+      "zh": "基本上有 EventBroker broker，像這樣，再從建構函式初始化。"
+    },
+    {
+      "start": 476.69,
+      "end": 480.17,
+      "en": "That's that's a very simple approach.",
+      "zh": "這是非常簡單的做法。"
+    },
+    {
+      "start": 480.17,
+      "end": 486.5,
+      "en": "So what happens then is you have something like you have your event broker and you would have just one",
+      "zh": "你會有事件仲介者，而且整個系統只有一個，"
+    },
+    {
+      "start": 486.5,
+      "end": 496.35,
+      "en": "in the system, so it would have a singleton lifetime and then it would your dependency injection container would automatically inject it to whatever objects are being created in the system.",
+      "zh": "所以是單例生命週期，再由相依性注入容器，自動注入到系統裡正在建立的物件。"
+    },
+    {
+      "start": 496.59,
+      "end": 498.78,
+      "en": "Okay, So you've got an event broker.",
+      "zh": "好，現在有事件仲介者了。"
+    },
+    {
+      "start": 498.78,
+      "end": 508.83,
+      "en": "And the goal of this whole thing is that you can listen to some of the changes because essentially when somebody puts a command or a query, we want to notify the world basically.",
+      "zh": "整套內容的目標，是能監聽一些變更。基本上，只要有人送出命令或查詢，我們就想通知所有人。"
+    },
+    {
+      "start": 508.83,
+      "end": 519.03,
+      "en": "And for that we use events because, well, in the real world, you can use events, you can use other things like, well, there are lots of data structures for this exact thing.",
+      "zh": "為此使用事件。實際上可以用事件，也能用其他東西，有很多資料結構專門處理這件事。"
+    },
+    {
+      "start": 519.03,
+      "end": 525.51,
+      "en": "So I'm going to have an event and let's have an event.",
+      "zh": "所以我要建立事件，使用 Event，"
+    },
+    {
+      "start": 525.54,
+      "end": 528.66,
+      "en": "Handler Okay.",
+      "zh": "Handler。好。"
+    },
+    {
+      "start": 528.66,
+      "end": 532.14,
+      "en": "So this event, it actually sends off a command.",
+      "zh": "這個事件實際上會送出命令。"
+    },
+    {
+      "start": 532.17,
+      "end": 540.09,
+      "en": "So let's just say command here and let's call this commands, for lack of a better terminology.",
+      "zh": "這裡寫 Command，想不到更好的術語，就叫 Commands。"
+    },
+    {
+      "start": 540.09,
+      "end": 542.91,
+      "en": "I like repeating the same thing over and over.",
+      "zh": "我很喜歡不斷重複同樣的名稱。"
+    },
+    {
+      "start": 543.06,
+      "end": 544.05,
+      "en": "So.",
+      "zh": "所以，"
+    },
+    {
+      "start": 545.93,
+      "end": 547.4,
+      "en": "Uh, let's make command.",
+      "zh": "建立 Command。"
+    },
+    {
+      "start": 547.41,
+      "end": 549.92,
+      "en": "So once again, this is just going to be a type.",
+      "zh": "同樣，它目前只是一個型別。"
+    },
+    {
+      "start": 549.93,
+      "end": 552.66,
+      "en": "And the same goes for the query event.",
+      "zh": "查詢事件也是如此。"
+    },
+    {
+      "start": 552.66,
+      "end": 560.79,
+      "en": "So whenever somebody wants some information, this goes through this event for queries.",
+      "zh": "只要有人想要資訊，就會透過這個查詢事件。"
+    },
+    {
+      "start": 560.79,
+      "end": 562.2,
+      "en": "So queries.",
+      "zh": "所以叫 Queries。"
+    },
+    {
+      "start": 563.82,
+      "end": 567.33,
+      "en": "Okay, so query is also a type for now, right?",
+      "zh": "好，Query 目前也是一個型別。"
+    },
+    {
+      "start": 567.33,
+      "end": 574.92,
+      "en": "So we have two events and whenever somebody wants something, they have to basically invoke this event and we can we can make helper functions.",
+      "zh": "我們有兩個事件，只要有人想要某件事，基本上就必須觸發這個事件，也可以建立輔助函式。"
+    },
+    {
+      "start": 574.92,
+      "end": 576.93,
+      "en": "In fact, we are going to make helper functions.",
+      "zh": "事實上，我們會建立輔助函式。"
+    },
+    {
+      "start": 576.93,
+      "end": 582.93,
+      "en": "And our first concern is how to set the age of the person under this layout.",
+      "zh": "首先關心的是，在這個架構裡如何設定某人的年齡。"
+    },
+    {
+      "start": 582.93,
+      "end": 586.44,
+      "en": "So to set the age of the person, we issue a command.",
+      "zh": "要設定年齡，我們發出命令。"
+    },
+    {
+      "start": 586.44,
+      "end": 594.93,
+      "en": "So a command is something that asks an object to do something or to change itself or to perform some sort of action.",
+      "zh": "命令是要求物件做某件事、改變自身，或執行某種動作。"
+    },
+    {
+      "start": 594.93,
+      "end": 603.6,
+      "en": "So in order to issue this command, we have to have some sort of API on the event broker for doing exactly that.",
+      "zh": "為了發出命令，事件仲介者必須提供專門做這件事的 API。"
+    },
+    {
+      "start": 603.6,
+      "end": 605.29,
+      "en": "I made things public here.",
+      "zh": "這裡我把東西設成 public。"
+    },
+    {
+      "start": 605.29,
+      "end": 611.08,
+      "en": "But in addition, let's let's just simplify things so that it becomes a bit more clearer.",
+      "zh": "另外再簡化一下，讓它更清楚。"
+    },
+    {
+      "start": 611.08,
+      "end": 620.86,
+      "en": "So let's suppose that you want to generally query for, well, no, we're not doing queries yet, so",
+      "zh": "假設你想一般性地查詢，不，還沒做查詢，"
+    },
+    {
+      "start": 620.86,
+      "end": 623.44,
+      "en": "you want to just invoke a command.",
+      "zh": "只是想執行命令。"
+    },
+    {
+      "start": 623.44,
+      "end": 632.32,
+      "en": "So you would have a method called command which would take a command.",
+      "zh": "所以會有名叫 Command 的方法，接受 Command。"
+    },
+    {
+      "start": 634.56,
+      "end": 636.06,
+      "en": "Let's have see.",
+      "zh": "參數叫 c。"
+    },
+    {
+      "start": 636.33,
+      "end": 644.25,
+      "en": "And what would happen is you say commands invoke this comma.",
+      "zh": "接著呼叫 Commands.Invoke，傳入 this 和"
+    },
+    {
+      "start": 644.28,
+      "end": 644.52,
+      "en": "See?",
+      "zh": "c。"
+    },
+    {
+      "start": 644.52,
+      "end": 645.14,
+      "en": "That's it.",
+      "zh": "就這樣。"
+    },
+    {
+      "start": 645.15,
+      "end": 646.34,
+      "en": "That's how you would do.",
+      "zh": "這就是做法。"
+    },
+    {
+      "start": 646.38,
+      "end": 649.49,
+      "en": "You invoke the command and off it goes.",
+      "zh": "觸發命令，它就送出去了。"
+    },
+    {
+      "start": 649.5,
+      "end": 654.1,
+      "en": "So we want to send p the person a command for changing the age.",
+      "zh": "我們想傳送改變年齡的命令給 p 這個人。"
+    },
+    {
+      "start": 654.12,
+      "end": 655.03,
+      "en": "How do we do it?",
+      "zh": "怎麼做？"
+    },
+    {
+      "start": 655.05,
+      "end": 663.54,
+      "en": "Well, we already have a mechanism for invoking the command, but nobody's really listening to it because person has to be listening to this command in order to react to it.",
+      "zh": "雖然已有觸發命令的機制，但其實沒有人在監聽，Person 必須監聽這個命令，才能回應。"
+    },
+    {
+      "start": 663.54,
+      "end": 674.09,
+      "en": "So essentially, we say broker dot commands and then we create a method broker on commands.",
+      "zh": "所以使用 broker.Commands，再建立 BrokerOnCommands 方法。"
+    },
+    {
+      "start": 674.1,
+      "end": 677.34,
+      "en": "So what do we do here?",
+      "zh": "這裡要做什麼？"
+    },
+    {
+      "start": 677.34,
+      "end": 683.31,
+      "en": "Well, we're getting some command, but really person has to specify what kind of commands it can.",
+      "zh": "我們收到某個命令，但 Person 必須指定能處理哪些"
+    },
+    {
+      "start": 684.03,
+      "end": 685.32,
+      "en": "It can really process.",
+      "zh": "命令。"
+    },
+    {
+      "start": 685.32,
+      "end": 695.14,
+      "en": "So for example, you might have a change age, command, change, age, command, all right, So let's",
+      "zh": "例如，可以有 ChangeAgeCommand。好，假設"
+    },
+    {
+      "start": 695.14,
+      "end": 701.71,
+      "en": "suppose that our commands are targeted so they they would target a specific person.",
+      "zh": "我們的命令會針對特定人。"
+    },
+    {
+      "start": 701.71,
+      "end": 705.01,
+      "en": "For example, let's actually do this in here in the change age command.",
+      "zh": "在 ChangeAgeCommand 裡實作。"
+    },
+    {
+      "start": 705.01,
+      "end": 707.92,
+      "en": "So we'll leave the base class as it is.",
+      "zh": "基底類別保持原樣。"
+    },
+    {
+      "start": 707.95,
+      "end": 717.01,
+      "en": "Well, you might want to have it as event args for no reason whatsoever and you might also here specify who you're changing.",
+      "zh": "你可能想讓它繼承 EventArgs，雖然沒有什麼特別理由。這裡也可以指定要修改誰。"
+    },
+    {
+      "start": 717.01,
+      "end": 724.51,
+      "en": "So you specify the person who is the target of this change and in addition you specifying the new value,",
+      "zh": "指定這次變更的目標 Person，另外再指定新值，"
+    },
+    {
+      "start": 725.38,
+      "end": 730.03,
+      "en": "so you specifying the new age that you want to set.",
+      "zh": "也就是要設定的新年齡。"
+    },
+    {
+      "start": 731.05,
+      "end": 733.78,
+      "en": "So I made a constructor here as well.",
+      "zh": "這裡也建立建構函式。"
+    },
+    {
+      "start": 733.78,
+      "end": 736.27,
+      "en": "So what happens when we want to actually change?",
+      "zh": "現在真正想修改時，"
+    },
+    {
+      "start": 736.27,
+      "end": 739.21,
+      "en": "This is we say event broker, dot",
+      "zh": "寫 eventBroker，"
+    },
+    {
+      "start": 741.61,
+      "end": 745.93,
+      "en": "command, New Change Age command.",
+      "zh": "呼叫 Command，傳入 new ChangeAgeCommand。"
+    },
+    {
+      "start": 745.96,
+      "end": 750.13,
+      "en": "The target is P and the age is 123.",
+      "zh": "目標是 p，年齡是一百二十三。"
+    },
+    {
+      "start": 750.58,
+      "end": 751.96,
+      "en": "So does it work?",
+      "zh": "這樣有用嗎？"
+    },
+    {
+      "start": 751.96,
+      "end": 754.53,
+      "en": "I mean, let's let's find out.",
+      "zh": "來看看。"
+    },
+    {
+      "start": 754.53,
+      "end": 756.3,
+      "en": "Let's write p dot.",
+      "zh": "寫 p.。"
+    },
+    {
+      "start": 756.45,
+      "end": 757.68,
+      "en": "We don't have age.",
+      "zh": "沒有 Age。"
+    },
+    {
+      "start": 758.01,
+      "end": 758.61,
+      "en": "That's right.",
+      "zh": "沒錯。"
+    },
+    {
+      "start": 758.61,
+      "end": 763.2,
+      "en": "We can't get age, you see, because that's something that we encapsulated.",
+      "zh": "不能取得 Age，因為它已經封裝起來。"
+    },
+    {
+      "start": 763.2,
+      "end": 764.43,
+      "en": "It's private.",
+      "zh": "它是私用的。"
+    },
+    {
+      "start": 764.43,
+      "end": 765.45,
+      "en": "You can't get it.",
+      "zh": "無法取得。"
+    },
+    {
+      "start": 765.45,
+      "end": 769.8,
+      "en": "So now the question is, well, what happens when somebody sends this command?",
+      "zh": "現在問題是，有人送出這個命令時會發生什麼？"
+    },
+    {
+      "start": 769.83,
+      "end": 778.2,
+      "en": "So first of all, you change, whether it's the change age command, var CAC equals command as CAC.",
+      "zh": "首先，檢查是不是 ChangeAgeCommand，把 command 轉型成 ChangeAgeCommand，存成 cac。"
+    },
+    {
+      "start": 778.53,
+      "end": 783.66,
+      "en": "So if CAC is not equal, actually you can do it this way.",
+      "zh": "如果 cac 不等於，其實也可以這樣做。"
+    },
+    {
+      "start": 783.66,
+      "end": 789.69,
+      "en": "So we we now check the what we what do we do now?",
+      "zh": "我們現在要檢查什麼？"
+    },
+    {
+      "start": 790.08,
+      "end": 791.19,
+      "en": "Let me just think.",
+      "zh": "讓我想一下。"
+    },
+    {
+      "start": 791.88,
+      "end": 792.36,
+      "en": "Yeah.",
+      "zh": "對。"
+    },
+    {
+      "start": 792.36,
+      "end": 795.39,
+      "en": "So we need to make sure that the command is not null.",
+      "zh": "需要確保命令不是 null。"
+    },
+    {
+      "start": 799.4,
+      "end": 805.16,
+      "en": "And we also need to make sure that the target is this.",
+      "zh": "也需要確保 Target 是 this。"
+    },
+    {
+      "start": 805.31,
+      "end": 814.6,
+      "en": "So if CAC is not equal to null and CAC dot target is equal to this, then we can actually do something.",
+      "zh": "所以如果 cac 不等於 null，而且 cac.Target 等於 this，才真正進行操作。"
+    },
+    {
+      "start": 814.61,
+      "end": 815.96,
+      "en": "Then we can change the age.",
+      "zh": "接著就能修改年齡。"
+    },
+    {
+      "start": 815.96,
+      "end": 821.18,
+      "en": "So we say age equals age with a small a equals CAC dot age.",
+      "zh": "所以寫 age，小寫 a，等於 cac.Age。"
+    },
+    {
+      "start": 821.21,
+      "end": 821.93,
+      "en": "There we go.",
+      "zh": "好了。"
+    },
+    {
+      "start": 822.11,
+      "end": 826.64,
+      "en": "Okay, So this this would it would appear as though this is all you need to do.",
+      "zh": "看起來，似乎這樣就足夠了。"
+    },
+    {
+      "start": 826.88,
+      "end": 829.04,
+      "en": "So we now have the command part done.",
+      "zh": "命令部分已經完成。"
+    },
+    {
+      "start": 829.04,
+      "end": 832.6,
+      "en": "Now about the query part, how do you get the age?",
+      "zh": "查詢部分呢，如何取得年齡？"
+    },
+    {
+      "start": 832.61,
+      "end": 835.88,
+      "en": "And here, of course, you subscribe to yet another event.",
+      "zh": "這裡當然要訂閱另一個事件。"
+    },
+    {
+      "start": 841.66,
+      "end": 848.11,
+      "en": "So whenever somebody sends a query for something, then once again, we need more classes.",
+      "zh": "只要有人送出查詢，就又需要更多類別。"
+    },
+    {
+      "start": 848.14,
+      "end": 849.28,
+      "en": "As it happens.",
+      "zh": "就是這樣。"
+    },
+    {
+      "start": 852.38,
+      "end": 857.12,
+      "en": "So we have age query.",
+      "zh": "我們有 AgeQuery。"
+    },
+    {
+      "start": 858.17,
+      "end": 859.7,
+      "en": "Somebody wants the age.",
+      "zh": "有人想知道年齡。"
+    },
+    {
+      "start": 860.84,
+      "end": 861.62,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 861.62,
+      "end": 864.2,
+      "en": "So we can process that.",
+      "zh": "我們可以處理。"
+    },
+    {
+      "start": 864.53,
+      "end": 869.96,
+      "en": "So we can say var AC equals query as age query.",
+      "zh": "把 query 轉型成 AgeQuery，存成區域變數。"
+    },
+    {
+      "start": 870.26,
+      "end": 874.82,
+      "en": "And once again, when you send the query, you might want to specify who the target is.",
+      "zh": "同樣，傳送查詢時，可能想指定目標是誰。"
+    },
+    {
+      "start": 874.85,
+      "end": 885.23,
+      "en": "So you might want to say public person target, and only if the target if AC is not equal to null and",
+      "zh": "所以可能有 public Person Target。只有在查詢不等於 null，而且"
+    },
+    {
+      "start": 885.23,
+      "end": 887.42,
+      "en": "AC dot target equals this.",
+      "zh": "它的 Target 等於 this 時，"
+    },
+    {
+      "start": 887.42,
+      "end": 890.62,
+      "en": "Only then do you set the return value.",
+      "zh": "才設定回傳值。"
+    },
+    {
+      "start": 890.63,
+      "end": 892.33,
+      "en": "Now notice it's a void here.",
+      "zh": "注意這裡是 void。"
+    },
+    {
+      "start": 892.34,
+      "end": 896.42,
+      "en": "So the way to return something for a query is to set it somewhere.",
+      "zh": "所以查詢要回傳內容，就必須把它設定在某處。"
+    },
+    {
+      "start": 896.42,
+      "end": 906.14,
+      "en": "So you might have something like this and this could be a bit painful, I guess, because I'm going to do object result.",
+      "zh": "可能有類似這樣的內容，這會有點麻煩，因為我要用 object Result。"
+    },
+    {
+      "start": 907.01,
+      "end": 917.66,
+      "en": "Okay, So object obviously means that you're boxing and it all becomes really nasty and you have to have the name, the type of the function in the invocation, which is annoying.",
+      "zh": "object 顯然表示會裝箱，變得很難看，而且呼叫時還要提供型別名稱，這很煩。"
+    },
+    {
+      "start": 917.66,
+      "end": 925.91,
+      "en": "But the end result is that when you query, you say AC dot result equals H.",
+      "zh": "但最後，查詢時會設定查詢物件的 Result 等於 age。"
+    },
+    {
+      "start": 925.94,
+      "end": 926.51,
+      "en": "There we go.",
+      "zh": "好了。"
+    },
+    {
+      "start": 926.54,
+      "end": 927.59,
+      "en": "That's all you need to do.",
+      "zh": "只要這樣。"
+    },
+    {
+      "start": 927.59,
+      "end": 930.35,
+      "en": "So that's how the query works and we can try it straight away.",
+      "zh": "這就是查詢的運作方式，現在就能試試看。"
+    },
+    {
+      "start": 930.35,
+      "end": 940.49,
+      "en": "But in order to try it we might want to have another helper function inside the event broker and this time we can do a bit of magic with generics just to make it a bit more palatable.",
+      "zh": "但要測試，可能希望在事件仲介者裡再加一個輔助函式。這次可以運用一點泛型技巧，讓寫法好接受一些。"
+    },
+    {
+      "start": 940.49,
+      "end": 950.75,
+      "en": "So we're going to have a return type T query of T, so we specify some query and then we invoke it.",
+      "zh": "回傳型別是 T，方法為 Query<T>，指定某個查詢，再觸發它。"
+    },
+    {
+      "start": 950.75,
+      "end": 956.33,
+      "en": "So queries invoke this comma command.",
+      "zh": "呼叫 Queries.Invoke，傳入 this 和 command。"
+    },
+    {
+      "start": 956.33,
+      "end": 957.92,
+      "en": "Oh, it's Q actually.",
+      "zh": "其實應該是 q。"
+    },
+    {
+      "start": 958.22,
+      "end": 965.24,
+      "en": "And then what we do is we return Q dot result, but we need to cast it to T All right.",
+      "zh": "然後回傳 q.Result，但必須轉型成 T。"
+    },
+    {
+      "start": 965.24,
+      "end": 976.44,
+      "en": "So now we can get the age using this approach so we can say int age equals int age equals event broker",
+      "zh": "現在就能用這個方式取得年齡，寫 int age 等於 eventBroker"
+    },
+    {
+      "start": 976.44,
+      "end": 983.22,
+      "en": "dot query query for an int and then specify the the actual query.",
+      "zh": "呼叫 Query<int>，再指定真正的查詢。"
+    },
+    {
+      "start": 983.31,
+      "end": 990.27,
+      "en": "So here instead of P, what we specify is a new age query.",
+      "zh": "這裡不傳 p，而是指定 new AgeQuery。"
+    },
+    {
+      "start": 991.05,
+      "end": 997.98,
+      "en": "And let's, let's see what we need to specify target equals P There we go.",
+      "zh": "看看要指定什麼，Target 等於 p。好了。"
+    },
+    {
+      "start": 998.34,
+      "end": 1003.05,
+      "en": "Okay, so do we have no.",
+      "zh": "好，這裡還有問題嗎？"
+    },
+    {
+      "start": 1003.53,
+      "end": 1005.78,
+      "en": "So let's see if this actually works.",
+      "zh": "看看這是否能運作。"
+    },
+    {
+      "start": 1007.92,
+      "end": 1009.67,
+      "en": "Let's see if we can get it to work.",
+      "zh": "試著讓它運作。"
+    },
+    {
+      "start": 1009.69,
+      "end": 1011.16,
+      "en": "I'm just going to run this.",
+      "zh": "直接執行。"
+    },
+    {
+      "start": 1012.99,
+      "end": 1013.77,
+      "en": "Yes.",
+      "zh": "有了。"
+    },
+    {
+      "start": 1013.8,
+      "end": 1019.36,
+      "en": "123 So we set the, we set the element and we got it.",
+      "zh": "一百二十三。我們設定了值，也取得了值。"
+    },
+    {
+      "start": 1019.38,
+      "end": 1020.77,
+      "en": "So that shows.",
+      "zh": "這就證明了。"
+    },
+    {
+      "start": 1020.79,
+      "end": 1021.96,
+      "en": "What about event sourcing?",
+      "zh": "事件溯源呢？"
+    },
+    {
+      "start": 1021.96,
+      "end": 1024.99,
+      "en": "Well, at the moment nobody's really tracking these changes.",
+      "zh": "目前沒有人真正追蹤這些變更。"
+    },
+    {
+      "start": 1024.99,
+      "end": 1028.11,
+      "en": "Somebody said the age and then they said it again and nobody's really tracking it.",
+      "zh": "有人設定年齡，又設定一次，但沒人在追蹤。"
+    },
+    {
+      "start": 1028.11,
+      "end": 1032.43,
+      "en": "You can see all events thing is not being used, so let's actually use it.",
+      "zh": "可以看到 AllEvents 沒有被使用，所以來實際使用。"
+    },
+    {
+      "start": 1032.43,
+      "end": 1036.36,
+      "en": "Let's record every single change so that we can backtrack it.",
+      "zh": "記錄每一次變更，才能往回走。"
+    },
+    {
+      "start": 1037.17,
+      "end": 1037.74,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 1037.74,
+      "end": 1040.05,
+      "en": "So for that we use yet another hierarchy.",
+      "zh": "為此，再使用另一個階層。"
+    },
+    {
+      "start": 1040.05,
+      "end": 1041.64,
+      "en": "We have a hierarchy called event.",
+      "zh": "有名叫 Event 的階層。"
+    },
+    {
+      "start": 1041.64,
+      "end": 1047.01,
+      "en": "And by the way, let me let me open up the file structure Explorer so you can see the structures that we're using.",
+      "zh": "順帶一提，打開檔案結構總管，讓你看到正在使用的結構。"
+    },
+    {
+      "start": 1047.01,
+      "end": 1049.55,
+      "en": "You can see lots of structures and lots of members here.",
+      "zh": "這裡可以看到很多結構和成員。"
+    },
+    {
+      "start": 1049.56,
+      "end": 1050.91,
+      "en": "So event.",
+      "zh": "所以是 Event。"
+    },
+    {
+      "start": 1051.93,
+      "end": 1052.38,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 1052.38,
+      "end": 1054.06,
+      "en": "So this is a base class.",
+      "zh": "這是一個基底類別。"
+    },
+    {
+      "start": 1054.39,
+      "end": 1056.13,
+      "en": "Actually, I think we already have one.",
+      "zh": "其實我想已經有一個了。"
+    },
+    {
+      "start": 1056.55,
+      "end": 1061.86,
+      "en": "Yeah, we already have an event somewhere.",
+      "zh": "對，某個地方已經有 Event。"
+    },
+    {
+      "start": 1061.86,
+      "end": 1064.62,
+      "en": "So now all we have to do is make a derive type.",
+      "zh": "現在只要建立衍生型別。"
+    },
+    {
+      "start": 1064.62,
+      "end": 1074.44,
+      "en": "So let's suppose the age changes so we can call this age changed event or just age changed whatever.",
+      "zh": "假設年齡改變，就叫 AgeChangedEvent，或者 AgeChanged 都可以。"
+    },
+    {
+      "start": 1074.44,
+      "end": 1077.35,
+      "en": "What do we need to store about this event?",
+      "zh": "關於這個事件，需要儲存什麼？"
+    },
+    {
+      "start": 1077.38,
+      "end": 1083.77,
+      "en": "Well, we might want to store the target person Target and we want to store the all the new values.",
+      "zh": "可能想儲存目標 Person Target，以及舊值和新值。"
+    },
+    {
+      "start": 1083.92,
+      "end": 1087.46,
+      "en": "So public int old value and new value.",
+      "zh": "所以是 public int OldValue 和 NewValue。"
+    },
+    {
+      "start": 1088.45,
+      "end": 1092.38,
+      "en": "And then well, I think that's, that's pretty much it.",
+      "zh": "我想，差不多就是這樣。"
+    },
+    {
+      "start": 1092.41,
+      "end": 1097.45,
+      "en": "We might want to have a constructor for all of this and that's, that's all we're done.",
+      "zh": "可能要替全部欄位建立建構函式，這樣就完成了。"
+    },
+    {
+      "start": 1097.69,
+      "end": 1105.34,
+      "en": "So now immediately before we perform the actual change, so when we handle the command for changing",
+      "zh": "現在，在真正修改之前，也就是處理改變年齡的"
+    },
+    {
+      "start": 1105.34,
+      "end": 1109.93,
+      "en": "the age, before we assign the actual age, we send an event.",
+      "zh": "命令時，在指定實際年齡之前，先送出事件。"
+    },
+    {
+      "start": 1110.68,
+      "end": 1122.5,
+      "en": "So for example, we say that broker dot events, dot add new age changed event this then the old value",
+      "zh": "例如，對 broker 的事件集合呼叫 Add，加入 new AgeChangedEvent，傳入 this，再傳入舊值，"
+    },
+    {
+      "start": 1122.5,
+      "end": 1124.92,
+      "en": "which is age, then CAC dot age.",
+      "zh": "也就是 age，然後是 cac.Age。"
+    },
+    {
+      "start": 1124.93,
+      "end": 1125.98,
+      "en": "There we go.",
+      "zh": "好了。"
+    },
+    {
+      "start": 1125.98,
+      "end": 1134.73,
+      "en": "So now what we're doing is we're essentially recording the fact that we set the age to some value and this is great.",
+      "zh": "現在基本上記錄了把年齡設成某個值的事實，很好。"
+    },
+    {
+      "start": 1134.85,
+      "end": 1140.31,
+      "en": "This, this is actually we can we can print out all the events as they happen.",
+      "zh": "我們可以在事件發生時，把它們全部列印出來。"
+    },
+    {
+      "start": 1140.31,
+      "end": 1144.12,
+      "en": "So let me let me find this event.",
+      "zh": "讓我找到這個事件。"
+    },
+    {
+      "start": 1144.3,
+      "end": 1148.95,
+      "en": "The change aged, not the command, the actual event.",
+      "zh": "是 AgeChanged，不是命令，是真正的事件。"
+    },
+    {
+      "start": 1148.95,
+      "end": 1163.98,
+      "en": "And then what we can do is we can do a to string and here I can say return age changed from old value.",
+      "zh": "接著可以實作 ToString，回傳年齡從 OldValue"
+    },
+    {
+      "start": 1166.39,
+      "end": 1168.43,
+      "en": "To a new value.",
+      "zh": "變成 NewValue。"
+    },
+    {
+      "start": 1168.97,
+      "end": 1170.05,
+      "en": "There we go.",
+      "zh": "好了。"
+    },
+    {
+      "start": 1170.65,
+      "end": 1174.53,
+      "en": "Extra semicolon here or curly brace, rather.",
+      "zh": "這裡多了一個分號，或者更精確地說，是大括號。"
+    },
+    {
+      "start": 1174.55,
+      "end": 1186.01,
+      "en": "Okay, so after this change, we can print out each event for each of our E in ab dot.",
+      "zh": "修改之後，可以列印每個事件，用 foreach 走訪 eb 的"
+    },
+    {
+      "start": 1186.01,
+      "end": 1188.77,
+      "en": "All events keeping it public at the moment.",
+      "zh": "AllEvents，目前保持 public。"
+    },
+    {
+      "start": 1188.8,
+      "end": 1190.62,
+      "en": "Console dot write line.",
+      "zh": "Console.WriteLine，"
+    },
+    {
+      "start": 1190.63,
+      "end": 1196.42,
+      "en": "E actually, don't we have don't we have for each?",
+      "zh": "傳入 e。其實我們沒有 ForEach 嗎？"
+    },
+    {
+      "start": 1197.05,
+      "end": 1199.06,
+      "en": "No, I wish we did.",
+      "zh": "沒有，真希望有。"
+    },
+    {
+      "start": 1199.3,
+      "end": 1200.86,
+      "en": "I wish we did have for each.",
+      "zh": "真希望有 ForEach。"
+    },
+    {
+      "start": 1201.16,
+      "end": 1209.65,
+      "en": "Okay, so if I run this, you're going to see that here we now registered this change so h changed from 0 to 123.",
+      "zh": "現在執行，可以看到已經記錄這次變更，年齡從零變成一百二十三。"
+    },
+    {
+      "start": 1210.79,
+      "end": 1211.77,
+      "en": "So that's good.",
+      "zh": "很好。"
+    },
+    {
+      "start": 1211.78,
+      "end": 1216.58,
+      "en": "Now the final kind of the icing on the cake, how could we undo something?",
+      "zh": "最後再加點東西，怎麼復原？"
+    },
+    {
+      "start": 1216.58,
+      "end": 1222.82,
+      "en": "Because now we're keeping every change in the system so we can restore the system to virtually any state that we want.",
+      "zh": "既然現在保留系統裡的每次變更，就能把系統還原到幾乎任何想要的狀態。"
+    },
+    {
+      "start": 1222.82,
+      "end": 1229.67,
+      "en": "And if you implement serialization properly, then you should be able to serialize these and create branches and whatever.",
+      "zh": "如果正確實作序列化，也應該能把這些東西序列化，再建立分支等等。"
+    },
+    {
+      "start": 1229.76,
+      "end": 1233.08,
+      "en": "So how do we let's do a simple undo.",
+      "zh": "怎麼做？來做簡單的復原。"
+    },
+    {
+      "start": 1233.09,
+      "end": 1243.08,
+      "en": "So inside the broker, I'm going to have a method for undoing the last operation undo last.",
+      "zh": "在仲介者裡建立復原最後一個操作的方法，UndoLast。"
+    },
+    {
+      "start": 1243.47,
+      "end": 1249.92,
+      "en": "So the goal of this undo last is that you essentially look at the last event.",
+      "zh": "UndoLast 的目標，是先查看最後一個事件。"
+    },
+    {
+      "start": 1255.32,
+      "end": 1262.91,
+      "en": "And then you say, well, if this is h changed so AC equals e as h changed.",
+      "zh": "再判斷是不是 AgeChanged，把 e 轉型成 AgeChanged，存成區域變數。"
+    },
+    {
+      "start": 1263.87,
+      "end": 1273.86,
+      "en": "And if this is not equal to null, then what you do is you invoke a command for reversing this change.",
+      "zh": "如果不等於 null，就觸發一個反轉這次變更的命令。"
+    },
+    {
+      "start": 1273.86,
+      "end": 1276.95,
+      "en": "Because remember, you cannot communicate with components directly.",
+      "zh": "記住，不能直接與元件溝通。"
+    },
+    {
+      "start": 1276.95,
+      "end": 1278.9,
+      "en": "You can only do commands ever.",
+      "zh": "永遠只能使用命令。"
+    },
+    {
+      "start": 1279.23,
+      "end": 1288.53,
+      "en": "So you invoke the command, you change h command, and here you specify the target, AC dot target.",
+      "zh": "因此觸發新的 ChangeAgeCommand，這裡指定 Target 為事件的 Target。"
+    },
+    {
+      "start": 1288.53,
+      "end": 1292.55,
+      "en": "But the value you want to set is the old value, not the new value.",
+      "zh": "但要設定的值是 OldValue，不是 NewValue。"
+    },
+    {
+      "start": 1293.15,
+      "end": 1293.78,
+      "en": "Okay?",
+      "zh": "好嗎？"
+    },
+    {
+      "start": 1294.26,
+      "end": 1297.65,
+      "en": "And then of course you remove the event because it never happened.",
+      "zh": "接著當然移除事件，因為就當它從來沒發生過。"
+    },
+    {
+      "start": 1298.55,
+      "end": 1304.7,
+      "en": "Uh, AC or no, just all events.",
+      "zh": "這裡用該事件，不，是 AllEvents。"
+    },
+    {
+      "start": 1304.94,
+      "end": 1306.05,
+      "en": "Remove.",
+      "zh": "呼叫 Remove。"
+    },
+    {
+      "start": 1306.8,
+      "end": 1307.79,
+      "en": "Remove the event.",
+      "zh": "移除事件，"
+    },
+    {
+      "start": 1307.82,
+      "end": 1309.08,
+      "en": "E There we go.",
+      "zh": "也就是 e。好了。"
+    },
+    {
+      "start": 1309.08,
+      "end": 1312.23,
+      "en": "So you might think this is correct, but not really.",
+      "zh": "你可能覺得這樣正確，但其實不是。"
+    },
+    {
+      "start": 1312.39,
+      "end": 1313.68,
+      "en": "There's one more problem.",
+      "zh": "還有一個問題。"
+    },
+    {
+      "start": 1313.68,
+      "end": 1320.22,
+      "en": "So let's imagine that after I perform the change and I print the age.",
+      "zh": "想像在進行修改並列印年齡之後，"
+    },
+    {
+      "start": 1321.78,
+      "end": 1328.65,
+      "en": "So let's have, uh, can we separate split declaration and assignment?",
+      "zh": "可以先把宣告和指定拆開嗎？"
+    },
+    {
+      "start": 1328.65,
+      "end": 1334.29,
+      "en": "Because after I print this, what I do is I perform an undo undo last.",
+      "zh": "因為列印之後，我會執行 UndoLast。"
+    },
+    {
+      "start": 1334.29,
+      "end": 1336.75,
+      "en": "And then if I print all the events.",
+      "zh": "接著再列印所有事件，"
+    },
+    {
+      "start": 1339.6,
+      "end": 1341.01,
+      "en": "How are you going to see that?",
+      "zh": "會看到什麼？"
+    },
+    {
+      "start": 1341.01,
+      "end": 1346.14,
+      "en": "I changed the age from 0 to 123, and then I have a different event.",
+      "zh": "我把年齡從零改成一百二十三，接著又有另一個事件。"
+    },
+    {
+      "start": 1346.14,
+      "end": 1353.19,
+      "en": "Like I changed the age from 123 to 0, which is incorrect because if I wanted to undo, I wanted to get rid of all the events.",
+      "zh": "例如，年齡從一百二十三改成零。這不正確，因為想復原時，我要的是移除所有事件。"
+    },
+    {
+      "start": 1353.34,
+      "end": 1355.83,
+      "en": "I don't want to generate a second event.",
+      "zh": "我不想產生第二個事件。"
+    },
+    {
+      "start": 1355.83,
+      "end": 1357.6,
+      "en": "So for that we use suppression.",
+      "zh": "所以使用抑制機制。"
+    },
+    {
+      "start": 1357.6,
+      "end": 1364.47,
+      "en": "So effectively you suppress the fact that the change actually occurred.",
+      "zh": "實際上就是抑制這次變更的記錄。"
+    },
+    {
+      "start": 1364.47,
+      "end": 1373.32,
+      "en": "So if we go to the command class, what we can do is we can say boo register equals true.",
+      "zh": "回到 Command 類別，可以加上 bool Register，預設 true。"
+    },
+    {
+      "start": 1373.32,
+      "end": 1378.27,
+      "en": "So by default, commands are registered, they generate events.",
+      "zh": "所以預設情況下，命令會被記錄，產生事件。"
+    },
+    {
+      "start": 1378.27,
+      "end": 1383.01,
+      "en": "But in certain cases, like when you perform the undo, you might want to suppress it.",
+      "zh": "但某些情況，例如執行復原時，可能想抑制它。"
+    },
+    {
+      "start": 1383.37,
+      "end": 1390.66,
+      "en": "So if you want to undo something, then you really want to specify that you don't want to register.",
+      "zh": "如果要復原，就應該指定不想記錄。"
+    },
+    {
+      "start": 1390.66,
+      "end": 1392.64,
+      "en": "So I say register equals false.",
+      "zh": "所以設定 Register = false。"
+    },
+    {
+      "start": 1392.64,
+      "end": 1404.38,
+      "en": "And then of course, up here, when when the command gets generated, you say if and only if you want to register the command, then you actually perform the notification.",
+      "zh": "接著在上面產生命令的處理部分，只有在想記錄命令時，才實際發出通知。"
+    },
+    {
+      "start": 1404.38,
+      "end": 1407.59,
+      "en": "So as we run this, you'll see h changed from 0 to 123.",
+      "zh": "執行後，會看到年齡從零變成一百二十三。"
+    },
+    {
+      "start": 1407.59,
+      "end": 1413.59,
+      "en": "But after we undo, there is nothing more to print because we undid all the changes in the system.",
+      "zh": "但復原之後，就沒有更多東西可列印，因為系統裡的所有變更都已復原。"
+    },
+    {
+      "start": 1413.59,
+      "end": 1418.42,
+      "en": "And now let's just, just for the sake of completion, let me show you that we did in fact undo the whole thing.",
+      "zh": "為了完整，再展示確實已經復原整套內容。"
+    },
+    {
+      "start": 1418.42,
+      "end": 1421.09,
+      "en": "So I'll do this once again.",
+      "zh": "再做一次。"
+    },
+    {
+      "start": 1421.09,
+      "end": 1422.38,
+      "en": "And we have zero.",
+      "zh": "結果是零。"
+    },
+    {
+      "start": 1422.38,
+      "end": 1425.77,
+      "en": "So we change the age from 0 to 123 Here it is.",
+      "zh": "我們把年齡從零改成一百二十三，就在這裡。"
+    },
+    {
+      "start": 1425.8,
+      "end": 1429.1,
+      "en": "And then we undid it to the default value and it's now zero.",
+      "zh": "然後復原成預設值，現在是零。"
+    },
+    {
+      "start": 1429.76,
+      "end": 1436.09,
+      "en": "So this is a small overview of how you would do an event sourcing in net.",
+      "zh": "這是如何在 .NET 裡實作事件溯源的一個小概覽。"
+    },
+    {
+      "start": 1436.12,
+      "end": 1439.93,
+      "en": "There are lots of issues with this entire approach.",
+      "zh": "這整個方法還有很多問題。"
+    },
+    {
+      "start": 1439.93,
+      "end": 1441.88,
+      "en": "So let me let me show you some of them.",
+      "zh": "我展示幾個。"
+    },
+    {
+      "start": 1442.03,
+      "end": 1447.52,
+      "en": "One issue is that the at the moment there is no modeling of dependent properties.",
+      "zh": "一個問題是，目前沒有建模相依屬性。"
+    },
+    {
+      "start": 1447.52,
+      "end": 1455.2,
+      "en": "So for example, if I write Publicbool can vote and can vote is going to be defined as a property which",
+      "zh": "例如，如果寫 public bool CanVote，將它定義成屬性，"
+    },
+    {
+      "start": 1455.2,
+      "end": 1466.42,
+      "en": "returns true if the age if the small age is greater than or equal to 16, then there is no way for us to model the dependency between age and can vote.",
+      "zh": "在 age 大於或等於十六時回傳 true，就沒有辦法建模 Age 和 CanVote 之間的相依關係。"
+    },
+    {
+      "start": 1466.42,
+      "end": 1472.73,
+      "en": "And we are a bit stuck once again because well, we have to have additional mechanisms for specifying that.",
+      "zh": "我們又卡住了，因為需要額外機制來指定這件事。"
+    },
+    {
+      "start": 1472.75,
+      "end": 1484.6,
+      "en": "Another issue is that these events are not weak, so you kind of you subscribe to them, but what if, you know, person goes out of scope or whatever, You're not really controlling this properly.",
+      "zh": "另一個問題是，這些事件不是弱式事件。訂閱之後，如果 Person 離開範圍之類的情況，並沒有妥善控制。"
+    },
+    {
+      "start": 1484.6,
+      "end": 1491.62,
+      "en": "And in fact, instead of the simpler, simple event broker that we're using here, I prefer a reactive",
+      "zh": "事實上，比起這裡使用的簡單事件仲介者，我更喜歡 Reactive"
+    },
+    {
+      "start": 1491.62,
+      "end": 1502.81,
+      "en": "extensions event broker which is much smarter and can essentially the thing with reactive extensions, event broker is the subscription is disposable, so you can put it inside a using or something and,",
+      "zh": "Extensions 事件仲介者，因為聰明得多。重點是它的訂閱可以釋放，所以可以放在 using 之類的結構裡，"
+    },
+    {
+      "start": 1502.81,
+      "end": 1504.97,
+      "en": "and it's very useful.",
+      "zh": "非常有用。"
+    },
+    {
+      "start": 1504.97,
+      "end": 1510.67,
+      "en": "And of course, the other thing, as I mentioned, is you typically don't provide references when you send things on the wire.",
+      "zh": "當然，另一點如先前所說，透過通訊傳送東西時，通常不會提供物件參考。"
+    },
+    {
+      "start": 1510.67,
+      "end": 1517.87,
+      "en": "So you would in the real world, what would typically happen is you would have some sort of person pool",
+      "zh": "真實世界裡，通常會有某種 Person 物件池，"
+    },
+    {
+      "start": 1517.87,
+      "end": 1532.17,
+      "en": "or person storage and then you would have maybe a dictionary from some unique ID to person like this",
+      "zh": "或者儲存區，也許用字典，從某個唯一 ID 對應到 Person，像這樣，"
+    },
+    {
+      "start": 1532.86,
+      "end": 1533.82,
+      "en": "people.",
+      "zh": "叫 people。"
+    },
+    {
+      "start": 1534.72,
+      "end": 1543.18,
+      "en": "And then what you would have inside a person is you would have a public int unique ID, So every object",
+      "zh": "Person 裡則有 public int UniqueId，所以每個"
+    },
+    {
+      "start": 1543.18,
+      "end": 1548.19,
+      "en": "which is created would not you wouldn't be able to create an object using the constructor like this.",
+      "zh": "建立的物件，都不能像這樣直接用建構函式建立。"
+    },
+    {
+      "start": 1548.22,
+      "end": 1556.17,
+      "en": "Instead you would generate it and it would generate a unique ID, and these unique IDs would have all the objects in a particular form of storage.",
+      "zh": "而是透過產生機制，產生唯一 ID，再利用這些唯一 ID，把所有物件放在某種儲存區中。"
+    },
+    {
+      "start": 1556.17,
+      "end": 1564.9,
+      "en": "And the advantage of that is that you now get serialized properly serializable events because this I don't know how to serialize it, to be honest.",
+      "zh": "好處是，現在就有能正確序列化的事件。坦白說，這個參考我不知道該如何序列化。"
+    },
+    {
+      "start": 1564.9,
+      "end": 1573.39,
+      "en": "What you should be able to do is you should be able to serialize target ID, target ID, you should",
+      "zh": "應該能做的是序列化 TargetId，也就是目標識別碼，"
+    },
+    {
+      "start": 1573.39,
+      "end": 1577.35,
+      "en": "be able to serialize that and serializing reference is a bit weird.",
+      "zh": "這個可以序列化，而序列化參考就有點奇怪。"
+    },
+    {
+      "start": 1577.35,
+      "end": 1583.5,
+      "en": "So that's how you do it in the real world and that's how you end up with systems which you could certainly",
+      "zh": "這就是真實世界裡的做法，也會得到這樣的系統。當然可以"
+    },
+    {
+      "start": 1583.5,
+      "end": 1593.22,
+      "en": "do in in C sharp, but you can equally implement this whole thing in C or C plus plus or any other language which doesn't have events and that sort of thing.",
+      "zh": "用 C# 實作，也同樣能以 C、C++，或任何沒有事件之類機制的語言實作整套內容。"
+    },
+    {
+      "start": 1593.7,
+      "end": 1599.85,
+      "en": "So this has been a small demo and let me know if you have any questions if this is of interest to you.",
+      "zh": "這是個小示範，如果你對此有興趣，有問題請告訴我。"
+    },
+    {
+      "start": 1599.85,
+      "end": 1602.16,
+      "en": "So thanks for watching and bye bye.",
+      "zh": "謝謝觀看，再見。"
+    }
+  ]
+}

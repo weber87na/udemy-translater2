@@ -1,0 +1,1297 @@
+{
+  "courseId": "4868846",
+  "lectureId": "33914666",
+  "title": "Implementing the variable node scope offsets - Part 1",
+  "section": 4,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "f07e751ed7550926f95e4ca4124c6df4462cb38a3603ccf7f8816caaabc51afb",
+  "cues": [
+    {
+      "start": 0.36,
+      "end": 1.88,
+      "en": "Hello and welcome, everybody.",
+      "zh": "大家好，歡迎。"
+    },
+    {
+      "start": 1.89,
+      "end": 5.91,
+      "en": "In the last lecture we implemented the Plaza Scope entities.",
+      "zh": "上一講實作了語法分析器的作用域實體。"
+    },
+    {
+      "start": 5.91,
+      "end": 11.16,
+      "en": "In this lecture, we are going to implement the offsets of the variable node.",
+      "zh": "這一講要實作變數節點的偏移量。"
+    },
+    {
+      "start": 11.19,
+      "end": 15.87,
+      "en": "So head over to compiler hedge and you're going to want to find struc node.",
+      "zh": "到 compiler.h，找到 struct node。"
+    },
+    {
+      "start": 16.3,
+      "end": 21.75,
+      "en": "When you found struct nodes, scroll down into the substructure of var and just done the padding.",
+      "zh": "找到後，往下到 var 子結構，在 padding 下方，"
+    },
+    {
+      "start": 21.75,
+      "end": 24.09,
+      "en": "We're going to say in it a offset.",
+      "zh": "加入 int aoffset。"
+    },
+    {
+      "start": 24.09,
+      "end": 25.44,
+      "en": "So a means aligned.",
+      "zh": "a 代表 aligned，也就是已對齊。"
+    },
+    {
+      "start": 25.44,
+      "end": 26.01,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 26.14,
+      "end": 31.32,
+      "en": "So essentially this will be the offset of where the variable node can be found in memory when it's running.",
+      "zh": "基本上，這會是執行時，能在記憶體裡找到變數節點所對應變數的偏移量。"
+    },
+    {
+      "start": 31.65,
+      "end": 32.2,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 32.97,
+      "end": 35.43,
+      "en": "It is not an absolute offset.",
+      "zh": "它不是絕對位址。"
+    },
+    {
+      "start": 35.43,
+      "end": 38.88,
+      "en": "It's just an offset from whichever scope it's relating to.",
+      "zh": "只是相對於相關作用域的偏移量。"
+    },
+    {
+      "start": 38.88,
+      "end": 44.73,
+      "en": "And our compiler will be aware of which scope it's relating to because it needs to be able to generate appropriate runtime code.",
+      "zh": "編譯器會知道它屬於哪個作用域，因為必須產生適當的執行時期程式碼。"
+    },
+    {
+      "start": 44.73,
+      "end": 45.24,
+      "en": "Right.",
+      "zh": "對吧。"
+    },
+    {
+      "start": 45.24,
+      "end": 48.72,
+      "en": "That will ensure that it uses the same address when it's running.",
+      "zh": "確保執行時使用相同的位址。"
+    },
+    {
+      "start": 49.23,
+      "end": 52.11,
+      "en": "So that's why we need to keep track of it during compiling.",
+      "zh": "所以編譯期間需要追蹤它。"
+    },
+    {
+      "start": 52.11,
+      "end": 58.2,
+      "en": "So obviously this will be set to zero until it's set and in this lecture we will be setting this so",
+      "zh": "在設定之前，它顯然會是 0，這一講就會設定。"
+    },
+    {
+      "start": 58.2,
+      "end": 64.64,
+      "en": "called once you've done your offset, let's go to parse a dot C, but before you do just say aligned",
+      "zh": "完成 aoffset 後，到 parser.c。不過先加上"
+    },
+    {
+      "start": 64.65,
+      "end": 74.91,
+      "en": "offset OC, expect positive dot C and we're going to start implementing that a offset now.",
+      "zh": "「已對齊的偏移量」註解。回到 parser.c，開始實作 aoffset。"
+    },
+    {
+      "start": 74.91,
+      "end": 79.92,
+      "en": "So head over to make variable node and register.",
+      "zh": "找到 make_variable_node_and_register。"
+    },
+    {
+      "start": 80.03999999999999,
+      "end": 87.51,
+      "en": "You can see down here and here we're just going to basically call parser scope offset and we're going",
+      "zh": "可以在下方看到，在這裡基本上呼叫 parser_scope_offset，"
+    },
+    {
+      "start": 87.51,
+      "end": 92.7,
+      "en": "to pass in the VAR node and we're also going to pass in the history.",
+      "zh": "傳入 var_node 與 history。"
+    },
+    {
+      "start": 92.85,
+      "end": 94.56,
+      "en": "Now we need to make that function.",
+      "zh": "現在必須建立這個函式。"
+    },
+    {
+      "start": 94.56,
+      "end": 102.18,
+      "en": "So just go void, parse the scope offset struct nodes, var node struct history, history.",
+      "zh": "宣告 void parser_scope_offset，接受 struct node *var_node 與 struct history *history。"
+    },
+    {
+      "start": 106.44,
+      "end": 111.39,
+      "en": "So this function will be in charge of calculating the scope offset for the given variable node.",
+      "zh": "這個函式負責計算指定變數節點的作用域偏移量。"
+    },
+    {
+      "start": 111.57,
+      "end": 112.25999999999999,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 112.32,
+      "end": 116.91,
+      "en": "So just by here, we're going to say parse the scope offset for stack.",
+      "zh": "在這裡呼叫 parser_scope_offset_for_stack。"
+    },
+    {
+      "start": 117.99000000000001,
+      "end": 121.2,
+      "en": "And again, we're going to pass in the VAR node in the history.",
+      "zh": "同樣傳入 var_node 與 history。"
+    },
+    {
+      "start": 121.65,
+      "end": 125.04,
+      "en": "And just by here we're going to say void parse of scope offset for stack.",
+      "zh": "在這裡宣告 void parser_scope_offset_for_stack。"
+    },
+    {
+      "start": 125.04,
+      "end": 126.69,
+      "en": "You know, it's good to break the problem down.",
+      "zh": "把問題拆開是好事。"
+    },
+    {
+      "start": 126.69,
+      "end": 127.29,
+      "en": "Okay, guys.",
+      "zh": "好，各位。"
+    },
+    {
+      "start": 127.29,
+      "end": 128.43,
+      "en": "So that's important",
+      "zh": "這很重要，"
+    },
+    {
+      "start": 133.71,
+      "end": 138.18,
+      "en": "because we'll be dealing with structures and global variables in this scope offset soon as well.",
+      "zh": "因為很快也會在 scope_offset 裡處理結構與全域變數。"
+    },
+    {
+      "start": 138.9,
+      "end": 145.26,
+      "en": "And I just want to scroll up a minute because we need to make one other function and parse the scope new scope entity.",
+      "zh": "先往上捲一下，因為在 parser_new_scope_entity 附近還需要建立另一個函式。"
+    },
+    {
+      "start": 145.65,
+      "end": 155.79,
+      "en": "We're just going to say structure, pause the scope entity, pause the scope, last entity, stop global",
+      "zh": "宣告 struct parser_scope_entity *parser_scope_last_entity_stop_global_"
+    },
+    {
+      "start": 155.79,
+      "end": 156.54,
+      "en": "scope.",
+      "zh": "scope。"
+    },
+    {
+      "start": 157.77,
+      "end": 158.37,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 158.7,
+      "end": 164.52,
+      "en": "So this is going to get the last entity from the scope and it's going to stop at the global scope.",
+      "zh": "它會取得作用域裡的最後實體，並在全域作用域停止。"
+    },
+    {
+      "start": 164.52,
+      "end": 165.09,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 165.24,
+      "end": 173.16,
+      "en": "So we're just going to say return scope, last entity, stop at current process and then our stop scope",
+      "zh": "回傳 scope_last_entity_stop_at，傳入 current_process，而 stop_scope"
+    },
+    {
+      "start": 173.16,
+      "end": 179.16,
+      "en": "will be current process scope dot root.",
+      "zh": "則是 current_process 的 scope.root。"
+    },
+    {
+      "start": 180.39,
+      "end": 187.38,
+      "en": "So yeah, essentially let's go in here while this will do is is it will go and find us the last entity",
+      "zh": "進去看，基本上會從目前作用域找最後的實體，"
+    },
+    {
+      "start": 187.38,
+      "end": 194.16,
+      "en": "from the current scope and it will keep going up the scopes until it finds the stop scope, which in our case is the global scope.",
+      "zh": "持續往上找，直到到達 stop_scope，在這裡就是全域作用域。"
+    },
+    {
+      "start": 194.79,
+      "end": 202.11,
+      "en": "So this will get us the the last entity, but it will stop looking when it gets to the global scope.",
+      "zh": "所以能取得最後的實體，但到全域作用域就停止搜尋。"
+    },
+    {
+      "start": 202.32,
+      "end": 210.96,
+      "en": "So this is useful for getting local variables and even function variables until we get to the actual global scope.",
+      "zh": "這有助於取得區域變數，甚至函式引數變數，直到真正的全域作用域為止。"
+    },
+    {
+      "start": 211.56,
+      "end": 214.47,
+      "en": "And the global scope is anything outside of a function.",
+      "zh": "全域作用域就是函式以外的所有內容。"
+    },
+    {
+      "start": 214.47,
+      "end": 219.15,
+      "en": "So let's head back to the pause scope offset for Stack.",
+      "zh": "回到 parser_scope_offset_for_stack。"
+    },
+    {
+      "start": 219.51,
+      "end": 228.81,
+      "en": "We're going to say struct plaza scope entity, last entity equals parse of scope, entity stop global",
+      "zh": "宣告 struct parser_scope_entity *last_entity，設為 parser_scope_last_entity_stop_global_"
+    },
+    {
+      "start": 228.81,
+      "end": 229.53,
+      "en": "scope.",
+      "zh": "scope 的結果。"
+    },
+    {
+      "start": 229.82999999999998,
+      "end": 238.71,
+      "en": "And we're then going to say ball upwards stack equals history flags and we don't have a flag for this yet.",
+      "zh": "接著宣告 bool upwards_stack，檢查 history 的 flags。目前還沒有這個旗標。"
+    },
+    {
+      "start": 238.71,
+      "end": 244.47,
+      "en": "So just scroll to the top and we're going to create a new history flag.",
+      "zh": "往最上方，建立新的 history 旗標。"
+    },
+    {
+      "start": 244.47,
+      "end": 257.43,
+      "en": "We're going to say history flag is upward stack and that's going to equal CO two OC So now we head back",
+      "zh": "加入 HISTORY_FLAG_IS_UPWARD_STACK，值設為 2。再回到"
+    },
+    {
+      "start": 257.43,
+      "end": 258.45,
+      "en": "to where we were.",
+      "zh": "剛才的位置。"
+    },
+    {
+      "start": 258.48,
+      "end": 262.17,
+      "en": "We can say history flag is upward stack.",
+      "zh": "現在能使用 HISTORY_FLAG_IS_UPWARD_STACK。"
+    },
+    {
+      "start": 262.59,
+      "end": 272.73,
+      "en": "So remember I explained in the scope offsets presentation, the stack is going upwards when we're looking for function arguments.",
+      "zh": "記得作用域偏移量投影片說明過，查找函式引數時，是往堆疊上方。"
+    },
+    {
+      "start": 273.65999999999997,
+      "end": 281.1,
+      "en": "So here we determine if if we need to look up the stack or down the stack is this variable node something",
+      "zh": "所以這裡判斷要往上，還是往下。這個變數節點是"
+    },
+    {
+      "start": 281.1,
+      "end": 287.04,
+      "en": "in a function argument and we need to look up or is it a local variable and we need to look down?",
+      "zh": "函式引數，需要向上找；還是區域變數，需要向下找？"
+    },
+    {
+      "start": 287.15999999999997,
+      "end": 289.65,
+      "en": "Okay, so that's important to realize.",
+      "zh": "好，這一點很重要。"
+    },
+    {
+      "start": 289.92,
+      "end": 297.39,
+      "en": "So now we're just going to say init offset equals minus variable size file node.",
+      "zh": "接著宣告 int offset = -variable_size(var_node)。"
+    },
+    {
+      "start": 297.39,
+      "end": 299.22,
+      "en": "Now why have I got a minus?",
+      "zh": "為什麼有負號？"
+    },
+    {
+      "start": 299.46,
+      "end": 301,
+      "en": "Because this is a scope offset.",
+      "zh": "因為這是作用域偏移量。"
+    },
+    {
+      "start": 301.71,
+      "end": 308.3,
+      "en": "Now later on in this passive scope offset function, we will check for if it was a global variable and if it was to be treated differently.",
+      "zh": "稍後在 parser_scope_offset 裡，會檢查是不是全域變數，若是，就用不同方式處理。"
+    },
+    {
+      "start": 308.31,
+      "end": 317.1,
+      "en": "But this function we're making now has a scope for stack that is for the stack, and the stack goes downwards, which is why we negate this.",
+      "zh": "但現在建立的 scope_offset_for_stack 是針對堆疊，而堆疊向下成長，所以才取負值。"
+    },
+    {
+      "start": 317.67,
+      "end": 320.76,
+      "en": "So this variable size of it's four, it becomes minus four.",
+      "zh": "如果 variable_size 是 4，就變成 -4。"
+    },
+    {
+      "start": 322.02,
+      "end": 329.7,
+      "en": "But don't worry, because things that are not on the actual stack will be handled differently later on in this function scope offset function.",
+      "zh": "別擔心，不在實際堆疊上的內容，稍後會在 scope_offset 裡用不同方式處理。"
+    },
+    {
+      "start": 330.39,
+      "end": 337.95,
+      "en": "So now we're just going to say if there's an output stack, then hashtag warning handle output stack.",
+      "zh": "如果是向上堆疊，先放編譯警告：「處理向上堆疊。」"
+    },
+    {
+      "start": 338.49,
+      "end": 341.13,
+      "en": "So we haven't implemented functions yet, have we?",
+      "zh": "我們還沒實作函式，對吧？"
+    },
+    {
+      "start": 341.13,
+      "end": 346.2,
+      "en": "So we can't implement the offset for function arguments right now.",
+      "zh": "所以現在不能實作函式引數的偏移量。"
+    },
+    {
+      "start": 346.5,
+      "end": 347.15999999999997,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 347.28,
+      "end": 353.4,
+      "en": "So if if we do end up here, we're just going to do a compile error not yet implemented.",
+      "zh": "如果真的到達這裡，就產生編譯錯誤，說明尚未實作。"
+    },
+    {
+      "start": 353.71,
+      "end": 354.24,
+      "en": "Right.",
+      "zh": "對吧。"
+    },
+    {
+      "start": 354.57,
+      "end": 364.83,
+      "en": "And that will just ensure that we can come back to this later and, and, uh, implement that because we can't, we just can't work with that yet because the functionality is not there.",
+      "zh": "這能確保之後回來補上，因為目前沒有相關功能，還不能處理。"
+    },
+    {
+      "start": 364.83,
+      "end": 368.66,
+      "en": "We haven't even created a function node yet.",
+      "zh": "甚至還沒有建立函式節點。"
+    },
+    {
+      "start": 368.67,
+      "end": 371.76,
+      "en": "So that will have to wait for now for the output stack.",
+      "zh": "所以向上堆疊目前必須先等一等。"
+    },
+    {
+      "start": 371.91,
+      "end": 373.11,
+      "en": "Let's carry on here.",
+      "zh": "繼續這裡。"
+    },
+    {
+      "start": 373.23,
+      "end": 380.91,
+      "en": "So we're just going to say F last entity offset plus equals variable node.",
+      "zh": "如果存在 last_entity，就將 variable_node 的結果加到 offset。"
+    },
+    {
+      "start": 381.15,
+      "end": 383.04,
+      "en": "And we haven't yet created this function.",
+      "zh": "這個函式還沒建立。"
+    },
+    {
+      "start": 383.04,
+      "end": 387.81,
+      "en": "So just head over to nodes C and we're going to write that.",
+      "zh": "到 node.c 撰寫。"
+    },
+    {
+      "start": 387.9,
+      "end": 396.3,
+      "en": "So we're just going to go struct node, variable node, struct node.",
+      "zh": "建立 struct node *variable_node，接受 struct node *。"
+    },
+    {
+      "start": 397.95,
+      "end": 403.62,
+      "en": "We're just going to say struck no var node equals null return var node.",
+      "zh": "宣告 struct node *var_node = NULL，最後回傳 var_node。"
+    },
+    {
+      "start": 405.51,
+      "end": 409.95,
+      "en": "And now here we're just going to say switch node type.",
+      "zh": "接著對 node 的 type 做 switch。"
+    },
+    {
+      "start": 410.76,
+      "end": 413.82,
+      "en": "We're just going to say case node type variable.",
+      "zh": "加入 NODE_TYPE_VARIABLE 的 case。"
+    },
+    {
+      "start": 414.78,
+      "end": 417.84000000000003,
+      "en": "Break var node equals node.",
+      "zh": "break，將 var_node 設為 node。"
+    },
+    {
+      "start": 417.96,
+      "end": 426.23,
+      "en": "So in case you haven't realized already, this variable node function will basically go through the nodes you provide it and pull out the variable variable node from it, right?",
+      "zh": "如果你還沒發現，variable_node 基本上會檢查傳入的節點，從中取出變數節點。"
+    },
+    {
+      "start": 426.24,
+      "end": 432.03,
+      "en": "So now we're going to say case no type struct.",
+      "zh": "接著加入 NODE_TYPE_STRUCT 的 case。"
+    },
+    {
+      "start": 432.63,
+      "end": 434.52,
+      "en": "And what do we get for a node type struct?",
+      "zh": "遇到結構節點要取得什麼？"
+    },
+    {
+      "start": 434.52,
+      "end": 439.32,
+      "en": "We go var node equals node struct dot var.",
+      "zh": "將 var_node 設為 node 的 _struct.var。"
+    },
+    {
+      "start": 440.97,
+      "end": 441.3,
+      "en": "And Yeah.",
+      "zh": "對。"
+    },
+    {
+      "start": 441.3,
+      "end": 442.8,
+      "en": "That set of calls.",
+      "zh": "這樣就設定好了。"
+    },
+    {
+      "start": 442.8,
+      "end": 444.78,
+      "en": "So that's the structure node.",
+      "zh": "這是結構節點。"
+    },
+    {
+      "start": 444.78,
+      "end": 445.26,
+      "en": "Yeah.",
+      "zh": "對。"
+    },
+    {
+      "start": 445.38,
+      "end": 447.84,
+      "en": "So we do a variable node on a node type of struct.",
+      "zh": "所以對 NODE_TYPE_STRUCT 呼叫 variable_node，"
+    },
+    {
+      "start": 447.84,
+      "end": 452.85,
+      "en": "It will pull out the actual variable node of the structure declaration.",
+      "zh": "會取出結構宣告所附帶的實際變數節點。"
+    },
+    {
+      "start": 453.18,
+      "end": 456.03,
+      "en": "So that's for when people do things like this, right?",
+      "zh": "就是用於有人像這樣寫的情況。"
+    },
+    {
+      "start": 456.51,
+      "end": 462.65999999999997,
+      "en": "So when they essentially create a variable for that structure, they're declaring like that, nice.",
+      "zh": "基本上，在宣告結構時，同時建立對應的變數，很好。"
+    },
+    {
+      "start": 462.81,
+      "end": 465.45,
+      "en": "So now we're going to say case node type union",
+      "zh": "接著加入 NODE_TYPE_UNION 的 case。"
+    },
+    {
+      "start": 468.81,
+      "end": 473.58,
+      "en": "and she's going to do the same thing while node equals node.",
+      "zh": "同樣要取得它的變數節點。"
+    },
+    {
+      "start": 476.82,
+      "end": 478.23,
+      "en": "Don't forget the colon, guys.",
+      "zh": "各位，別忘了冒號。"
+    },
+    {
+      "start": 478.23,
+      "end": 478.65,
+      "en": "Yeah.",
+      "zh": "對。"
+    },
+    {
+      "start": 479.34000000000003,
+      "end": 480.78,
+      "en": "And we don't have a union yet.",
+      "zh": "我們還沒有聯合。"
+    },
+    {
+      "start": 480.78,
+      "end": 481.5,
+      "en": "That's okay.",
+      "zh": "沒關係。"
+    },
+    {
+      "start": 481.5,
+      "end": 482.19,
+      "en": "We'll just.",
+      "zh": "先"
+    },
+    {
+      "start": 482.19,
+      "end": 486.72,
+      "en": "We'll just write it as if we have it and we'll just put a comment there as well, guys.",
+      "zh": "按照預期的樣子寫出來，再加個註解。"
+    },
+    {
+      "start": 486.72,
+      "end": 486.93,
+      "en": "Right.",
+      "zh": "對吧。"
+    },
+    {
+      "start": 486.93,
+      "end": 487.95,
+      "en": "So we know what it looks like.",
+      "zh": "這樣就知道它應該長什麼樣。"
+    },
+    {
+      "start": 487.99,
+      "end": 489.6,
+      "en": "We'll just put a compiler error.",
+      "zh": "先放一個編譯器錯誤。"
+    },
+    {
+      "start": 491.59,
+      "end": 493.78,
+      "en": "And we don't have a compiler process yet.",
+      "zh": "不過這裡沒有 compiler_process。"
+    },
+    {
+      "start": 494.23,
+      "end": 496.15,
+      "en": "So let's just do an assertion instead.",
+      "zh": "所以改用斷言。"
+    },
+    {
+      "start": 496.15,
+      "end": 499.66,
+      "en": "Then one equals zero.",
+      "zh": "判斷 1 == 0。"
+    },
+    {
+      "start": 501.07,
+      "end": 506.8,
+      "en": "And unions are not yet supported because we just want these error messages.",
+      "zh": "並寫「尚未支援聯合」，因為希望保留這些錯誤訊息，"
+    },
+    {
+      "start": 506.8,
+      "end": 511.69,
+      "en": "So we have no surprises later on because obviously we don't have we can't implement everything at once.",
+      "zh": "避免之後出現意外，顯然不可能一次實作所有東西。"
+    },
+    {
+      "start": 511.69,
+      "end": 511.96,
+      "en": "Right.",
+      "zh": "對吧。"
+    },
+    {
+      "start": 511.96,
+      "end": 517.96,
+      "en": "So we're obviously going to clash now and again where we have things that aren't done that we need to come back to later.",
+      "zh": "所以難免遇到尚未完成、必須稍後回來處理的地方。"
+    },
+    {
+      "start": 517.96,
+      "end": 519.97,
+      "en": "And this is not an easy project, right?",
+      "zh": "這不是容易的專案。"
+    },
+    {
+      "start": 519.97,
+      "end": 523.66,
+      "en": "But, you know, stick with it and it'll all come together soon.",
+      "zh": "不過繼續做，很快就會整合起來。"
+    },
+    {
+      "start": 523.93,
+      "end": 532.36,
+      "en": "So let's go to Compiler H and now we're going to paste that in the header file, the variable node prototype,",
+      "zh": "到 compiler.h，把 variable_node 的函式原型貼進標頭檔，"
+    },
+    {
+      "start": 532.63,
+      "end": 538.81,
+      "en": "so that we can access it and parse a dot C back to parse dot C and now we can continue it.",
+      "zh": "讓 parser.c 可以存取。回到 parser.c，繼續。"
+    },
+    {
+      "start": 538.81,
+      "end": 548.47,
+      "en": "We're just going to go variable node last entity and we're just going to do Node and then we're going to say var a offset just like that.",
+      "zh": "呼叫 variable_node，傳入 last_entity 的 node，再取得 var.aoffset，像這樣。"
+    },
+    {
+      "start": 548.47,
+      "end": 549.16,
+      "en": "Guys.",
+      "zh": "各位。"
+    },
+    {
+      "start": 549.85,
+      "end": 550.48,
+      "en": "Okay, guys.",
+      "zh": "好，各位。"
+    },
+    {
+      "start": 550.48,
+      "end": 557.95,
+      "en": "So now that we've implemented this variable node, let's head back to Node C, just want to make another function here.",
+      "zh": "實作 variable_node 後，再到 node.c，我想建立另一個函式。"
+    },
+    {
+      "start": 558.04,
+      "end": 567.22,
+      "en": "So we're just going to say bool variable node is primitive and it's just going to basically tell us, is this a primitive variable node or not?",
+      "zh": "宣告 bool variable_node_is_primitive，基本上告訴我們，它是不是基礎型別變數節點。"
+    },
+    {
+      "start": 567.22,
+      "end": 567.7,
+      "en": "Right?",
+      "zh": "對吧？"
+    },
+    {
+      "start": 568.93,
+      "end": 573.58,
+      "en": "So first we assert that they provided a node type variable.",
+      "zh": "首先斷言傳入的是 NODE_TYPE_VARIABLE。"
+    },
+    {
+      "start": 574.3,
+      "end": 581.83,
+      "en": "Next we say return data type is primitive.",
+      "zh": "再回傳 datatype_is_primitive。"
+    },
+    {
+      "start": 582.68,
+      "end": 585.37,
+      "en": "I know we haven't yet created that function either.",
+      "zh": "我知道這個函式也還沒建立。"
+    },
+    {
+      "start": 585.37,
+      "end": 589.03,
+      "en": "So let's head today type C and I'll just type Zazi.",
+      "zh": "到 datatype.c，"
+    },
+    {
+      "start": 589.03,
+      "end": 593.29,
+      "en": "We're going to say ball data type is primitive",
+      "zh": "建立 bool datatype_is_primitive。"
+    },
+    {
+      "start": 596.98,
+      "end": 607.99,
+      "en": "and this is going to just accept a data type and we're just going to let you return data type, instructor",
+      "zh": "接受一個資料型別，基本上回傳 datatype_is_struct_or_"
+    },
+    {
+      "start": 607.99,
+      "end": 613.99,
+      "en": "union D type and then we're just going to put we're just going to negate it.",
+      "zh": "union(dtype) 的否定結果。"
+    },
+    {
+      "start": 613.99,
+      "end": 618.04,
+      "en": "So if it's not structural union, then it has to be a primitive data type.",
+      "zh": "如果不是結構或聯合，就一定是基礎資料型別。"
+    },
+    {
+      "start": 618.04,
+      "end": 623.41,
+      "en": "Right now, we're just going to copy and paste that into the header file",
+      "zh": "再把原型複製貼進標頭檔。"
+    },
+    {
+      "start": 630.13,
+      "end": 631.06,
+      "en": "just like that.",
+      "zh": "像這樣。"
+    },
+    {
+      "start": 631.54,
+      "end": 632.01,
+      "en": "So.",
+      "zh": "所以，"
+    },
+    {
+      "start": 633.97,
+      "end": 638.92,
+      "en": "So now we can go back to A.S. and we can say, is the data type is a primitive.",
+      "zh": "現在能回到 node.c，判斷資料型別是否為基礎型別，"
+    },
+    {
+      "start": 638.92,
+      "end": 646.99,
+      "en": "We can just go, no, var dot type and they'll tell us if a variable no type is primitive.",
+      "zh": "傳入 node 的 var.type 位址，就能知道變數節點是否為基礎型別。"
+    },
+    {
+      "start": 647.23,
+      "end": 648.49,
+      "en": "Now just copy and paste this.",
+      "zh": "再把這個複製，"
+    },
+    {
+      "start": 648.49,
+      "end": 650.05,
+      "en": "We're going to put it in the header file,",
+      "zh": "放進標頭檔，"
+    },
+    {
+      "start": 653.41,
+      "end": 657.7,
+      "en": "just like that back deposit at sea.",
+      "zh": "像這樣，再回到 parser.c。"
+    },
+    {
+      "start": 658.15,
+      "end": 662.35,
+      "en": "And now we can continue writing the scope off set for stack function.",
+      "zh": "現在能繼續寫 scope_offset_for_stack。"
+    },
+    {
+      "start": 662.35,
+      "end": 672.76,
+      "en": "So now here we're going to say if variable node is primitive and we're going to pass in the VAR node, and if it's primitive, what we're going to do, we're going to add padding.",
+      "zh": "如果 variable_node_is_primitive(var_node) 成立，就加入填補。"
+    },
+    {
+      "start": 672.76,
+      "end": 682.84,
+      "en": "So we're going to say variable node node var dot padding equals padding upward stack.",
+      "zh": "將變數節點的 var.padding 設為 padding 的結果，先判斷 upwards_stack。"
+    },
+    {
+      "start": 683.26,
+      "end": 687.22,
+      "en": "And if that's the case, if it's an upward stack, then we're going to pass the offset.",
+      "zh": "如果是向上堆疊，就傳入 offset。"
+    },
+    {
+      "start": 687.37,
+      "end": 695.05,
+      "en": "If it isn't, then we're going to pass the offset negated and then we're just going to go no var dot type size.",
+      "zh": "如果不是，就傳入取負的 offset，再傳入 node 的 var.type.size。"
+    },
+    {
+      "start": 695.17,
+      "end": 700.69,
+      "en": "And yeah, let's just rename var node to node guys because it's just easier to work with.",
+      "zh": "對，把 var_node 改名為 node，因為比較容易處理。"
+    },
+    {
+      "start": 700.69,
+      "end": 700.99,
+      "en": "Right.",
+      "zh": "對吧。"
+    },
+    {
+      "start": 700.99,
+      "end": 704.32,
+      "en": "So just rename it to Node just like that.",
+      "zh": "像這樣改成 node。"
+    },
+    {
+      "start": 704.44,
+      "end": 706.75,
+      "en": "And then it's a little simpler to see what's going on.",
+      "zh": "這樣就比較容易看清楚。"
+    },
+    {
+      "start": 706.75,
+      "end": 707.26,
+      "en": "Right.",
+      "zh": "對吧。"
+    },
+    {
+      "start": 708.01,
+      "end": 709.93,
+      "en": "Just name it to note here as well.",
+      "zh": "這裡也改成 node。"
+    },
+    {
+      "start": 711.36,
+      "end": 711.75,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 711.75,
+      "end": 712.23,
+      "en": "Perfect.",
+      "zh": "很好。"
+    },
+    {
+      "start": 712.23,
+      "end": 714.21,
+      "en": "So it's easier to type and stuff now.",
+      "zh": "現在輸入比較方便。"
+    },
+    {
+      "start": 714.49,
+      "end": 715.41,
+      "en": "Okay, nice.",
+      "zh": "好，很好。"
+    },
+    {
+      "start": 715.41,
+      "end": 719.31,
+      "en": "So now I can explain this to you so we can understand this a little more.",
+      "zh": "接著解釋，讓我們更理解。"
+    },
+    {
+      "start": 719.91,
+      "end": 725.96,
+      "en": "So we go in here, we grab the last entity from the scope.",
+      "zh": "進入這裡，先取得作用域最後的實體。"
+    },
+    {
+      "start": 726.93,
+      "end": 730.44,
+      "en": "If it can't find it on the current scope, it will look up a scope.",
+      "zh": "如果目前作用域找不到，就往上一層找。"
+    },
+    {
+      "start": 731.61,
+      "end": 734.43,
+      "en": "So why do we need to get the last entity?",
+      "zh": "為什麼需要最後的實體？"
+    },
+    {
+      "start": 734.43,
+      "end": 738.21,
+      "en": "Well, because the last entity affects the stack position, right?",
+      "zh": "因為它會影響堆疊位置。"
+    },
+    {
+      "start": 738.42,
+      "end": 750.42,
+      "en": "If we have two integers in some main function by here and we go and it x and y, obviously x is going",
+      "zh": "例如 main 函式這裡有兩個整數 int x 與 int y，顯然 x"
+    },
+    {
+      "start": 750.42,
+      "end": 755.13,
+      "en": "to be position minus four, p minus four and Y is going to be P minus eight.",
+      "zh": "會位於 EBP - 4，y 會位於 EBP - 8。"
+    },
+    {
+      "start": 755.13,
+      "end": 755.67,
+      "en": "Right?",
+      "zh": "對吧？"
+    },
+    {
+      "start": 755.67,
+      "end": 765.6,
+      "en": "So that's why we need to get the last entity because obviously we need to take into account all of the stack elements before us so that we're able to figure out the correct position.",
+      "zh": "所以需要取得最後的實體，因為必須考慮前面所有堆疊元素，才能算出正確位置。"
+    },
+    {
+      "start": 765.9,
+      "end": 773.19,
+      "en": "So that's that's why then we check we have an upward stack by checking of the history flag was set.",
+      "zh": "接著檢查 history 旗標，判斷是不是向上堆疊。"
+    },
+    {
+      "start": 773.22,
+      "end": 775.44,
+      "en": "We haven't really dived into that bit yet.",
+      "zh": "還沒深入這部分。"
+    },
+    {
+      "start": 775.44,
+      "end": 779.16,
+      "en": "So it's going to be it's not going to be true right now.",
+      "zh": "所以目前不會是 true。"
+    },
+    {
+      "start": 779.61,
+      "end": 786.06,
+      "en": "And then here we say the offset is equal to the variable size negated.",
+      "zh": "接著將 offset 設為變數大小的負值。"
+    },
+    {
+      "start": 786.24,
+      "end": 793.68,
+      "en": "So if we imagine a integer no passed in here and struct node, our offset right now would be minus four OC.",
+      "zh": "如果這裡傳入整數節點，offset 目前就是 -4。"
+    },
+    {
+      "start": 793.89,
+      "end": 798.03,
+      "en": "So that's what it will be after we finish running that instruction.",
+      "zh": "執行完這行指令後，結果就是如此。"
+    },
+    {
+      "start": 798.12,
+      "end": 803.67,
+      "en": "So then we go through here and we check if there's a last entity, if there's not a last entity.",
+      "zh": "接著檢查是否有 last_entity。如果沒有，"
+    },
+    {
+      "start": 803.67,
+      "end": 806.01,
+      "en": "So let's just imagine it's just into X.",
+      "zh": "想像只有 int x，"
+    },
+    {
+      "start": 806.01,
+      "end": 816.12,
+      "en": "Then we finished calculating the position because now it's just minus four, which is the correct position for a scope variable on the stack, for instance x.",
+      "zh": "那就已經算完位置了，因為目前是 -4，這對堆疊上的區域變數 x 是正確位置。"
+    },
+    {
+      "start": 816.12,
+      "end": 823.23,
+      "en": "Okay, now let's imagine there is a last entity, so we're going to say ensure y, our current node is Y and the last entity is X.",
+      "zh": "好，再假設有 last_entity，現在宣告 int y，目前節點是 y，最後實體是 x。"
+    },
+    {
+      "start": 823.35,
+      "end": 829.17,
+      "en": "So in that case, if last entity will be true, because we've checked the scope here to see if it's",
+      "zh": "這時 last_entity 的條件會成立，因為已經檢查過作用域，確認它"
+    },
+    {
+      "start": 829.17,
+      "end": 836.97,
+      "en": "there and then we say offset plus equals the last variable nodes aligned offset.",
+      "zh": "存在。接著把最後變數節點的已對齊偏移量，加到 offset。"
+    },
+    {
+      "start": 837.63,
+      "end": 847.23,
+      "en": "So now what we have is, is we have minus eight because if we imagine that for integer X minus four",
+      "zh": "所以現在得到 -8。因為想像整數 x 的 -4"
+    },
+    {
+      "start": 847.24,
+      "end": 854.76,
+      "en": "was computed right then here when we go in at offset equals minus four because that's the size of integer",
+      "zh": "已經算好，這裡 int offset = -4，是整數"
+    },
+    {
+      "start": 854.76,
+      "end": 862.05,
+      "en": "y and we then go last entity and we do offset plus equals the last aligned offset of minus four.",
+      "zh": "y 的大小取負，再把最後的已對齊偏移量 -4 加進來。"
+    },
+    {
+      "start": 862.08,
+      "end": 866.61,
+      "en": "Well minus four plus minus four is minus eight.",
+      "zh": "-4 加 -4，就是 -8。"
+    },
+    {
+      "start": 868.02,
+      "end": 870.6,
+      "en": "So that is our new offset for Y.",
+      "zh": "這就是 y 的新偏移量。"
+    },
+    {
+      "start": 870.69,
+      "end": 874.38,
+      "en": "So then this is minus four, this is minus eight.",
+      "zh": "所以這個是 -4，這個是 -8。"
+    },
+    {
+      "start": 874.42,
+      "end": 875.73,
+      "en": "Just see how that's working.",
+      "zh": "看它如何運作。"
+    },
+    {
+      "start": 875.73,
+      "end": 876.24,
+      "en": "Right?",
+      "zh": "對吧？"
+    },
+    {
+      "start": 876.63,
+      "end": 878.25,
+      "en": "So I hope that makes sense.",
+      "zh": "希望你能理解。"
+    },
+    {
+      "start": 878.25,
+      "end": 881.04,
+      "en": "I hope I've explained that correctly for you.",
+      "zh": "希望已經解釋清楚。"
+    },
+    {
+      "start": 881.19,
+      "end": 886.02,
+      "en": "If you're still confused about that, you should let me know and I'll I'll clarify that further.",
+      "zh": "如果還困惑，告訴我，我會再說明。"
+    },
+    {
+      "start": 886.11,
+      "end": 890.7,
+      "en": "Anyway, here we say variable node var padding equals padding.",
+      "zh": "總之，這裡將變數節點的 var.padding 設為 padding 的結果。"
+    },
+    {
+      "start": 890.7,
+      "end": 894.72,
+      "en": "So here we're calculating the padding, but only if it's a primitive node.",
+      "zh": "只在基礎型別節點時計算填補。"
+    },
+    {
+      "start": 894.72,
+      "end": 899.97,
+      "en": "Because if you remember, I've said before, the structure, the structures are done a little differently here.",
+      "zh": "記得先前說過，結構的處理方式稍微不同。"
+    },
+    {
+      "start": 899.97,
+      "end": 902.67,
+      "en": "We call our padding function and we check there's an upward stack.",
+      "zh": "呼叫 padding 函式，先檢查是不是向上堆疊。"
+    },
+    {
+      "start": 902.67,
+      "end": 904.2,
+      "en": "That's the very first thing we do.",
+      "zh": "這是第一件事。"
+    },
+    {
+      "start": 904.44,
+      "end": 909.36,
+      "en": "So if there's an upward stack, then we just pass the offset, okay?",
+      "zh": "如果是向上堆疊，就直接傳入 offset。"
+    },
+    {
+      "start": 909.39,
+      "end": 916.8,
+      "en": "If it's not an upward stack, then we negate the negated offset to bring it back to a positive number again.",
+      "zh": "如果不是，就再次否定原本的負偏移量，轉回正數。"
+    },
+    {
+      "start": 918.09,
+      "end": 925.82,
+      "en": "And then we are basically passing the variable size here that we are padding to OC.",
+      "zh": "再傳入要據以填補的變數大小。"
+    },
+    {
+      "start": 926.1,
+      "end": 927.96,
+      "en": "So that's what we're doing there, guys.",
+      "zh": "各位，這裡就是在做這件事。"
+    },
+    {
+      "start": 927.96,
+      "end": 928.29,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 928.32,
+      "end": 930.51,
+      "en": "So that that computes our extra padding.",
+      "zh": "這就算出了額外填補量。"
+    },
+    {
+      "start": 930.51,
+      "end": 937.86,
+      "en": "So if you imagine something like this upward stack will be false.",
+      "zh": "想像這個例子，upwards_stack 會是 false。"
+    },
+    {
+      "start": 937.86,
+      "end": 940.44,
+      "en": "So it will run the negation on the minus four.",
+      "zh": "所以會對 -4 取負。"
+    },
+    {
+      "start": 940.47,
+      "end": 943.8,
+      "en": "Let's pretend there's just one variable again in store x to keep it simple.",
+      "zh": "再假設只有一個變數 int x，讓例子簡單一點。"
+    },
+    {
+      "start": 944.16,
+      "end": 953.4,
+      "en": "So I'll run the negation on minus four, given us four, and then the size of our axis four bytes because it's an integer.",
+      "zh": "對 -4 取負，得到 4；x 是整數，大小是 4 個位元組。"
+    },
+    {
+      "start": 953.7,
+      "end": 959.73,
+      "en": "So we basically had 4 to 4, which should give us a padding of zero.",
+      "zh": "所以基本上是將 4 對齊到 4，填補量應該是 0。"
+    },
+    {
+      "start": 959.82,
+      "end": 961.98,
+      "en": "OC So that's how that's working.",
+      "zh": "這就是運作方式。"
+    },
+    {
+      "start": 961.98,
+      "end": 971.58,
+      "en": "Guys obviously don't judge the logic too much yet because we need to finish the upward stack before that bit starts to make sense.",
+      "zh": "各位，先不要過度檢視這段邏輯，因為還要完成向上堆疊後，相關部分才會更清楚。"
+    },
+    {
+      "start": 971.58,
+      "end": 979.2,
+      "en": "We will be coming back to here where I'll explain that again when we implement the output stack, which won't be implemented until we have functions and function arguments.",
+      "zh": "實作向上堆疊時，會回到這裡再解釋；那要等有函式與函式引數後才做。"
+    },
+    {
+      "start": 980.34,
+      "end": 983.88,
+      "en": "So yeah, that is how you calculate the offset for the stack.",
+      "zh": "這就是計算堆疊偏移量的方式。"
+    },
+    {
+      "start": 984.27,
+      "end": 994.26,
+      "en": "And as shown in the presentation on the on a on a few lectures ago, you'll see exactly visually how",
+      "zh": "如同幾講前的投影片，會看到它實際上"
+    },
+    {
+      "start": 994.26,
+      "end": 994.71,
+      "en": "it's done.",
+      "zh": "如何運作。"
+    },
+    {
+      "start": 994.71,
+      "end": 996.48,
+      "en": "I break the whole thing down for you.",
+      "zh": "我已經完整拆解說明。"
+    },
+    {
+      "start": 996.48,
+      "end": 999.87,
+      "en": "Well, this is us starting to write that code that makes that work.",
+      "zh": "現在就是開始撰寫讓它運作的程式碼。"
+    },
+    {
+      "start": 1000.98,
+      "end": 1010.16,
+      "en": "So we're not done implementing the puzzle scope offsets yet, but I think is appropriate for us to have a part two for this because we've covered quite a lot in this lecture.",
+      "zh": "語法分析器的作用域偏移量還沒實作完，不過這一講內容很多，適合另開第二部分。"
+    },
+    {
+      "start": 1010.69,
+      "end": 1012.37,
+      "en": "So thanks for watching.",
+      "zh": "感謝觀看。"
+    },
+    {
+      "start": 1012.37,
+      "end": 1018.1,
+      "en": "And in the next few lectures, we'll continue implementing the scope offsets for our variable nodes.",
+      "zh": "接下來幾講會繼續實作變數節點的作用域偏移量。"
+    },
+    {
+      "start": 1018.34,
+      "end": 1018.94,
+      "en": "Take care.",
+      "zh": "保重。"
+    }
+  ]
+}

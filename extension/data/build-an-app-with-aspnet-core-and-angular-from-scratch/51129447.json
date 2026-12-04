@@ -1,0 +1,481 @@
+{
+  "courseId": "1455016",
+  "lectureId": "51129447",
+  "title": "Invalidating the cache",
+  "section": 14,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "eaec167739b6b1708d3b7df05e51d420309591d22fb1996a62f022e9c68a28a6",
+  "cues": [
+    {
+      "start": 0.08,
+      "end": 7.4,
+      "en": "Okay, since we enabled caching in our application, we do get some benefits because we have increased perceived performance.",
+      "zh": "好，啟用快取後有一些好處，因為使用者感受到的效能變快了。"
+    },
+    {
+      "start": 8,
+      "end": 12.72,
+      "en": "But the downside of caching is we also need to think about what we do to invalidate the cache.",
+      "zh": "但快取的缺點，是也必須考慮如何讓它失效。"
+    },
+    {
+      "start": 13.16,
+      "end": 17.88,
+      "en": "So I unlike to user, but unless I refresh my page then that's never going to change.",
+      "zh": "例如取消喜歡某位使用者，但除非重新整理頁面，清單就一直不會變。"
+    },
+    {
+      "start": 18.64,
+      "end": 24.36,
+      "en": "And if I go and like another user, let's say I like this user updated inside the matches.",
+      "zh": "如果再喜歡另一位使用者，例如在 Matches 裡按讚，這裡會更新。"
+    },
+    {
+      "start": 24.36,
+      "end": 25.92,
+      "en": "But then I click on lists.",
+      "zh": "但點 Lists 後，"
+    },
+    {
+      "start": 26.16,
+      "end": 29.48,
+      "en": "Well, that user's not going to appear in this list list either.",
+      "zh": "那位使用者也不會出現在清單。"
+    },
+    {
+      "start": 30.56,
+      "end": 32.24,
+      "en": "So that's not ideal.",
+      "zh": "這不太理想。"
+    },
+    {
+      "start": 32.8,
+      "end": 44.56,
+      "en": "And what we need to think about when using caching is what kind of actions are we going to make where we should invalidate that cache, which means that the cached object gets removed from our cache.",
+      "zh": "使用快取時，需要考慮哪些操作應該讓它失效，也就是從快取中移除對應物件。"
+    },
+    {
+      "start": 44.84,
+      "end": 52.84,
+      "en": "And the next time we go to this component, instead of just returning the object from cache, then we make a new request to the API to get the fresh data.",
+      "zh": "這樣下次到這個元件，就不再直接傳回快取物件，而是向 API 發出新請求，取得最新資料。"
+    },
+    {
+      "start": 53.12,
+      "end": 56.32,
+      "en": "So let's take a look at what we need to do to resolve this.",
+      "zh": "來看看如何解決。"
+    },
+    {
+      "start": 56.72,
+      "end": 60.4,
+      "en": "So when we're using our cache is in the loading interceptor.",
+      "zh": "目前使用快取的位置是 LoadingInterceptor。"
+    },
+    {
+      "start": 61.48,
+      "end": 67.75,
+      "en": "And we're doing this for all Get requests, but we need a process where we can invalidate this cache",
+      "zh": "我們對所有 GET 請求都使用快取，但需要一個機制使它失效，"
+    },
+    {
+      "start": 67.75,
+      "end": 79.75,
+      "en": "so that when I do do something or a user does do something like like another user, then when we go out to get the list of members that user has liked, after they have done something like that, we want",
+      "zh": "讓我或使用者執行操作，例如對別人按讚後，再取得喜歡的會員清單時，"
+    },
+    {
+      "start": 79.75,
+      "end": 85.91,
+      "en": "to make sure that we get fresh data back from the API, and that's referred to as cache invalidation.",
+      "zh": "能確認從 API 收到最新資料。這就叫快取失效處理。"
+    },
+    {
+      "start": 85.91,
+      "end": 95.35,
+      "en": "When you are using caching, that's quite an important concept, as our cache is kind of permanent and it doesn't expire based on the way all the simple approach we've used to caching.",
+      "zh": "使用快取時，這是重要概念，因為目前的簡單快取方式幾乎是永久保留，不會自動到期。"
+    },
+    {
+      "start": 95.83,
+      "end": 99.47,
+      "en": "So inside here we're going to create a method called invalidate cache.",
+      "zh": "所以這裡建立 invalidateCache 方法。"
+    },
+    {
+      "start": 99.75,
+      "end": 103.50999999999999,
+      "en": "And I'll say const invalidate cache.",
+      "zh": "寫 const invalidateCache。"
+    },
+    {
+      "start": 104.63,
+      "end": 107.99000000000001,
+      "en": "And I'll use a function for this.",
+      "zh": "使用函式。"
+    },
+    {
+      "start": 108.22999999999999,
+      "end": 114.63,
+      "en": "And we're going to take in as a parameter the URL pattern which is going to be a string.",
+      "zh": "參數接收 urlPattern，型別是 string。"
+    },
+    {
+      "start": 115.07,
+      "end": 117.59,
+      "en": "And we'll add the arrow open curly brackets.",
+      "zh": "加上箭頭，開啟大括號。"
+    },
+    {
+      "start": 118.39,
+      "end": 122.91,
+      "en": "And we're effectively going to loop over our cache keys.",
+      "zh": "實際上要走訪快取的 keys。"
+    },
+    {
+      "start": 122.95,
+      "end": 134.03,
+      "en": "And we're going to look for a pattern that matches the URL inside our cache keys, and if it finds it based on what we passed to this method, then we're going to delete that cache key.",
+      "zh": "尋找快取 key 裡是否包含指定 URL 模式，如果符合傳入這個方法的條件，就刪除那個 key。"
+    },
+    {
+      "start": 134.71,
+      "end": 139.75,
+      "en": "And then the next time a request comes in because that's not going to be available inside the cache.",
+      "zh": "這樣下次請求進來時，快取裡已經沒有它，"
+    },
+    {
+      "start": 139.75,
+      "end": 143.63,
+      "en": "That's going to force us to go out to the API to get fresh data.",
+      "zh": "就會迫使我們向 API 取得最新資料。"
+    },
+    {
+      "start": 144.27,
+      "end": 147.11,
+      "en": "So we'll use a for loop inside here.",
+      "zh": "所以這裡使用 for。"
+    },
+    {
+      "start": 147.15,
+      "end": 156.75,
+      "en": "And I'll say for const key of cache key or keys I should say and add parentheses because we need to",
+      "zh": "寫 for const key of cache.keys，並加括號，因為需要"
+    },
+    {
+      "start": 156.79,
+      "end": 157.67000000000002,
+      "en": "call this.",
+      "zh": "呼叫它。"
+    },
+    {
+      "start": 158.31,
+      "end": 166.47,
+      "en": "And then inside curly brackets we'll check to see if the key dot includes the URL pattern.",
+      "zh": "大括號裡檢查 key.includes(urlPattern)。"
+    },
+    {
+      "start": 167.43,
+      "end": 172.35,
+      "en": "And if it does then we'll use cache delete and we'll delete that cache key.",
+      "zh": "如果符合，就呼叫 cache.delete，刪除那個快取 key。"
+    },
+    {
+      "start": 173.71,
+      "end": 177.75,
+      "en": "And just for information for us really I'll just say console.log.",
+      "zh": "為了提供資訊，也加上 console.log。"
+    },
+    {
+      "start": 177.75,
+      "end": 187.71,
+      "en": "And in backticks we'll say cache invalidated for and then add a colon and then say dollar and we'll",
+      "zh": "用反引號寫 Cache invalidated for:，再用錢字符號，"
+    },
+    {
+      "start": 187.71,
+      "end": 190.54,
+      "en": "put the key inside here.",
+      "zh": "將 key 放進去。"
+    },
+    {
+      "start": 190.86,
+      "end": 197.86,
+      "en": "So then we can use this method to invalidate our cache based on the type of request that's coming in here, and the request URL.",
+      "zh": "接著就能根據收到的請求種類與 URL，使用這個方法讓快取失效。"
+    },
+    {
+      "start": 197.9,
+      "end": 204.7,
+      "en": "So just below the cache key I'll just add an if check and say if the request dot method.",
+      "zh": "在 cacheKey 下方加入 if，檢查 request.method。"
+    },
+    {
+      "start": 205.5,
+      "end": 207.38,
+      "en": "And I'll just use includes.",
+      "zh": "這裡使用 includes。"
+    },
+    {
+      "start": 207.38,
+      "end": 210.42000000000002,
+      "en": "And we're going to look for a method that includes post.",
+      "zh": "尋找包含 POST 的方法。"
+    },
+    {
+      "start": 210.9,
+      "end": 214.46,
+      "en": "Because when we're toggling a like that's going to be a Post request.",
+      "zh": "因為切換按讚使用 POST 請求。"
+    },
+    {
+      "start": 215.14,
+      "end": 221.74,
+      "en": "And then we'll use double ampersand and say request dot includes.",
+      "zh": "接著用兩個 &，檢查 request.url.includes。"
+    },
+    {
+      "start": 222.22,
+      "end": 225.26,
+      "en": "And then in quotes we'll say forward slash likes.",
+      "zh": "引號裡寫 /likes。"
+    },
+    {
+      "start": 226.18,
+      "end": 228.46,
+      "en": "And that's what we're using to toggle the like.",
+      "zh": "這就是切換按讚使用的路徑。"
+    },
+    {
+      "start": 228.46,
+      "end": 233.94,
+      "en": "We're making a Post request to this URL or it's going to be API likes.",
+      "zh": "我們會向這個 URL，也就是 api/likes 發出 POST 請求。"
+    },
+    {
+      "start": 233.94,
+      "end": 240.26,
+      "en": "But since we're using includes, then we can be a bit more or a bit less verbose when we're using the URL.",
+      "zh": "但因為用 includes，所以不必把 URL 寫得那麼完整。"
+    },
+    {
+      "start": 241.42,
+      "end": 242.98,
+      "en": "And then we'll open curly brackets.",
+      "zh": "接著開啟大括號。"
+    },
+    {
+      "start": 242.98,
+      "end": 245.38,
+      "en": "And then we can use our invalidate cache method.",
+      "zh": "使用 invalidateCache 方法。"
+    },
+    {
+      "start": 245.38,
+      "end": 249.02,
+      "en": "And we can pass in in quotes forward slash likes.",
+      "zh": "傳入字串 /likes。"
+    },
+    {
+      "start": 249.7,
+      "end": 255.66,
+      "en": "So then our invalidate cache method is going to look for any cache keys that have this URL pattern.",
+      "zh": "這個方法就會尋找包含此 URL 模式的所有快取 key。"
+    },
+    {
+      "start": 256.1,
+      "end": 260.54,
+      "en": "And if it finds it, it's going to delete that cache key.",
+      "zh": "如果找到，就刪除。"
+    },
+    {
+      "start": 261.18,
+      "end": 267.5,
+      "en": "And this is the approach with this kind of caching system we need to take for anything that we let the",
+      "zh": "採用這種快取系統時，任何允許使用者"
+    },
+    {
+      "start": 267.5,
+      "end": 279.46,
+      "en": "users do that update something on our backend that we then go and get at some future point, because we need to think about all of these different things that we allow our users to do in our application.",
+      "zh": "更新後端、而我們之後又會重新取得的資料，都需要這樣思考。應用程式允許使用者做的各種事，都必須考慮。"
+    },
+    {
+      "start": 279.46,
+      "end": 283.14,
+      "en": "But let's go and take a look and see how we're getting on.",
+      "zh": "來看看進度。"
+    },
+    {
+      "start": 283.14,
+      "end": 286.34000000000003,
+      "en": "So first of all, I'll just clear the cache by refreshing the page.",
+      "zh": "首先重新整理頁面，清除快取。"
+    },
+    {
+      "start": 286.78,
+      "end": 296.14,
+      "en": "And if I go on to the lists, then I'm going to see that I've got three users that I have liked inside here, and that should match what's going on inside here, which it does.",
+      "zh": "前往 Lists，可以看到我喜歡的三位使用者，和這裡的狀態應該一致，確實如此。"
+    },
+    {
+      "start": 296.7,
+      "end": 303.46,
+      "en": "If I go back to the lists and let's say I, unlike one of the users, then the user doesn't disappear from here.",
+      "zh": "回到 Lists，假設取消喜歡其中一位，他不會從這裡消失。"
+    },
+    {
+      "start": 304.1,
+      "end": 306.38,
+      "en": "Why does the user not disappear from here?",
+      "zh": "為什麼不會？"
+    },
+    {
+      "start": 306.38,
+      "end": 315.53,
+      "en": "Because we're not doing anything inside our list component to change that when we toggle the like And it's in the member card.",
+      "zh": "因為切換按讚時，我們沒有在 Lists 元件裡做任何更新，而且切換是在 MemberCard 裡。"
+    },
+    {
+      "start": 315.53,
+      "end": 320.33,
+      "en": "I should say not in the list component as when we toggle the like.",
+      "zh": "應該說是在 MemberCard，不是 Lists 元件。"
+    },
+    {
+      "start": 320.33,
+      "end": 324.69,
+      "en": "We're not doing anything to change what's happening inside our list component.",
+      "zh": "切換按讚時，沒有改變 Lists 元件裡的狀態。"
+    },
+    {
+      "start": 324.69,
+      "end": 329.01,
+      "en": "All we're doing is changing the like IDs array inside our list service.",
+      "zh": "我們只是改變 LikesService 裡的 likeIds 陣列。"
+    },
+    {
+      "start": 329.01,
+      "end": 333.09000000000003,
+      "en": "So there's no reason that member is going to disappear from our list component.",
+      "zh": "所以沒有理由讓會員從 Lists 元件消失。"
+    },
+    {
+      "start": 333.61,
+      "end": 339.81,
+      "en": "And in order to have that kind of functionality, then we'd need to put some thought into it.",
+      "zh": "如果想要那種功能，就必須再設計一下。"
+    },
+    {
+      "start": 340.21,
+      "end": 351.49,
+      "en": "Our members would probably need to be stored in our like service so that we can update that from another component, such as our member card when we do such a thing, and then we can consume the members from",
+      "zh": "可能需要把 members 存到 LikesService，才能從 MemberCard 這類其他元件更新它，再讓"
+    },
+    {
+      "start": 351.49,
+      "end": 358.49,
+      "en": "our list component, and then it would be updated based on the functionality that we could add inside here if we wanted to.",
+      "zh": "Lists 元件使用那份會員資料。若加入相應功能，就能跟著更新。"
+    },
+    {
+      "start": 359.05,
+      "end": 360.85,
+      "en": "I'm going to say we don't need to do that.",
+      "zh": "我認為這裡不需要這麼做。"
+    },
+    {
+      "start": 360.85,
+      "end": 369.69,
+      "en": "And I think it's quite normal and typical for us to be able to, unlike a user from this component, but then change our minds and go back to liking the user.",
+      "zh": "能在這個元件取消喜歡，再改變心意重新按讚，我覺得也是很常見的行為。"
+    },
+    {
+      "start": 369.69,
+      "end": 375.53,
+      "en": "But I'll uncheck that effectively so this user no longer liked but what I should find.",
+      "zh": "我先取消勾選，這位使用者就不再被喜歡。不過現在預期，"
+    },
+    {
+      "start": 375.57,
+      "end": 378.93,
+      "en": "Now if I go back to the matches, we retrieve this from cache.",
+      "zh": "回到 Matches 時，仍從快取取得。"
+    },
+    {
+      "start": 379.33,
+      "end": 385.45,
+      "en": "But if I go back to the lists now because we're invalidating the cache, we have to go out and get the list of users again.",
+      "zh": "再回 Lists，因為快取已失效，就必須重新取得使用者清單。"
+    },
+    {
+      "start": 385.73,
+      "end": 391.09,
+      "en": "And if I go back to matches and then I like a different user, and then I go back to the list again.",
+      "zh": "如果回 Matches，喜歡另一位使用者，再回 Lists，"
+    },
+    {
+      "start": 391.09,
+      "end": 394.01,
+      "en": "Now we go out and get the fresh data from our API.",
+      "zh": "現在就會從 API 取得最新資料。"
+    },
+    {
+      "start": 394.05,
+      "end": 396.73,
+      "en": "So we see the new user that we've liked inside here.",
+      "zh": "所以這裡可以看到新按讚的使用者。"
+    },
+    {
+      "start": 397.73,
+      "end": 402.97,
+      "en": "So that's how we invalidate cache or in our system I should say how we're invalidating the cache.",
+      "zh": "這就是快取失效的處理方式，準確說是我們系統採用的方式。"
+    },
+    {
+      "start": 403.33,
+      "end": 405.17,
+      "en": "So now we've got our like system in place.",
+      "zh": "現在按讚系統已經建立好了。"
+    },
+    {
+      "start": 405.17,
+      "end": 414.13,
+      "en": "And what's coming up next is a challenge based on something that we've already implemented inside another component.",
+      "zh": "接下來會有一個挑戰，基於我們已經在另一個元件實作過的功能。"
+    },
+    {
+      "start": 414.57,
+      "end": 416.93,
+      "en": "We have pagination inside here.",
+      "zh": "這裡有分頁。"
+    },
+    {
+      "start": 417.97,
+      "end": 428.89,
+      "en": "And because it's something that we've already implemented for something else, and we've created the component to have this available both on our backend and on the front end as well.",
+      "zh": "因為我們已經在別的地方實作，而且建立了可供前後端使用的相關元件，"
+    },
+    {
+      "start": 429.17,
+      "end": 434.13,
+      "en": "We'll use this as an opportunity for you to practice implementing this kind of functionality.",
+      "zh": "所以把它當成練習機會，讓你實作相同類型的功能，"
+    },
+    {
+      "start": 434.37,
+      "end": 435.77,
+      "en": "But for a different component.",
+      "zh": "只是用在不同元件。"
+    },
+    {
+      "start": 435.77,
+      "end": 439.21,
+      "en": "And I'll introduce what we're going to do for that next.",
+      "zh": "接著介紹挑戰內容。"
+    }
+  ]
+}

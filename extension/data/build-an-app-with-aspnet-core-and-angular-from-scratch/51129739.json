@@ -1,0 +1,769 @@
+{
+  "courseId": "1455016",
+  "lectureId": "51129739",
+  "title": "Adding refresh tokens - API",
+  "section": 16,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "b1b2442fb5ae193f17267779d172854c96fb59eed30f409e764f240d27dea900",
+  "cues": [
+    {
+      "start": 0.08,
+      "end": 6.28,
+      "en": "Okay, it's time to consider and take a look at what we're doing with our token from a security perspective.",
+      "zh": "好，現在從安全角度，看看權杖的處理方式。"
+    },
+    {
+      "start": 6.32,
+      "end": 13,
+      "en": "And if we go and take a look at our application local storage, then we have inside our user object the token.",
+      "zh": "查看應用程式的 localStorage，User 物件裡有 token。"
+    },
+    {
+      "start": 13.64,
+      "end": 17.36,
+      "en": "And this token has an expiry quite far into the future.",
+      "zh": "這個權杖距離到期還有很久。"
+    },
+    {
+      "start": 17.36,
+      "end": 26.56,
+      "en": "If we just go back and take a look at our token service, let's get a reminder of what we did set for the expiry of this token.",
+      "zh": "回到 TokenService，回顧設定的到期時間。"
+    },
+    {
+      "start": 26.84,
+      "end": 30.44,
+      "en": "It lasts for seven days and it's in local storage.",
+      "zh": "有效七天，而且放在 localStorage。"
+    },
+    {
+      "start": 30.68,
+      "end": 40.2,
+      "en": "And if our token was stolen and one way and one vulnerability of a JWT token system is something called",
+      "zh": "如果權杖被偷，其中一種方式，也是 JWT 系統的一個弱點，叫"
+    },
+    {
+      "start": 40.2,
+      "end": 41.44,
+      "en": "cross-site scripting.",
+      "zh": "跨網站指令碼，也就是 XSS。"
+    },
+    {
+      "start": 43.84,
+      "end": 50.64,
+      "en": "And this is a type of attack where along with our code, some malicious JavaScript is downloaded into",
+      "zh": "這種攻擊會讓惡意 JavaScript 和我們的程式一起下載到"
+    },
+    {
+      "start": 50.64,
+      "end": 62.64,
+      "en": "the client's browser, and that malicious code can go and look into places like local storage, session storage, the JavaScript code itself, and steal things like tokens.",
+      "zh": "用戶端瀏覽器，惡意程式就能查看 localStorage、sessionStorage、JavaScript 本身等位置，竊取權杖之類的資料。"
+    },
+    {
+      "start": 62.88,
+      "end": 73.55,
+      "en": "And then because our token has currently an expiry of seven days, that means that somebody could impersonate this user for an extended period of time.",
+      "zh": "因為目前權杖有效七天，所以有人能在很長一段時間冒充這位使用者。"
+    },
+    {
+      "start": 73.55,
+      "end": 74.71000000000001,
+      "en": "So that's not great.",
+      "zh": "這不太好。"
+    },
+    {
+      "start": 74.91,
+      "end": 81.11,
+      "en": "The other way of approaching tokens for authentication is to store the token in a cookie.",
+      "zh": "另一種用權杖驗證的方式，是把權杖存進 Cookie。"
+    },
+    {
+      "start": 81.27,
+      "end": 83.71000000000001,
+      "en": "And that has a different kind of attack surface.",
+      "zh": "但它有不同的攻擊面。"
+    },
+    {
+      "start": 83.83,
+      "end": 94.35,
+      "en": "And its weakness is cross-site request forgery, which is a type of attack that forces an end user to execute unwanted actions on a web application in which they're currently authenticated.",
+      "zh": "弱點是跨網站請求偽造，也就是 CSRF，強迫使用者在目前已通過驗證的網頁應用程式執行非預期操作。"
+    },
+    {
+      "start": 94.39,
+      "end": 101.75,
+      "en": "The idea of a cookie is it goes up with every single request automatically, and it doesn't go up as an authentication header.",
+      "zh": "Cookie 會自動隨每個請求送出，而不是放在 Authorization 標頭。"
+    },
+    {
+      "start": 101.75,
+      "end": 106.35,
+      "en": "So that's one of the things we need to watch out for if we're using cookies for this.",
+      "zh": "所以使用 Cookie 時，需要注意這件事。"
+    },
+    {
+      "start": 106.35,
+      "end": 112.87,
+      "en": "But when it comes to using a Spa type application and we've got an API back end, JWT is are the most",
+      "zh": "不過對 SPA 搭配後端 API，講者認為 JWT 最有"
+    },
+    {
+      "start": 112.87,
+      "end": 119.71000000000001,
+      "en": "flexible and we only need to be careful of this kind of attack, and we can mitigate against that.",
+      "zh": "彈性，而且這裡只要注意這類攻擊，可以採取措施降低風險。"
+    },
+    {
+      "start": 119.71000000000001,
+      "end": 127.66,
+      "en": "And what we're going to take a look at to mitigate against this is we are no longer going to store our user object inside local storage.",
+      "zh": "我們的降低風險方式，是不再把 User 物件存進 localStorage。"
+    },
+    {
+      "start": 127.66,
+      "end": 130.54,
+      "en": "That's not going to persist in our browser.",
+      "zh": "不再讓它持久保存在瀏覽器。"
+    },
+    {
+      "start": 130.54,
+      "end": 136.54,
+      "en": "And the only place this is going to exist is in our components memory or in the memory of the service.",
+      "zh": "只會放在元件或服務的記憶體裡。"
+    },
+    {
+      "start": 136.86,
+      "end": 141.18,
+      "en": "So how then do we persist our session with our API?",
+      "zh": "那要怎麼維持與 API 的登入狀態？"
+    },
+    {
+      "start": 141.5,
+      "end": 147.98,
+      "en": "Because as soon as we refresh the page, then if we don't have anything stored, then we'll have to force the user to log in again.",
+      "zh": "因為重新整理頁面後，如果什麼都沒保存，就得要求使用者重新登入。"
+    },
+    {
+      "start": 148.02,
+      "end": 150.1,
+      "en": "And that's where refresh tokens come into this.",
+      "zh": "這就是 refresh token 的用途。"
+    },
+    {
+      "start": 150.1,
+      "end": 153.5,
+      "en": "And we're going to take a kind of hybrid approach to what we're doing here.",
+      "zh": "我們採用混合方式。"
+    },
+    {
+      "start": 153.62,
+      "end": 157.82,
+      "en": "We're going to continue with this JWT as it is.",
+      "zh": "繼續使用目前的 JWT。"
+    },
+    {
+      "start": 158.1,
+      "end": 162.78,
+      "en": "We're going to continue to return our user object, but we're not going to store it in local storage.",
+      "zh": "仍然回傳 User 物件，但不存進 localStorage。"
+    },
+    {
+      "start": 163.1,
+      "end": 165.1,
+      "en": "It's purely going to be in memory.",
+      "zh": "只存在記憶體。"
+    },
+    {
+      "start": 165.14,
+      "end": 172.1,
+      "en": "What we're also going to have and we are going to use a cookie for, this is a refresh token that's going to be stored inside here.",
+      "zh": "另外則用 Cookie 儲存 refresh token。"
+    },
+    {
+      "start": 172.1,
+      "end": 182.98,
+      "en": "But we're going to use an HTTP only cookie, which means it is not accessible from either our angular application or certainly not from any malicious JavaScript.",
+      "zh": "會使用 HttpOnly Cookie，因此 Angular 應用程式無法存取，惡意 JavaScript 當然也不能直接讀取。"
+    },
+    {
+      "start": 183.22,
+      "end": 185.82,
+      "en": "And we're going to store a refresh token inside there.",
+      "zh": "裡面儲存 refresh token。"
+    },
+    {
+      "start": 186.06,
+      "end": 192.12,
+      "en": "And on page refresh we're going to use that refresh token to get a new token from our API.",
+      "zh": "重新整理頁面時，透過它向 API 取得新的權杖。"
+    },
+    {
+      "start": 192.2,
+      "end": 193.88,
+      "en": "A new JWT token.",
+      "zh": "也就是新的 JWT。"
+    },
+    {
+      "start": 194.16,
+      "end": 200.64,
+      "en": "And that's going to be stored in the components memory or our angular apps memory, but not in local storage.",
+      "zh": "新的 JWT 存在元件或 Angular 應用程式記憶體裡，而非 localStorage。"
+    },
+    {
+      "start": 201.76,
+      "end": 206.36,
+      "en": "And we're going to lower the expiry of our JWT significantly.",
+      "zh": "也會大幅縮短 JWT 到期時間。"
+    },
+    {
+      "start": 206.48,
+      "end": 212.48,
+      "en": "It's going to have a recommendation for this is to make it last only 5 to 10 to 15 minutes.",
+      "zh": "這裡講者建議只保留 5、10 或 15 分鐘。"
+    },
+    {
+      "start": 212.8,
+      "end": 214.4,
+      "en": "And then it's going to be expired.",
+      "zh": "之後就會過期。"
+    },
+    {
+      "start": 214.4,
+      "end": 217.12,
+      "en": "And it won't be accepted by our API server.",
+      "zh": "API 伺服器不再接受。"
+    },
+    {
+      "start": 217.32,
+      "end": 218.44,
+      "en": "So that's the process.",
+      "zh": "這就是流程。"
+    },
+    {
+      "start": 218.44,
+      "end": 220.28,
+      "en": "That's what we're going to take a look at.",
+      "zh": "接下來探討這個做法。"
+    },
+    {
+      "start": 220.32,
+      "end": 223,
+      "en": "And first of all we'll go back to our API code.",
+      "zh": "先回到 API 程式。"
+    },
+    {
+      "start": 223.6,
+      "end": 229.64,
+      "en": "And we're going to reduce this token expiry to a much shorter time.",
+      "zh": "將權杖的到期時間縮短。"
+    },
+    {
+      "start": 229.64,
+      "end": 235.28,
+      "en": "And instead of seven days I'm just going to say seven minutes for our token expiry.",
+      "zh": "不再是七天，改成七分鐘。"
+    },
+    {
+      "start": 235.28,
+      "end": 239.6,
+      "en": "And we're also going to go to our token service, our token service.",
+      "zh": "也到 TokenService 的介面。"
+    },
+    {
+      "start": 239.6,
+      "end": 242.28,
+      "en": "And we're going to create another method inside here.",
+      "zh": "在這裡建立另一個方法。"
+    },
+    {
+      "start": 242.72,
+      "end": 248.4,
+      "en": "And we're going to say string and generate refresh token.",
+      "zh": "回傳 string，名稱叫 GenerateRefreshToken。"
+    },
+    {
+      "start": 249.92,
+      "end": 252.87,
+      "en": "And we don't need to pass any parameters inside there.",
+      "zh": "不需要任何參數。"
+    },
+    {
+      "start": 253.03,
+      "end": 255.67,
+      "en": "So we're going to have another method inside our token service.",
+      "zh": "所以 TokenService 也會有新方法。"
+    },
+    {
+      "start": 255.67,
+      "end": 263.83,
+      "en": "And let's just implement the interface for this and use this method inside here.",
+      "zh": "實作介面，加入這個方法。"
+    },
+    {
+      "start": 264.15,
+      "end": 274.07,
+      "en": "So what we'll use for this we'll just say var random bytes equals and we'll use a random number generator.",
+      "zh": "寫 var randomBytes =，使用 RandomNumberGenerator。"
+    },
+    {
+      "start": 274.23,
+      "end": 275.71,
+      "en": "And we'll use get bytes.",
+      "zh": "呼叫 GetBytes。"
+    },
+    {
+      "start": 275.71,
+      "end": 280.07,
+      "en": "And we'll just pass in 64 inside here.",
+      "zh": "傳入 64。"
+    },
+    {
+      "start": 280.23,
+      "end": 289.31,
+      "en": "And then we'll return and use convert to base 64 string and pass in the random bytes.",
+      "zh": "接著 return Convert.ToBase64String，傳入 randomBytes。"
+    },
+    {
+      "start": 290.03,
+      "end": 297.55,
+      "en": "And we're going to store this refresh token which is going to be a long live token along with our user objects in the database.",
+      "zh": "這個有效期較長的 refresh token，會和使用者物件一起存進資料庫。"
+    },
+    {
+      "start": 297.87,
+      "end": 303.43,
+      "en": "And we're going to return it to the client browser as a cookie, an HTTP only secure cookie.",
+      "zh": "回傳用戶端時，使用 HttpOnly、Secure 的 Cookie。"
+    },
+    {
+      "start": 303.67,
+      "end": 306.63,
+      "en": "And we'll do that inside the account controller.",
+      "zh": "在 AccountController 處理。"
+    },
+    {
+      "start": 307.07,
+      "end": 316.1,
+      "en": "And inside here we'll just create a private method inside here and say private That's async task and",
+      "zh": "這裡建立 private async Task 方法，"
+    },
+    {
+      "start": 316.14,
+      "end": 324.86,
+      "en": "we'll just call it set Refresh token Cookie and we'll pass in as a parameter the app user and say user.",
+      "zh": "名稱叫 SetRefreshTokenCookie，接收 AppUser，名稱叫 user。"
+    },
+    {
+      "start": 325.34,
+      "end": 326.9,
+      "en": "And we'll create a refresh token.",
+      "zh": "建立 refresh token。"
+    },
+    {
+      "start": 326.9,
+      "end": 334.26,
+      "en": "So we'll say var refresh token equals and we'll use our token service and generate refresh token.",
+      "zh": "寫 var refreshToken = tokenService.GenerateRefreshToken。"
+    },
+    {
+      "start": 335.14,
+      "end": 340.9,
+      "en": "We'll set the refresh token equal to be the refresh token.",
+      "zh": "將 user.RefreshToken 設為 refreshToken。"
+    },
+    {
+      "start": 342.02,
+      "end": 345.5,
+      "en": "And we'll also set the refresh token expiry.",
+      "zh": "也設定 RefreshTokenExpiry。"
+    },
+    {
+      "start": 346.26,
+      "end": 353.86,
+      "en": "And we'll set this equal to date time UTC now and add days.",
+      "zh": "設為 DateTime.UtcNow.AddDays。"
+    },
+    {
+      "start": 354.3,
+      "end": 357.7,
+      "en": "And we can make this a long live token and just say seven days.",
+      "zh": "因為是較長效的權杖，就使用七天。"
+    },
+    {
+      "start": 358.02,
+      "end": 359.65999999999997,
+      "en": "And then we can use our user manager.",
+      "zh": "接著使用 UserManager。"
+    },
+    {
+      "start": 359.65999999999997,
+      "end": 361.74,
+      "en": "So I'll say await user manager.",
+      "zh": "寫 await userManager。"
+    },
+    {
+      "start": 361.74,
+      "end": 365.54,
+      "en": "And we'll use the update async method and pass in our user.",
+      "zh": "呼叫 UpdateAsync，傳入 user。"
+    },
+    {
+      "start": 365.54,
+      "end": 368.5,
+      "en": "So that's now going to be stored in our database.",
+      "zh": "這樣就儲存到資料庫。"
+    },
+    {
+      "start": 368.94,
+      "end": 371.74,
+      "en": "And then we'll create some cookie options inside here.",
+      "zh": "再建立 Cookie 選項。"
+    },
+    {
+      "start": 371.74,
+      "end": 382.21,
+      "en": "So we'll say var cookie options equals And new cookie options and we'll make the cookie HTTP only equals",
+      "zh": "寫 var cookieOptions = new CookieOptions，HttpOnly 設為"
+    },
+    {
+      "start": 382.21,
+      "end": 382.69,
+      "en": "true.",
+      "zh": "true。"
+    },
+    {
+      "start": 383.09,
+      "end": 390.13,
+      "en": "That means this cookie is not accessible from any kind of JavaScript, including our own client application.",
+      "zh": "這表示任何 JavaScript 都無法存取這個 Cookie，包括我們自己的用戶端應用程式。"
+    },
+    {
+      "start": 390.13,
+      "end": 393.49,
+      "en": "We will not be able to get access to this cookie client side.",
+      "zh": "用戶端無法讀取它。"
+    },
+    {
+      "start": 394.05,
+      "end": 396.69,
+      "en": "We'll also make it secure and set that to be true.",
+      "zh": "Secure 也設為 true。"
+    },
+    {
+      "start": 396.89,
+      "end": 405.49,
+      "en": "And please ensure that you're using Https in development, as this means that this cookie is only going to be sent over Https.",
+      "zh": "請確認開發時使用 HTTPS，因為這代表 Cookie 只會透過 HTTPS 傳送。"
+    },
+    {
+      "start": 405.53,
+      "end": 407.97,
+      "en": "It will not be sent over HTTP.",
+      "zh": "不會透過 HTTP 傳送。"
+    },
+    {
+      "start": 408.29,
+      "end": 417.21,
+      "en": "We'll also use the same site and say same site mode is strict, and we'll give it an expiry and say",
+      "zh": "SameSite 設為 SameSiteMode.Strict，也設定 Expires，使用"
+    },
+    {
+      "start": 417.25,
+      "end": 422.01,
+      "en": "date, time and UTC now and add days.",
+      "zh": "DateTime.UtcNow.AddDays。"
+    },
+    {
+      "start": 422.01,
+      "end": 428.29,
+      "en": "And we'll just set it to be the same amount of time as what we're setting in our database.",
+      "zh": "設為和資料庫相同的有效期。"
+    },
+    {
+      "start": 428.33,
+      "end": 431.97,
+      "en": "And after seven days, then this cookie gets removed from the browser.",
+      "zh": "七天後，瀏覽器會移除這個 Cookie。"
+    },
+    {
+      "start": 432.29,
+      "end": 445.72,
+      "en": "And then we can use response cookies and append, and we can give it a name of refresh token and pass",
+      "zh": "接著使用 Response.Cookies.Append，名稱叫 refreshToken，傳入"
+    },
+    {
+      "start": 445.72,
+      "end": 449.28,
+      "en": "in the refresh token as well as the cookie options.",
+      "zh": "refreshToken 與 cookieOptions。"
+    },
+    {
+      "start": 449.68,
+      "end": 458.15999999999997,
+      "en": "So we want to set this basically when a user logs in and when they register, because on both occasions we're returning the user object with the token.",
+      "zh": "使用者登入與註冊時都要設定，因為兩者都會回傳帶權杖的 User 物件。"
+    },
+    {
+      "start": 458.68,
+      "end": 468.32,
+      "en": "So in here before we return the user DTO, we'll just say await and set refresh token cookie and pass in the user.",
+      "zh": "所以在回傳 UserDto 前，await SetRefreshTokenCookie，傳入 user。"
+    },
+    {
+      "start": 468.32,
+      "end": 470.24,
+      "en": "And we'll do the same for the register.",
+      "zh": "Register 也做一樣的處理。"
+    },
+    {
+      "start": 470.76,
+      "end": 475.32,
+      "en": "Well that was the register method, but we'll do the same for the login method as well.",
+      "zh": "剛才那個其實就是 Register，接著在 Login 也加上。"
+    },
+    {
+      "start": 475.56,
+      "end": 481.24,
+      "en": "Now when we're using cookies in this way what we also need to configure is our Cors policy.",
+      "zh": "這樣使用 Cookie，也需要設定 CORS 原則。"
+    },
+    {
+      "start": 481.24,
+      "end": 483.48,
+      "en": "So we're going to open up the program class.",
+      "zh": "開啟 Program 類別。"
+    },
+    {
+      "start": 484.24,
+      "end": 492.4,
+      "en": "And what we also need to add inside here is we also need to specify allow credentials.",
+      "zh": "這裡需要再指定 AllowCredentials。"
+    },
+    {
+      "start": 492.4,
+      "end": 495.08,
+      "en": "So we're going to say allow credentials.",
+      "zh": "所以加上 AllowCredentials。"
+    },
+    {
+      "start": 495.08,
+      "end": 499.68,
+      "en": "And that will allow us to send and receive cookies from our API server.",
+      "zh": "這會允許和 API 伺服器互相傳送 Cookie。"
+    },
+    {
+      "start": 499.8,
+      "end": 503.07,
+      "en": "And there's one more thing that we need inside our account controller.",
+      "zh": "AccountController 還需要一個東西。"
+    },
+    {
+      "start": 503.07,
+      "end": 508.23,
+      "en": "We also need an endpoint so that we can call it and refresh the token.",
+      "zh": "也需要能呼叫並更新權杖的端點。"
+    },
+    {
+      "start": 508.23,
+      "end": 512.47,
+      "en": "So below the login method I'm just going to create another endpoint inside here.",
+      "zh": "在 Login 下方建立另一個端點。"
+    },
+    {
+      "start": 512.47,
+      "end": 514.47,
+      "en": "This is going to be an HTTP post.",
+      "zh": "使用 HTTP POST。"
+    },
+    {
+      "start": 514.75,
+      "end": 517.59,
+      "en": "And I'm going to call it refresh token.",
+      "zh": "路由名稱叫 refresh-token。"
+    },
+    {
+      "start": 518.79,
+      "end": 523.23,
+      "en": "And we'll say public async task.",
+      "zh": "宣告 public async Task。"
+    },
+    {
+      "start": 524.03,
+      "end": 526.71,
+      "en": "And it's going to return an action result.",
+      "zh": "回傳 ActionResult。"
+    },
+    {
+      "start": 527.27,
+      "end": 531.03,
+      "en": "And it's going to return our user object our user data.",
+      "zh": "其中會回傳 User 物件，也就是 UserDto。"
+    },
+    {
+      "start": 531.75,
+      "end": 533.79,
+      "en": "And we'll call it Refresh token.",
+      "zh": "方法名稱叫 RefreshToken。"
+    },
+    {
+      "start": 534.43,
+      "end": 542.27,
+      "en": "And in here we'll check the refresh or we'll get hold of the refresh token from the cookie.",
+      "zh": "這裡從 Cookie 取得 refresh token。"
+    },
+    {
+      "start": 542.47,
+      "end": 546.23,
+      "en": "So we'll save refresh token equals request dot cookies.",
+      "zh": "寫 var refreshToken = Request.Cookies。"
+    },
+    {
+      "start": 547.43,
+      "end": 551.87,
+      "en": "And then in square brackets in quotes we'll say refresh token.",
+      "zh": "方括號的引號裡寫 refreshToken。"
+    },
+    {
+      "start": 552.91,
+      "end": 556.55,
+      "en": "And we'll check to see if the refresh token is equal to null.",
+      "zh": "檢查 refreshToken 是否等於 null。"
+    },
+    {
+      "start": 556.75,
+      "end": 558.91,
+      "en": "Then we can return an unauthorized.",
+      "zh": "如果是，可以回傳 Unauthorized。"
+    },
+    {
+      "start": 560.15,
+      "end": 565.93,
+      "en": "Although if we return unauthorized then even a user that's just come into our application.",
+      "zh": "但如果這樣回傳，即使使用者剛進來，"
+    },
+    {
+      "start": 565.93,
+      "end": 571.81,
+      "en": "Because the way that we're going to approach this is we're going to have a timer, and every five minutes",
+      "zh": "因為我們會用計時器，每五分鐘，"
+    },
+    {
+      "start": 571.81,
+      "end": 578.77,
+      "en": "we're going to go and call this endpoint to refresh the token if the user is using our application.",
+      "zh": "在使用應用程式時呼叫這個端點更新權杖。"
+    },
+    {
+      "start": 578.77,
+      "end": 584.73,
+      "en": "But if they're just logged out, then we don't want to pop up a toast saying that they're unauthorized.",
+      "zh": "如果他已經登出，不希望跳出未授權的 toast。"
+    },
+    {
+      "start": 585.09,
+      "end": 588.81,
+      "en": "So instead of this, I'm just going to say no content.",
+      "zh": "所以不回傳 Unauthorized，改成 NoContent。"
+    },
+    {
+      "start": 589.29,
+      "end": 595.73,
+      "en": "And the user will be completely unaware that the client browser has gone out to go and check this endpoint.",
+      "zh": "使用者完全不會察覺瀏覽器曾經呼叫端點檢查。"
+    },
+    {
+      "start": 596.77,
+      "end": 602.61,
+      "en": "Then we need to check the token, the refresh token against the token that's in our database.",
+      "zh": "接著將 refresh token 與資料庫裡的值比較。"
+    },
+    {
+      "start": 603.17,
+      "end": 608.85,
+      "en": "So we'll get hold of the user say var user equals await and user manager dot users.",
+      "zh": "取得使用者，寫 var user = await userManager.Users。"
+    },
+    {
+      "start": 609.57,
+      "end": 611.97,
+      "en": "And we'll use first or default async.",
+      "zh": "使用 FirstOrDefaultAsync。"
+    },
+    {
+      "start": 613.17,
+      "end": 617.69,
+      "en": "And we're going to look for the refresh token that matches the refresh token.",
+      "zh": "尋找 RefreshToken 符合的資料。"
+    },
+    {
+      "start": 617.69,
+      "end": 621.01,
+      "en": "So we're going to say x goes to x dot refresh token.",
+      "zh": "條件為 x => x.RefreshToken"
+    },
+    {
+      "start": 621.37,
+      "end": 632.96,
+      "en": "That's equal to the refresh token and double ampersand and x dot refresh token expires or expiry is",
+      "zh": "等於 refreshToken，而且 x.RefreshTokenExpiry"
+    },
+    {
+      "start": 632.96,
+      "end": 638.2,
+      "en": "greater than date time dot UTC.",
+      "zh": "大於 DateTime.Utc"
+    },
+    {
+      "start": 638.28,
+      "end": 647.76,
+      "en": "Now, so we're only going to return this if their token or the refresh token hasn't expired, and the refresh token matches what we have stored with our user.",
+      "zh": "Now。所以只在 refresh token 尚未過期，而且符合使用者儲存的值時，才會取得資料。"
+    },
+    {
+      "start": 647.96,
+      "end": 650.72,
+      "en": "And then we're going to check to see if the user is equal to null.",
+      "zh": "接著檢查 user 是否為 null。"
+    },
+    {
+      "start": 652.04,
+      "end": 654.92,
+      "en": "And if so we're going to return an authorized.",
+      "zh": "如果是，回傳 Unauthorized。"
+    },
+    {
+      "start": 655.92,
+      "end": 664.44,
+      "en": "And if we make it past that check then we're going to use the await and set refresh token cookie and pass in the user.",
+      "zh": "通過檢查後，await SetRefreshTokenCookie，傳入 user。"
+    },
+    {
+      "start": 665.04,
+      "end": 673.44,
+      "en": "And we're going to return the user .20 and passing the token service to that method.",
+      "zh": "再回傳 user.ToDto，傳入 tokenService。"
+    },
+    {
+      "start": 673.88,
+      "end": 677.96,
+      "en": "And we need to await it now because we've made it an async function.",
+      "zh": "因為現在已經是非同步函式，所以需要 await。"
+    },
+    {
+      "start": 678,
+      "end": 685.12,
+      "en": "So that's our refresh token endpoint that we can use to get a new JWT on demand.",
+      "zh": "這就是 refresh token 端點，需要時就能取得新的 JWT。"
+    },
+    {
+      "start": 685.32,
+      "end": 689.48,
+      "en": "And next we'll take a look at what we need to do on the client side for this.",
+      "zh": "接著看看用戶端要做什麼。"
+    }
+  ]
+}

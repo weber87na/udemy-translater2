@@ -1,0 +1,673 @@
+{
+  "courseId": "1446866",
+  "lectureId": "9978158",
+  "title": "SOLVING RECOMPILATION",
+  "section": 1,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "19c0845b0089a8409c9f619c4016e3d1ce8426510fa0e27cb384437151f6de4d",
+  "cues": [
+    {
+      "start": 0.35,
+      "end": 3.65,
+      "en": "Welcome to How to Become a Production SQL Database Administrator.",
+      "zh": "歡迎來到「如何成為正式環境 SQL 資料庫管理員」。"
+    },
+    {
+      "start": 3.66,
+      "end": 4.67,
+      "en": "My name is Raphael.",
+      "zh": "我是 Raphael。"
+    },
+    {
+      "start": 4.7,
+      "end": 14.43,
+      "en": "In the previous few videos, we looked at some of how to resolve some of the issues regarding indexing, more specifically how to look at fragmentation of indexes.",
+      "zh": "前幾段影片介紹了如何解決索引問題，尤其是檢查索引的碎片化情況。"
+    },
+    {
+      "start": 14.45,
+      "end": 21.13,
+      "en": "We also looked at the extended views and looked at how we can determine what are the slow running queries, which is similar to a common ones.",
+      "zh": "我們也看過擴充事件，以及如何找出執行緩慢的查詢，這些都是常見問題。"
+    },
+    {
+      "start": 21.14,
+      "end": 27.14,
+      "en": "And now we're going to concentrate on another important concept and resolving issues of what's called recompilation.",
+      "zh": "現在要把重點放在另一個重要概念，也就是解決重新編譯的問題。"
+    },
+    {
+      "start": 27.14,
+      "end": 37.79,
+      "en": "And as you can see, we'll go through all this and by the end of this course, you'll have a solid understanding, hopefully, of how to resolve some more common problems that you may face in your production environment.",
+      "zh": "我們會逐步介紹，希望完成這門課後，你能清楚了解如何解決正式環境中可能遇到的其他常見問題。"
+    },
+    {
+      "start": 37.79,
+      "end": 39.65,
+      "en": "So let's move to the next slide.",
+      "zh": "來看下一張投影片。"
+    },
+    {
+      "start": 40.55,
+      "end": 45.26,
+      "en": "So resolving compilation and recompilation performance issues.",
+      "zh": "解決編譯與重新編譯造成的效能問題。"
+    },
+    {
+      "start": 45.26,
+      "end": 48.29,
+      "en": "So we we begin with what is compilation?",
+      "zh": "首先，什麼是編譯？"
+    },
+    {
+      "start": 48.29,
+      "end": 55.55,
+      "en": "What is Recompilation, how it degrades performance, ways to avoid Recompilation and some of the tools",
+      "zh": "什麼是重新編譯？它如何降低效能？如何避免？以及用哪些工具……"
+    },
+    {
+      "start": 55.55,
+      "end": 65.81,
+      "en": "we're going to use to monitor and configure detecting Recompilation and they're going to be the SQL profiler, the DMV database management views and extended views.",
+      "zh": "監控、設定與偵測重新編譯，包括 SQL Profiler、DMV 動態管理檢視，以及擴充事件。"
+    },
+    {
+      "start": 65.81,
+      "end": 69.5,
+      "en": "And then I'm going to show you a demonstration of all this step by step.",
+      "zh": "接著我會逐步示範。"
+    },
+    {
+      "start": 69.74,
+      "end": 72.07,
+      "en": "So what is compilation?",
+      "zh": "什麼是編譯？"
+    },
+    {
+      "start": 72.08,
+      "end": 81.2,
+      "en": "Well, as previously discussed, we know that every SQL statement, batch or stored procedure that is executed against the database has a query execution plan.",
+      "zh": "先前說過，對資料庫執行的每個 SQL 陳述式、批次或預存程序，都有查詢執行計畫。"
+    },
+    {
+      "start": 81.2,
+      "end": 88.46000000000001,
+      "en": "And we've demonstrated that previously The process of building this execution plan has the following general steps.",
+      "zh": "我們也示範過；建立執行計畫大致包含以下步驟。"
+    },
+    {
+      "start": 88.49,
+      "end": 95.45,
+      "en": "It checks the query, checks the query syntax, it verifies the objects, refer to the database objects.",
+      "zh": "先檢查查詢語法，再驗證查詢參照的資料庫物件。"
+    },
+    {
+      "start": 95.47999999999999,
+      "end": 99.74000000000001,
+      "en": "It translates the query into relational algebraic operations, which is very important.",
+      "zh": "接著把查詢轉換成關聯代數運算，這很重要。"
+    },
+    {
+      "start": 99.74000000000001,
+      "end": 107.1,
+      "en": "And it uses the data on the data size, the columns, the indexing and other data to determine and be processed.",
+      "zh": "再根據資料量、資料行、索引及其他資訊，判斷如何處理。"
+    },
+    {
+      "start": 107.1,
+      "end": 114.09,
+      "en": "And then it chooses the creates several plans actually, and chooses the best plan with the least estimated cost.",
+      "zh": "實際上會產生多個計畫，再選擇預估成本最低的最佳計畫。"
+    },
+    {
+      "start": 114.09,
+      "end": 119.72999999999999,
+      "en": "And then what happens is that as you execute the plan, it is placed in what's called cash.",
+      "zh": "之後，執行計畫會放進所謂的快取。"
+    },
+    {
+      "start": 119.72999999999999,
+      "end": 127.41,
+      "en": "And cash is a specific part of the SQL Server and the memory reserved for this particular caching of execution plans.",
+      "zh": "快取是 SQL Server 在記憶體中特別保留、用來儲存執行計畫的區域。"
+    },
+    {
+      "start": 127.53,
+      "end": 137.12,
+      "en": "Thus, a compilation is the process when a stored procedure matches or SQL statements, plans run through the above process so it goes through this process.",
+      "zh": "因此，編譯就是預存程序、批次或 SQL 陳述式的計畫經過上述處理流程。"
+    },
+    {
+      "start": 137.13,
+      "end": 147.66,
+      "en": "Now, the important thing to understand about Recompilation is that when it's going through compilation compiling this stored procedure, it goes through this process step by step.",
+      "zh": "要理解重新編譯，重點在於：編譯預存程序時，必須逐步完成這整個流程。"
+    },
+    {
+      "start": 147.66,
+      "end": 149.13,
+      "en": "And this is taxing.",
+      "zh": "這需要付出成本。"
+    },
+    {
+      "start": 149.13,
+      "end": 156.75,
+      "en": "This utilizes a lot of CPU cycles and it has to also put locks on the stored procedure that is being executed.",
+      "zh": "它會耗費許多 CPU 週期；依講師的說法，也需要鎖定正在執行的預存程序。"
+    },
+    {
+      "start": 156.75,
+      "end": 163.26,
+      "en": "So when it's when it's being executed step by step, it causes a lot of CPU cycles.",
+      "zh": "這樣一步一步處理，會消耗許多 CPU 週期。"
+    },
+    {
+      "start": 163.26,
+      "end": 164.52,
+      "en": "And we want to avoid that.",
+      "zh": "我們想避免這些額外成本。"
+    },
+    {
+      "start": 164.52,
+      "end": 169.2,
+      "en": "And once it's complete, the plans are cached for possible reuse opportunities.",
+      "zh": "完成後，計畫會存入快取，供之後可能重複使用。"
+    },
+    {
+      "start": 169.2,
+      "end": 177.32999999999998,
+      "en": "Now this is the important things about understanding the query execution plan and the query execution plan is placed in the cache.",
+      "zh": "這就是理解查詢執行計畫及計畫快取的重點。"
+    },
+    {
+      "start": 177.39,
+      "end": 188.34,
+      "en": "If it's placed in the cache, which is the reserved memory, then when we execute the same stored procedure, it's going to look into the cache memory and say, Hey, do you have this syntax?",
+      "zh": "計畫放進預留的記憶體快取後，再次執行同一個預存程序時，就會先查快取：這裡有這段語法嗎？"
+    },
+    {
+      "start": 188.34,
+      "end": 189.66,
+      "en": "Do you have this stored procedure?",
+      "zh": "有這個預存程序的計畫嗎？"
+    },
+    {
+      "start": 189.66,
+      "end": 193.8,
+      "en": "And if it does, then it will not go through this reprocessing again.",
+      "zh": "如果有，就不用再重跑這整個處理流程。"
+    },
+    {
+      "start": 193.89,
+      "end": 198.6,
+      "en": "But and it'll be a lot faster in the execution of that stored procedure.",
+      "zh": "因此，預存程序可以執行得更快。"
+    },
+    {
+      "start": 198.6,
+      "end": 202.23,
+      "en": "So if it exists in the stored percent, great, because we've gone through this process.",
+      "zh": "如果快取已經有計畫，就很好，因為前面的處理已經完成。"
+    },
+    {
+      "start": 202.26,
+      "end": 205.53,
+      "en": "If it doesn't, then it's going to have to go through this now.",
+      "zh": "如果沒有，就必須走過這些步驟。"
+    },
+    {
+      "start": 205.53,
+      "end": 209.43,
+      "en": "So let's talk about the next step of Recompilation.",
+      "zh": "接著談重新編譯。"
+    },
+    {
+      "start": 210.03,
+      "end": 212.65,
+      "en": "So what is Recompilation?",
+      "zh": "什麼是重新編譯？"
+    },
+    {
+      "start": 212.67000000000002,
+      "end": 222.09,
+      "en": "In the simplest sense, a recompilation is the same process as a complication in going through the steps of the query optimization, as I mentioned.",
+      "zh": "簡單來說，重新編譯與編譯一樣，也要經過剛才說的查詢最佳化步驟。"
+    },
+    {
+      "start": 222.09,
+      "end": 230.57999999999998,
+      "en": "But this time, because there are some kind of change to the initial initial compilation, there's added",
+      "zh": "不同的是，這次因為最初編譯後發生了某種變更，"
+    },
+    {
+      "start": 230.57999999999998,
+      "end": 235.77,
+      "en": "CPU utilization to go through the whole process of this again.",
+      "zh": "所以必須額外使用 CPU，再走一次整個流程。"
+    },
+    {
+      "start": 235.77,
+      "end": 238.16,
+      "en": "And as I said, this is taxing on CPU.",
+      "zh": "前面說過，這會加重 CPU 負擔。"
+    },
+    {
+      "start": 238.2,
+      "end": 246.47,
+      "en": "So if we have to re change this every time there's a slight change for the original stored procedure, then it can be taxing on CPU.",
+      "zh": "如果原始預存程序每次有一點變更，就得重新處理，CPU 負擔就會增加。"
+    },
+    {
+      "start": 246.48,
+      "end": 256.92,
+      "en": "So when you see a CPU utilization at high or something, a recompilation is certainly a method that you want to look at as a possible culprit for CPU utilization.",
+      "zh": "所以當 CPU 使用率很高時，重新編譯就是值得調查的可能原因之一。"
+    },
+    {
+      "start": 256.92,
+      "end": 265.2,
+      "en": "So, so each time a recompilation is processed, a new query execution plan has to be created.",
+      "zh": "每次重新編譯，都必須建立新的查詢執行計畫。"
+    },
+    {
+      "start": 265.2,
+      "end": 271.98,
+      "en": "So remember, if a query plan says give me everything from table X, there's an execution plan.",
+      "zh": "記得，如果查詢是「傳回資料表 X 的所有資料」，就有對應的執行計畫。"
+    },
+    {
+      "start": 271.99,
+      "end": 281.17,
+      "en": "If it says give me everything from table Y, that's another execution plan and it's going to go through this whole system of of of this right here.",
+      "zh": "如果改成「傳回資料表 Y 的所有資料」，又是另一個執行計畫，得再經過這整個流程。"
+    },
+    {
+      "start": 281.17,
+      "end": 283.57,
+      "en": "It's going to go through this for each execution plan.",
+      "zh": "每個執行計畫都要經過這些步驟。"
+    },
+    {
+      "start": 283.96,
+      "end": 291.61,
+      "en": "But so the process of query optimization optimization is an expensive CPU cycle utilization.",
+      "zh": "查詢最佳化本身會耗費相當多的 CPU 週期。"
+    },
+    {
+      "start": 291.61,
+      "end": 295.78,
+      "en": "So this is the benefit of not having too many Recompilations.",
+      "zh": "因此，避免過多重新編譯就有好處。"
+    },
+    {
+      "start": 295.78,
+      "end": 302.7,
+      "en": "If we can go to the cache and say, Hey, a map exists for this execution plan, if you will.",
+      "zh": "如果直接到快取，確認已經有這個查詢可用的執行計畫，就能重複使用。"
+    },
+    {
+      "start": 302.71,
+      "end": 306.25,
+      "en": "So what are some of the reasons for Recompilation?",
+      "zh": "那麼，哪些原因會觸發重新編譯？"
+    },
+    {
+      "start": 306.25,
+      "end": 309.58,
+      "en": "Well, here's some of the recompilation reasons and obviously there are others.",
+      "zh": "這裡列出幾種原因，當然不只這些。"
+    },
+    {
+      "start": 309.58,
+      "end": 321.31,
+      "en": "When you have a schema change or a schema change that can cause a recompilation when the statistics are updated from the old statistics, that's a recompilation That's a change from the previous one.",
+      "zh": "結構描述變更可能觸發重新編譯；統計資料更新、與先前不同，也可能觸發。"
+    },
+    {
+      "start": 321.31,
+      "end": 329.19,
+      "en": "That's the simplest way to understand Recompilation is a change from the previous status when we simply",
+      "zh": "最簡單的理解方式，就是相較於先前的狀態發生了變更，例如……"
+    },
+    {
+      "start": 329.2,
+      "end": 336.76,
+      "en": "use the set and see or set operations on that can cause recompilation when we have temp database created",
+      "zh": "某些 SET 設定的變更，可能造成重新編譯；建立或修改暫存資料表……"
+    },
+    {
+      "start": 336.76,
+      "end": 344.02,
+      "en": "and changed, that can cause as I will be demonstrating and then DMV and DDL commands interleaved.",
+      "zh": "也可能造成重新編譯，我等一下會示範；另外還有 DML 與 DDL 命令交錯。"
+    },
+    {
+      "start": 344.02,
+      "end": 352.81,
+      "en": "And what that means is when in the stored procedure you've got a mixture of Dmls and DLLs that can cause Recompilation as we'll demonstrate.",
+      "zh": "也就是在預存程序中混用 DML 與 DDL，可能造成重新編譯，等一下也會示範。"
+    },
+    {
+      "start": 352.81,
+      "end": 361.75,
+      "en": "And then table and view columns are changing, the indexes are changing, triggers are created and or dropped and obviously other reasons which I may have not mentioned here.",
+      "zh": "還有資料表或檢視的資料行變更、索引變更、建立或刪除觸發程序，以及這裡沒列出的其他原因。"
+    },
+    {
+      "start": 361.75,
+      "end": 369.4,
+      "en": "So there are other reasons, but these are the general ones that cause recompilation and we should be cognizant of that.",
+      "zh": "原因還有很多，但這些是常見項目，我們應該有所認識。"
+    },
+    {
+      "start": 369.81,
+      "end": 380.91,
+      "en": "So if we are seeing a CPU cycle rise and we're thinking this is a possibility of the symptom culprit, so we should certainly avoid recompilation.",
+      "zh": "所以，如果 CPU 使用率上升，懷疑它是原因，就應該設法避免不必要的重新編譯。"
+    },
+    {
+      "start": 380.91,
+      "end": 384.67,
+      "en": "Now while some recompilation is expected a normal.",
+      "zh": "不過，一定程度的重新編譯是正常、可預期的。"
+    },
+    {
+      "start": 384.69,
+      "end": 388.71,
+      "en": "Remember, just because we have recompilation does not mean it's a problematic.",
+      "zh": "有重新編譯，不代表一定有問題。"
+    },
+    {
+      "start": 388.74,
+      "end": 395.55,
+      "en": "It's when you have too many recompilations against the batch per seconds, pages per second, that becomes",
+      "zh": "問題在於，相對於每秒批次數等工作量，重新編譯的次數過多……"
+    },
+    {
+      "start": 395.55,
+      "end": 401.85,
+      "en": "an issue because as I said, it degrades the server because of the increased CPU utilization.",
+      "zh": "就會因 CPU 使用量增加而降低伺服器效能。"
+    },
+    {
+      "start": 402.45,
+      "end": 408.77,
+      "en": "A recompilation degrades the performance because it's using, as I said, too many resources.",
+      "zh": "重新編譯會消耗過多資源，因此可能降低效能。"
+    },
+    {
+      "start": 408.78,
+      "end": 416.15999999999997,
+      "en": "It would be a lot better beneficial if the created stored procedure can go into the cache and reuse",
+      "zh": "如果預存程序能直接使用快取……"
+    },
+    {
+      "start": 416.15999999999997,
+      "end": 421.14,
+      "en": "that, reuse that plan that was already created in the first place.",
+      "zh": "重複利用一開始就建立好的計畫，會更有利。"
+    },
+    {
+      "start": 421.14,
+      "end": 423.48,
+      "en": "So it is a little more complicated here.",
+      "zh": "實際上，這個主題還要複雜一些。"
+    },
+    {
+      "start": 423.66,
+      "end": 426.66,
+      "en": "Even though I'm covering somewhat about 20, 30%.",
+      "zh": "我這裡大概只涵蓋其中 20% 到 30%。"
+    },
+    {
+      "start": 426.96,
+      "end": 436.96,
+      "en": "This can be a pretty complicated subject, but hopefully by the end of this particular video you'll have an understanding of what Recompilation is and how to kind of look at it, examine it and avoid",
+      "zh": "這可能是相當複雜的主題，但希望這段影片結束後，大家能了解重新編譯是什麼、如何觀察、調查並避免……"
+    },
+    {
+      "start": 436.96,
+      "end": 440.13,
+      "en": "it, even though I'm going to go over it briefly.",
+      "zh": "即使這裡只做簡要介紹。"
+    },
+    {
+      "start": 440.14,
+      "end": 441.82,
+      "en": "So look at the steps now.",
+      "zh": "接著看操作步驟。"
+    },
+    {
+      "start": 441.82,
+      "end": 447.34,
+      "en": "So I'm going to be setting up several steps that involved the SQL Profiler setup.",
+      "zh": "我會先進行幾項設定，包括設定 SQL Profiler。"
+    },
+    {
+      "start": 448.18,
+      "end": 454.7,
+      "en": "We're going to be looking at the performance monitor so we can also look at SQL Compile and SQL recompile counters.",
+      "zh": "也會使用 Performance Monitor，觀察 SQL Compilations 與 SQL Re-Compilations 計數器。"
+    },
+    {
+      "start": 454.72,
+      "end": 459.88,
+      "en": "Then I'm actually going to create a stored procedure for a temp database and then view the recompile.",
+      "zh": "接著建立一個使用暫存資料表的預存程序，觀察重新編譯。"
+    },
+    {
+      "start": 459.88,
+      "end": 463.12,
+      "en": "So this is going to be a few moving parts here, so bear with me.",
+      "zh": "需要同時準備幾個部分，請跟著操作。"
+    },
+    {
+      "start": 463.12,
+      "end": 465.15999999999997,
+      "en": "So let's go and start.",
+      "zh": "那就開始吧。"
+    },
+    {
+      "start": 465.76,
+      "end": 469.4,
+      "en": "So here, as you can see, so navigate to your virtual machine.",
+      "zh": "先切換到虛擬機器。"
+    },
+    {
+      "start": 469.42,
+      "end": 473.38,
+      "en": "The first thing I'm going to do is create a database called Recompile.",
+      "zh": "第一件事是建立名為 Recompile 的資料庫。"
+    },
+    {
+      "start": 473.38,
+      "end": 476.83,
+      "en": "So let's refresh it, make sure there's no database and there isn't.",
+      "zh": "先重新整理，確認還沒有這個資料庫；的確沒有。"
+    },
+    {
+      "start": 476.83,
+      "end": 478.36,
+      "en": "So let's highlight this.",
+      "zh": "選取這段。"
+    },
+    {
+      "start": 478.36,
+      "end": 483.49,
+      "en": "And again, I will always be providing with this for you so you can go step by step.",
+      "zh": "我一樣會提供這些指令碼，讓大家逐步練習。"
+    },
+    {
+      "start": 484.38,
+      "end": 491.46,
+      "en": "So as I mentioned, there's going to be a few things I'm going to be setting up, like the profiler and the performance so we can see them simultaneously.",
+      "zh": "前面說過，我會設定 Profiler 和 Performance Monitor，方便同時觀察。"
+    },
+    {
+      "start": 491.46,
+      "end": 494.01,
+      "en": "So now that we have that database, let's refresh it.",
+      "zh": "資料庫已經建立，再重新整理。"
+    },
+    {
+      "start": 494.01,
+      "end": 495.21,
+      "en": "And there it is.",
+      "zh": "它出現了。"
+    },
+    {
+      "start": 495.24,
+      "end": 495.78,
+      "en": "Great.",
+      "zh": "很好。"
+    },
+    {
+      "start": 495.81,
+      "end": 499.27,
+      "en": "Now let's look at the cache within that.",
+      "zh": "接著查看其中的快取。"
+    },
+    {
+      "start": 499.29,
+      "end": 504.15,
+      "en": "So let me look at let me go over here and drop down to.",
+      "zh": "我到這裡，從下拉選單選擇……"
+    },
+    {
+      "start": 504.77,
+      "end": 509.35,
+      "en": "That database is called Re.compile, but it should be re.compile.",
+      "zh": "這個資料庫名稱的大小寫與原本打算的 Recompile 稍有不同。"
+    },
+    {
+      "start": 509.36,
+      "end": 509.96,
+      "en": "But that's okay.",
+      "zh": "不過沒關係。"
+    },
+    {
+      "start": 509.97,
+      "end": 511.31,
+      "en": "It doesn't really matter what it is.",
+      "zh": "名稱本身不影響這裡的示範。"
+    },
+    {
+      "start": 511.31,
+      "end": 513.2,
+      "en": "So if I execute this.",
+      "zh": "如果執行這段，"
+    },
+    {
+      "start": 514.27,
+      "end": 522.83,
+      "en": "This DMV from the DMV query stats along with SQL test.",
+      "zh": "這個查詢使用 sys.dm_exec_query_stats，搭配 SQL 文字資訊。"
+    },
+    {
+      "start": 522.84,
+      "end": 531.78,
+      "en": "If I highlight it and execute it, it will actually generate all the execution plans and what's being cached.",
+      "zh": "選取並執行後，就能列出執行計畫及快取內容。"
+    },
+    {
+      "start": 531.88,
+      "end": 534.79,
+      "en": "As you can see, there are ten in this particular database.",
+      "zh": "可以看到，這裡有十筆。"
+    },
+    {
+      "start": 534.79,
+      "end": 537.34,
+      "en": "So the first thing I'm going to do actually is clear this.",
+      "zh": "首先，我要清除快取。"
+    },
+    {
+      "start": 537.34,
+      "end": 543.64,
+      "en": "So when we actually run the stored procedure, we don't have to navigate and kind of find it what we're looking for.",
+      "zh": "這樣等一下執行預存程序時，就不必在很多項目中尋找目標。"
+    },
+    {
+      "start": 543.64,
+      "end": 549.82,
+      "en": "But again, in a prod database, don't do this only because then when you have to execute the stored",
+      "zh": "再次提醒，不要在正式環境資料庫這樣做，因為下次執行預存程序時……"
+    },
+    {
+      "start": 549.82,
+      "end": 558.19,
+      "en": "procedure, you're going to have to recreate the the recreate the execution plan in the cache and that can take some performance issues.",
+      "zh": "就得重新建立計畫並放入快取，可能影響效能。"
+    },
+    {
+      "start": 558.19,
+      "end": 560.41,
+      "en": "So do not do this in a production database.",
+      "zh": "所以，不要在正式環境資料庫這樣做。"
+    },
+    {
+      "start": 560.41,
+      "end": 563.77,
+      "en": "So for our demonstration purposes, I'm going to free everything here.",
+      "zh": "這裡為了示範，我要清掉這些快取。"
+    },
+    {
+      "start": 563.77,
+      "end": 564.91,
+      "en": "So now everything is here.",
+      "zh": "現在清除操作已經完成。"
+    },
+    {
+      "start": 564.91,
+      "end": 568.15,
+      "en": "Let's run this and it should be blank, which it is.",
+      "zh": "再執行查詢，應該是空的，的確如此。"
+    },
+    {
+      "start": 568.15,
+      "end": 571.84,
+      "en": "So now the cache for that database is freed.",
+      "zh": "這樣就釋放了這裡的計畫快取。"
+    },
+    {
+      "start": 571.87,
+      "end": 578.54,
+      "en": "So the first thing I'm going to do is if there's a procedure called recompile table, I'm going to drop it.",
+      "zh": "接著，如果有名為 RecompileTable 的預存程序，就先刪掉。"
+    },
+    {
+      "start": 578.54,
+      "end": 581.6,
+      "en": "I don't have one, so I can't drop it and that's fine.",
+      "zh": "目前沒有，所以無法刪除，這沒關係。"
+    },
+    {
+      "start": 581.6,
+      "end": 584.72,
+      "en": "So let's begin and let's look at this particular.",
+      "zh": "開始看看這個……"
+    },
+    {
+      "start": 585.65,
+      "end": 587.12,
+      "en": "So here is a simple procedure.",
+      "zh": "這裡是一個簡單的預存程序。"
+    },
+    {
+      "start": 587.12,
+      "end": 593.96,
+      "en": "So before I do this now, I'm going to start setting up the profiler and the performance monitor so we can see what's going on.",
+      "zh": "不過在執行前，我要先設定 Profiler 與 Performance Monitor，方便觀察發生的事情。"
+    },
+    {
+      "start": 593.96,
+      "end": 599.66,
+      "en": "But let me just go over this procedure and what's what's going on in this SQL procedure so you can.",
+      "zh": "但先說明一下這個 SQL 預存程序的內容，讓大家能……"
+    }
+  ]
+}

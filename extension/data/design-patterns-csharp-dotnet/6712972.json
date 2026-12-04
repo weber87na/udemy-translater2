@@ -1,0 +1,1027 @@
+{
+  "courseId": "1148688",
+  "lectureId": "6712972",
+  "title": "Dynamic Proxy for Logging",
+  "section": 13,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "94284d69d0dc6cbe85fc16987182d2cb870cb7b73c802c4a501a6ea3cabc8938",
+  "cues": [
+    {
+      "start": 2.24,
+      "end": 6.35,
+      "en": "With proxies like with other components which wrap other components.",
+      "zh": "代理和其他包住元件的元件一樣，"
+    },
+    {
+      "start": 6.35,
+      "end": 12.8,
+      "en": "You basically have a choice between static and dynamic, and certainly static is going to be the faster option, the preferred option.",
+      "zh": "基本上可以選靜態或動態，而靜態當然比較快，也比較理想。"
+    },
+    {
+      "start": 12.8,
+      "end": 21.62,
+      "en": "But sometimes you want something called a dynamic proxy, and that is a proxy which is constructed at runtime with all the associated performance costs.",
+      "zh": "但有時需要動態代理，也就是在執行期建構的代理，連帶承擔所有效能成本。"
+    },
+    {
+      "start": 21.62,
+      "end": 24.41,
+      "en": "So we're going to take a look at how a dynamic proxy works.",
+      "zh": "我們來看看動態代理如何運作。"
+    },
+    {
+      "start": 24.41,
+      "end": 33.17,
+      "en": "So here I have an interface called I Bank Account, and I have an implementation with a bank account which actually does the typical deposit and withdraw operations.",
+      "zh": "這裡有 IBankAccount 介面，以及 BankAccount 實作，提供典型的 Deposit、Withdraw 操作。"
+    },
+    {
+      "start": 33.17,
+      "end": 36.32,
+      "en": "Now one of the things I want to do is I want to implement logging.",
+      "zh": "現在我想加入記錄功能。"
+    },
+    {
+      "start": 36.32,
+      "end": 44.75,
+      "en": "So I want to note the number of times that somebody calls the withdraw or deposit method or indeed any other method in bank account.",
+      "zh": "記錄有人呼叫 Withdraw、Deposit，或 BankAccount 中任何其他方法的次數。"
+    },
+    {
+      "start": 44.75,
+      "end": 49.43,
+      "en": "And I don't want to re-implement every single method and proxy over the calls that way.",
+      "zh": "不想重新實作每個方法，再以這種方式轉送呼叫。"
+    },
+    {
+      "start": 49.43,
+      "end": 51.89,
+      "en": "Instead, I want a dynamic proxy.",
+      "zh": "而是想要動態代理。"
+    },
+    {
+      "start": 51.89,
+      "end": 58.34,
+      "en": "So what you'll see here in the references is I have a reference to impromptu interface, which is a",
+      "zh": "參考中可以看到，我加入 ImpromptuInterface，這是"
+    },
+    {
+      "start": 58.34,
+      "end": 67.23,
+      "en": "very useful library, very useful NuGet package for actually generating the appropriate interface, any interface that you want on a dynamic object.",
+      "zh": "很有用的程式庫、NuGet 套件，能在動態物件上產生需要的適當介面，任何介面都可以。"
+    },
+    {
+      "start": 67.26,
+      "end": 68.43,
+      "en": "Now, why is this relevant?",
+      "zh": "這為什麼有關？"
+    },
+    {
+      "start": 68.43,
+      "end": 69.99,
+      "en": "Well, we'll see in just a moment.",
+      "zh": "馬上就會看到。"
+    },
+    {
+      "start": 69.99,
+      "end": 73.02,
+      "en": "So here I have a scenario for actually working with the bank account.",
+      "zh": "這裡有個使用銀行帳戶的情境。"
+    },
+    {
+      "start": 73.02,
+      "end": 80.55,
+      "en": "I'm making a bank account and I'm depositing 100 and I'm withdrawing $50 and then I'm outputting the information about the bank account.",
+      "zh": "建立 BankAccount，存入 100，再提領 50 美元，最後輸出銀行帳戶資訊。"
+    },
+    {
+      "start": 80.55,
+      "end": 82.53,
+      "en": "So we have some output here.",
+      "zh": "這裡有一些輸出。"
+    },
+    {
+      "start": 82.53,
+      "end": 88.8,
+      "en": "But in addition, what I'm going to do right now is I'm going to actually log all of this information.",
+      "zh": "此外，現在要記錄所有資訊。"
+    },
+    {
+      "start": 88.8,
+      "end": 95.25,
+      "en": "So I'm going to keep actually a record of how many times each of the methods inside bank account was called.",
+      "zh": "真正保留 BankAccount 內每個方法的呼叫次數。"
+    },
+    {
+      "start": 95.25,
+      "end": 98.00999999999999,
+      "en": "So this is going to be a bit complicated, but also really cool.",
+      "zh": "這會有點複雜，但也很酷。"
+    },
+    {
+      "start": 98.00999999999999,
+      "end": 105.15,
+      "en": "So we're going to have a class called Log of T, So this class called Log of T is going to inherit from dynamic object.",
+      "zh": "建立 Log<T> 類別，它繼承 DynamicObject。"
+    },
+    {
+      "start": 105.15,
+      "end": 107.49000000000001,
+      "en": "So you can see we're using the DLR here.",
+      "zh": "可以看到，這裡使用 DLR。"
+    },
+    {
+      "start": 107.49000000000001,
+      "end": 110.34,
+      "en": "In addition, we'll put some constraints on the T argument.",
+      "zh": "此外，替型別引數 T 加上限制。"
+    },
+    {
+      "start": 110.34,
+      "end": 115.74000000000001,
+      "en": "So we'll say that T has to be a class and it has to have a default constructor.",
+      "zh": "指定 T 必須是 class，而且有預設建構函式。"
+    },
+    {
+      "start": 115.77000000000001,
+      "end": 116.49000000000001,
+      "en": "There we go.",
+      "zh": "就這樣。"
+    },
+    {
+      "start": 116.49000000000001,
+      "end": 120.6,
+      "en": "Now we want to keep the number of calls to each of the methods of T.",
+      "zh": "我們要保留 T 中每個方法的呼叫次數。"
+    },
+    {
+      "start": 120.63,
+      "end": 123.06,
+      "en": "So what I'm going to do is I'm going to have a private dictionary.",
+      "zh": "所以建立 private Dictionary。"
+    },
+    {
+      "start": 123.06,
+      "end": 127.44,
+      "en": "We going to have a private dictionary from string to INT.",
+      "zh": "從 string 對應到 int。"
+    },
+    {
+      "start": 127.44,
+      "end": 131.61,
+      "en": "So string is the name of the method and int is the number of times the method was called.",
+      "zh": "string 是方法名稱，int 是方法被呼叫的次數。"
+    },
+    {
+      "start": 131.61,
+      "end": 133.98,
+      "en": "So this is going to be called method call count.",
+      "zh": "叫做 methodCallCount。"
+    },
+    {
+      "start": 135.3,
+      "end": 139.29,
+      "en": "So let's initialize it with the default here.",
+      "zh": "使用這裡的預設初始化。"
+    },
+    {
+      "start": 139.29,
+      "end": 147.36,
+      "en": "And in addition, what I'm going to actually keep is I'm going to keep a reference to the subject, a reference to the object whose calls were actually intercepting.",
+      "zh": "此外，真正保留的是 subject 的參考，也就是要攔截呼叫的物件。"
+    },
+    {
+      "start": 147.36,
+      "end": 153.36,
+      "en": "So this is going to be private only t subject.",
+      "zh": "所以 private readonly T subject。"
+    },
+    {
+      "start": 153.51,
+      "end": 154.47,
+      "en": "There we go.",
+      "zh": "就這樣。"
+    },
+    {
+      "start": 154.47,
+      "end": 154.77,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 154.77,
+      "end": 160.71,
+      "en": "So the idea is that you make the log so you have a constructor and the constructor takes the subject.",
+      "zh": "想法是，建立 Log 時有個建構函式，接受 subject。"
+    },
+    {
+      "start": 160.71,
+      "end": 162.18,
+      "en": "So here is t subject.",
+      "zh": "這裡是 T subject。"
+    },
+    {
+      "start": 162.21,
+      "end": 163.47,
+      "en": "We simply assign it.",
+      "zh": "直接指派。"
+    },
+    {
+      "start": 163.47,
+      "end": 168.15,
+      "en": "So we say this dot subject equals subject, and that's pretty much it.",
+      "zh": "寫 this.subject = subject，大致就這樣。"
+    },
+    {
+      "start": 168.15,
+      "end": 173.37,
+      "en": "But the key thing here is we're going to make a factory method, which is going to be very sly.",
+      "zh": "但關鍵是，要建立一個很巧妙的工廠方法。"
+    },
+    {
+      "start": 173.94,
+      "end": 182.19,
+      "en": "We're going to have a factory method which is going to force our dynamic object to behave as if it implements a particular interface.",
+      "zh": "這個工廠方法會強迫動態物件表現得像實作了特定介面。"
+    },
+    {
+      "start": 182.19,
+      "end": 187.26,
+      "en": "And in our case, the interface is a bank account, but we also want logging.",
+      "zh": "在這個例子中，介面是 IBankAccount，但也想要記錄。"
+    },
+    {
+      "start": 187.26,
+      "end": 190.17,
+      "en": "So that's something that we'll have to implement as well.",
+      "zh": "所以也必須實作記錄功能。"
+    },
+    {
+      "start": 190.17,
+      "end": 191.88,
+      "en": "So first of all, let's deal with the logging.",
+      "zh": "首先處理記錄。"
+    },
+    {
+      "start": 191.88,
+      "end": 193.62,
+      "en": "That's the first thing that we need to do.",
+      "zh": "這是第一件要做的事。"
+    },
+    {
+      "start": 193.62,
+      "end": 198.9,
+      "en": "So in order to implement logging, since we're in a dynamic object, what we can do is the following.",
+      "zh": "因為繼承 DynamicObject，可以這麼做。"
+    },
+    {
+      "start": 198.9,
+      "end": 200.46,
+      "en": "We can go ahead.",
+      "zh": "直接，"
+    },
+    {
+      "start": 200.46,
+      "end": 205.53,
+      "en": "And if we're going to generate code for a second, we're going to override.",
+      "zh": "如果要產生程式碼，就覆寫，"
+    },
+    {
+      "start": 205.71,
+      "end": 212.46,
+      "en": "Let's go into overriding members here and we're going to override, try invoke member.",
+      "zh": "到 Override Members，覆寫 TryInvokeMember。"
+    },
+    {
+      "start": 212.88,
+      "end": 219.57,
+      "en": "So that's a dynamic object method which is used whenever somebody wants to invoke something on this object.",
+      "zh": "這是 DynamicObject 的方法，每當有人想在這個物件上呼叫某個成員，就會使用它。"
+    },
+    {
+      "start": 219.57,
+      "end": 224.49,
+      "en": "So here I'm going to get rid of the default implementation because we're going to do something customized.",
+      "zh": "移除預設實作，因為要自訂。"
+    },
+    {
+      "start": 224.49,
+      "end": 230.16,
+      "en": "We're going to try and actually invoke the member, but also log their invocation.",
+      "zh": "試著真正呼叫成員，同時記錄呼叫。"
+    },
+    {
+      "start": 230.16,
+      "end": 234.99,
+      "en": "So let's put a typical try catch and here I'll actually get rid of the exception.",
+      "zh": "放入典型 try/catch，這裡不保留例外變數。"
+    },
+    {
+      "start": 234.99,
+      "end": 237.75,
+      "en": "I'm not going to log the exception itself.",
+      "zh": "不會記錄例外本身。"
+    },
+    {
+      "start": 237.75,
+      "end": 240.33,
+      "en": "Instead, I will just specify the result.",
+      "zh": "而是只指定 result。"
+    },
+    {
+      "start": 240.33,
+      "end": 248.28,
+      "en": "So essentially when you do try invoke member, you have this out object result and if you fail, then we may as well just set it to null.",
+      "zh": "基本上，TryInvokeMember 有 out object result，失敗時，不妨直接設為 null。"
+    },
+    {
+      "start": 248.28,
+      "end": 253.26,
+      "en": "So I'm going to say result equals null and I will return false because we failed.",
+      "zh": "所以 result = null，再回傳 false，因為失敗。"
+    },
+    {
+      "start": 253.26,
+      "end": 254.58,
+      "en": "Otherwise we're going to do the following.",
+      "zh": "否則這麼做。"
+    },
+    {
+      "start": 254.58,
+      "end": 257.37,
+      "en": "So somebody is invoking some member on a dynamic object.",
+      "zh": "有人在動態物件上呼叫某個成員。"
+    },
+    {
+      "start": 257.37,
+      "end": 257.91,
+      "en": "So what do you do?",
+      "zh": "該做什麼？"
+    },
+    {
+      "start": 257.91,
+      "end": 260.16,
+      "en": "Well, first of all, we want to write some information.",
+      "zh": "首先，想寫出一些資訊。"
+    },
+    {
+      "start": 260.16,
+      "end": 261.99,
+      "en": "Let's just output a bit of info.",
+      "zh": "輸出一點資訊。"
+    },
+    {
+      "start": 261.99,
+      "end": 270.78,
+      "en": "So we're invoking invoking and we can get the actual name of the object that we're invoking this on.",
+      "zh": "顯示正在呼叫，並取得被呼叫物件的真正名稱。"
+    },
+    {
+      "start": 270.78,
+      "end": 275.82,
+      "en": "So this would be subject subject dot, get type dot name.",
+      "zh": "所以是 subject.GetType().Name。"
+    },
+    {
+      "start": 275.82,
+      "end": 286.29,
+      "en": "So we're invoking this class's dot and then we can get the binder dot name, which gives us the name of the method that we're invoking with arguments.",
+      "zh": "正在呼叫這個類別，再加上點，接著 binder.Name，取得被呼叫的方法名稱，再加上引數資訊。"
+    },
+    {
+      "start": 286.29,
+      "end": 288.54,
+      "en": "And here we can actually specify the arguments.",
+      "zh": "這裡真正指定引數。"
+    },
+    {
+      "start": 288.54,
+      "end": 292.68,
+      "en": "So for the arguments we can just do a string dot, join over the args.",
+      "zh": "對引數，可以直接 string.Join，串接 args。"
+    },
+    {
+      "start": 292.68,
+      "end": 295.86,
+      "en": "So notice here, let me just scroll left here.",
+      "zh": "注意，我往左捲一下。"
+    },
+    {
+      "start": 295.86,
+      "end": 299.61,
+      "en": "We have the arguments, so we're going to have them in here.",
+      "zh": "有這些引數，要放到這裡。"
+    },
+    {
+      "start": 299.61,
+      "end": 301.2,
+      "en": "So I will have with.",
+      "zh": "所以顯示「帶有」。"
+    },
+    {
+      "start": 301.69,
+      "end": 308.85,
+      "en": "Let's put square brackets in here, then curly braces, then I'll do string dot, join with a comma and I'll just put the args in here.",
+      "zh": "這裡放方括號，再放大括號，接著 string.Join，用逗號串接 args。"
+    },
+    {
+      "start": 308.86,
+      "end": 310.56,
+      "en": "They'll all be converted to strings.",
+      "zh": "它們都會轉成字串。"
+    },
+    {
+      "start": 310.57,
+      "end": 311.14,
+      "en": "There we go.",
+      "zh": "就這樣。"
+    },
+    {
+      "start": 311.14,
+      "end": 312.88,
+      "en": "So this is some diagnostic information.",
+      "zh": "這是一些診斷資訊。"
+    },
+    {
+      "start": 312.88,
+      "end": 318.4,
+      "en": "But then of course, what we want to do is we want to perform even more logging by adding the method called counts.",
+      "zh": "但接著當然要做更多記錄，加入方法呼叫計數。"
+    },
+    {
+      "start": 318.55,
+      "end": 320.29,
+      "en": "We're keeping the total number of methods.",
+      "zh": "保留方法呼叫總次數。"
+    },
+    {
+      "start": 320.29,
+      "end": 324.04,
+      "en": "So if method call count contains key.",
+      "zh": "所以 if (methodCallCount.ContainsKey...)。"
+    },
+    {
+      "start": 324.04,
+      "end": 328.27,
+      "en": "So we've already invoked this method with binder dot name, we just increment.",
+      "zh": "如果已經呼叫過 binder.Name 這個方法，就遞增。"
+    },
+    {
+      "start": 328.27,
+      "end": 334.75,
+      "en": "So we say method call count at binder dot name plus plus.",
+      "zh": "寫 methodCallCount[binder.Name]++。"
+    },
+    {
+      "start": 334.78,
+      "end": 335.26,
+      "en": "There we go.",
+      "zh": "就這樣。"
+    },
+    {
+      "start": 335.26,
+      "end": 336.43,
+      "en": "Otherwise we added.",
+      "zh": "否則加入。"
+    },
+    {
+      "start": 336.88,
+      "end": 337.84000000000003,
+      "en": "Is that okay?",
+      "zh": "這樣對嗎？"
+    },
+    {
+      "start": 338.29,
+      "end": 340.27,
+      "en": "Yeah, that should be binder by the way.",
+      "zh": "對，順帶一提，這裡應該是 binder。"
+    },
+    {
+      "start": 341.89,
+      "end": 343.39,
+      "en": "Binder like so.",
+      "zh": "binder，像這樣。"
+    },
+    {
+      "start": 343.39,
+      "end": 344.77,
+      "en": "Otherwise we add the key.",
+      "zh": "否則加入鍵。"
+    },
+    {
+      "start": 344.77,
+      "end": 351.76,
+      "en": "So we say else method call count dot add with binder dot name and it's been called once.",
+      "zh": "所以 else methodCallCount.Add，傳入 binder.Name，表示已呼叫一次。"
+    },
+    {
+      "start": 351.76,
+      "end": 354.76,
+      "en": "So we add a one in here and then of course we set the result.",
+      "zh": "這裡放 1，再設定 result。"
+    },
+    {
+      "start": 354.76,
+      "end": 356.77,
+      "en": "We have to set the result of the actual invocation.",
+      "zh": "必須設定真正呼叫的結果。"
+    },
+    {
+      "start": 356.77,
+      "end": 364.9,
+      "en": "So here what we do is we say result equals subject dot get type, get method with the name.",
+      "zh": "所以 result = subject.GetType().GetMethod，傳入名稱。"
+    },
+    {
+      "start": 365.17,
+      "end": 369.64,
+      "en": "So we get the appropriate method with binder dot name, and then we invoke it.",
+      "zh": "用 binder.Name 取得適當方法，再呼叫 Invoke。"
+    },
+    {
+      "start": 369.97,
+      "end": 374.05,
+      "en": "So we invoke it with on the subject with the arguments.",
+      "zh": "在 subject 上呼叫，傳入 args。"
+    },
+    {
+      "start": 374.05,
+      "end": 374.83,
+      "en": "There we go.",
+      "zh": "就這樣。"
+    },
+    {
+      "start": 374.83,
+      "end": 377.41,
+      "en": "So that's how you actually perform the call and then you return.",
+      "zh": "這就是真正執行呼叫的方式，再回傳"
+    },
+    {
+      "start": 377.41,
+      "end": 379.45,
+      "en": "True, because everything's exceeded obviously.",
+      "zh": "true，因為顯然全部成功了。"
+    },
+    {
+      "start": 379.45,
+      "end": 385.78,
+      "en": "So that's the way of implementing try invoke member on a dynamic object while at the same time implementing logging.",
+      "zh": "這是在 DynamicObject 上實作 TryInvokeMember，同時實作記錄的方式。"
+    },
+    {
+      "start": 385.78,
+      "end": 388.51,
+      "en": "So now all we have to do well, we have two things to do.",
+      "zh": "現在只剩——其實還有兩件事。"
+    },
+    {
+      "start": 388.51,
+      "end": 391.66,
+      "en": "First of all, we have to make tea or log of tea.",
+      "zh": "首先，要讓 T，或者 Log<T>，"
+    },
+    {
+      "start": 391.93,
+      "end": 393.67,
+      "en": "Give us an interface that we want.",
+      "zh": "提供想要的介面。"
+    },
+    {
+      "start": 393.67,
+      "end": 395.92,
+      "en": "So we want an arbitrary interface to be exposed.",
+      "zh": "希望公開任意介面。"
+    },
+    {
+      "start": 395.92,
+      "end": 399.58,
+      "en": "And the way this is done is using a generic factory method.",
+      "zh": "做法是使用泛型工廠方法。"
+    },
+    {
+      "start": 399.58,
+      "end": 401.62,
+      "en": "So we're going to have public static AI.",
+      "zh": "所以 public static I。"
+    },
+    {
+      "start": 401.65,
+      "end": 403.99,
+      "en": "So AI is going to be the interface type.",
+      "zh": "I 是介面型別。"
+    },
+    {
+      "start": 404.17,
+      "end": 410.08,
+      "en": "I'm going to call this as with the interface type argument, and once again I'll put some constraints.",
+      "zh": "方法叫 As，帶有介面型別引數，再加上限制。"
+    },
+    {
+      "start": 410.08,
+      "end": 414.28,
+      "en": "So AI has to be a class, although strictly speaking, has to be an interface.",
+      "zh": "I 必須是 class，雖然嚴格來說應該是介面。"
+    },
+    {
+      "start": 414.28,
+      "end": 418.09000000000003,
+      "en": "And here if it's not of an interface type, we may as well throw an exception.",
+      "zh": "這裡如果不是介面型別，就不妨拋出例外。"
+    },
+    {
+      "start": 418.09000000000003,
+      "end": 423.62,
+      "en": "So if type of AI is not an interface, so is interface.",
+      "zh": "所以如果 typeof(I) 不是介面，也就是檢查 IsInterface，"
+    },
+    {
+      "start": 423.62,
+      "end": 429.56,
+      "en": "Then we can throw new argument exception where we can complain.",
+      "zh": "就拋出 new ArgumentException，抱怨，"
+    },
+    {
+      "start": 429.59,
+      "end": 432.83,
+      "en": "I must be an interface type.",
+      "zh": "I 必須是介面型別。"
+    },
+    {
+      "start": 433.07,
+      "end": 434,
+      "en": "There we go.",
+      "zh": "就這樣。"
+    },
+    {
+      "start": 434,
+      "end": 442.28,
+      "en": "Okay, so what we do now is we use the impromptu interface library that we included via a NuGet package and we return something interesting.",
+      "zh": "好，接著使用透過 NuGet 加入的 ImpromptuInterface 程式庫，回傳有趣的東西。"
+    },
+    {
+      "start": 442.28,
+      "end": 451.28,
+      "en": "We return a new log of T, so we return a new instance of us effectively taking a new T so we construct",
+      "zh": "回傳 new Log<T>，也就是我們自己的新執行個體，接受 new T，先建構"
+    },
+    {
+      "start": 451.28,
+      "end": 458.24,
+      "en": "the object that we're returning and then we invoke act like and this is the impromptu interface part, as you can see in the code completion here.",
+      "zh": "要回傳的物件，再呼叫 ActLike，這就是 ImpromptuInterface 的功能，程式碼提示裡能看到。"
+    },
+    {
+      "start": 458.24,
+      "end": 460.28,
+      "en": "So act like AI.",
+      "zh": "所以 ActLike<I>。"
+    },
+    {
+      "start": 460.31,
+      "end": 469.28,
+      "en": "So we get the dynamic object to act as if it implemented this particular interface, because it really does, because when you invoke the members, it's going to be dynamic anyway.",
+      "zh": "讓動態物件表現得像實作了這個介面。它實際上也確實能處理，因為呼叫成員時，無論如何都是動態呼叫。"
+    },
+    {
+      "start": 469.28,
+      "end": 471.8,
+      "en": "So it's going to implement any interface that you want.",
+      "zh": "因此能實作你想要的任意介面。"
+    },
+    {
+      "start": 471.8,
+      "end": 473.12,
+      "en": "So this is the approach.",
+      "zh": "做法就是這樣。"
+    },
+    {
+      "start": 473.12,
+      "end": 478.79,
+      "en": "And now what we need to do is the final part, which is writing out some info about all those invocations.",
+      "zh": "現在需要最後一部分：輸出所有呼叫的資訊。"
+    },
+    {
+      "start": 478.79,
+      "end": 485.18,
+      "en": "So I'm going to have public string info here with a getter and what I'm going to do is just make a string builder.",
+      "zh": "提供 public string Info，帶有 getter，裡面建立 StringBuilder。"
+    },
+    {
+      "start": 487.97,
+      "end": 490.61,
+      "en": "I'm going to append the information about every single call.",
+      "zh": "加上每個呼叫的資訊。"
+    },
+    {
+      "start": 490.61,
+      "end": 495.47,
+      "en": "So we're going to do for each var cave in method call count.",
+      "zh": "所以 foreach 遍歷 methodCallCount 中的 kv。"
+    },
+    {
+      "start": 496.55,
+      "end": 498.01,
+      "en": "So that's the key value.",
+      "zh": "也就是鍵值對。"
+    },
+    {
+      "start": 498.02,
+      "end": 500.3,
+      "en": "So I'm going to append line here.",
+      "zh": "這裡使用 AppendLine。"
+    },
+    {
+      "start": 500.57,
+      "end": 501.74,
+      "en": "I'm going to append lines.",
+      "zh": "附加各行。"
+    },
+    {
+      "start": 501.74,
+      "end": 507.92,
+      "en": "First of all, key value dot key called cave value times.",
+      "zh": "先是 kv.Key，再顯示呼叫 kv.Value 次。"
+    },
+    {
+      "start": 508.58,
+      "end": 510.86,
+      "en": "Or if it's one time, it's going to be time.",
+      "zh": "如果只有一次，就使用英文單數 time。"
+    },
+    {
+      "start": 510.86,
+      "end": 518.21,
+      "en": "So we'll put these in round brackets and I'll return SB dot two string as always, and that's our dynamic proxy completed.",
+      "zh": "把這些放在括號中，一樣回傳 sb.ToString，動態代理就完成了。"
+    },
+    {
+      "start": 518.21,
+      "end": 519.5,
+      "en": "So now we can start using it.",
+      "zh": "現在可以開始使用。"
+    },
+    {
+      "start": 519.5,
+      "end": 530.9,
+      "en": "So instead of having a bank account here, what we're going to do is we're going to make a log of bank account as a bank account.",
+      "zh": "這裡不再直接建立 BankAccount，而是建立 Log<BankAccount>，再作為 IBankAccount。"
+    },
+    {
+      "start": 531.17,
+      "end": 532.61,
+      "en": "So it's a bit tricky.",
+      "zh": "有點巧妙。"
+    },
+    {
+      "start": 532.61,
+      "end": 540.86,
+      "en": "So we're making a dynamic proxy, which is going to log calls to a bank account, but then we're returning it as an interface of a bank account.",
+      "zh": "建立會記錄 BankAccount 呼叫的動態代理，但以 IBankAccount 介面回傳。"
+    },
+    {
+      "start": 540.86,
+      "end": 542.36,
+      "en": "That's what the impromptu interface does.",
+      "zh": "這就是 ImpromptuInterface 的用途。"
+    },
+    {
+      "start": 542.36,
+      "end": 546.02,
+      "en": "It basically gives you the interface that you want from a dynamic object.",
+      "zh": "基本上，從動態物件提供你要的介面。"
+    },
+    {
+      "start": 546.02,
+      "end": 552.8,
+      "en": "So even though this is a dynamic object which proxies the calls over to the actual subject which we",
+      "zh": "即使它是動態物件，會把呼叫轉送到真正 subject，而 subject 在這裡"
+    },
+    {
+      "start": 552.8,
+      "end": 558.08,
+      "en": "are constructing here, it's actually going to work out okay with the interface.",
+      "zh": "建構，也能配合介面正常運作。"
+    },
+    {
+      "start": 558.08,
+      "end": 565.13,
+      "en": "So now we have code completion on that interface because BA is of type I bank account, so all the interface members are available.",
+      "zh": "現在介面有程式碼提示，因為 ba 是 IBankAccount，所以全部介面成員都能使用。"
+    },
+    {
+      "start": 565.13,
+      "end": 576.41,
+      "en": "It's not like a pure dynamic object where you get node code completion because nobody knows what members it has and then we can write line BA, but in addition we can also, I guess, output some of the information",
+      "zh": "不是純動態物件那樣，因為沒人知道成員而沒有程式碼提示。接著可以 WriteLine(ba)，此外，我想也能輸出一些"
+    },
+    {
+      "start": 576.41,
+      "end": 578.03,
+      "en": "about this object.",
+      "zh": "物件資訊。"
+    },
+    {
+      "start": 578.03,
+      "end": 584.6,
+      "en": "So in this case, what we can do is we can write line ba.info like so and you'll notice that info is",
+      "zh": "這裡可以寫 WriteLine(ba.Info)，像這樣，你會注意到 Info"
+    },
+    {
+      "start": 584.6,
+      "end": 593.3,
+      "en": "actually available because we have that, we have that interface for the, the actual I bank account",
+      "zh": "實際上可以使用，因為這裡有真正 IBankAccount 的介面，"
+    },
+    {
+      "start": 593.3,
+      "end": 596.81,
+      "en": "instead of having it for the overall dynamic object.",
+      "zh": "而不是整個動態物件的介面。"
+    },
+    {
+      "start": 596.81,
+      "end": 600.89,
+      "en": "So we have this log of T and this method call count is being.",
+      "zh": "所以有這個 Log<T>，以及 methodCallCount，"
+    },
+    {
+      "start": 601.42,
+      "end": 604.66,
+      "en": "But it's not exposed in the actual object.",
+      "zh": "但它沒有公開在真正的物件上。"
+    },
+    {
+      "start": 604.66,
+      "end": 608.44,
+      "en": "So how do you actually get it to be output?",
+      "zh": "如何把它輸出？"
+    },
+    {
+      "start": 608.44,
+      "end": 613.87,
+      "en": "Well, one of the ways we can do this and it's a bit tricky is we're going to override two string here.",
+      "zh": "其中一種有點巧妙的做法，是在這裡覆寫 ToString。"
+    },
+    {
+      "start": 613.87,
+      "end": 615.7,
+      "en": "So first of all, let me just run this.",
+      "zh": "首先我先執行。"
+    },
+    {
+      "start": 615.7,
+      "end": 619.66,
+      "en": "Let me run this to prove to you that the whole thing is almost the same.",
+      "zh": "執行來證明，整個內容幾乎相同。"
+    },
+    {
+      "start": 619.66,
+      "end": 620.98,
+      "en": "But notice the last line.",
+      "zh": "但注意最後一行。"
+    },
+    {
+      "start": 620.98,
+      "end": 622.33,
+      "en": "So everything is okay.",
+      "zh": "一切正常。"
+    },
+    {
+      "start": 622.36,
+      "end": 624.7,
+      "en": "We are intercepting the invocations.",
+      "zh": "正在攔截呼叫。"
+    },
+    {
+      "start": 624.7,
+      "end": 628.93,
+      "en": "Here is the actual dynamic proxy invocation logging here.",
+      "zh": "這裡是真正的動態代理呼叫記錄。"
+    },
+    {
+      "start": 628.93,
+      "end": 631.93,
+      "en": "So invoking bank account deposit with arguments so and so.",
+      "zh": "呼叫 BankAccount.Deposit，引數為某某。"
+    },
+    {
+      "start": 631.94,
+      "end": 633.4,
+      "en": "However, look at the last line.",
+      "zh": "但看最後一行。"
+    },
+    {
+      "start": 633.4,
+      "end": 642.94,
+      "en": "The implementation to string is completely broken and the reason why the implementation is broken is because we're now taking two string from the dynamic object.",
+      "zh": "ToString 實作完全不對，原因是現在取的是 DynamicObject 的 ToString。"
+    },
+    {
+      "start": 642.94,
+      "end": 645.19,
+      "en": "And so we're getting just its default implementation.",
+      "zh": "因此只得到預設實作。"
+    },
+    {
+      "start": 645.19,
+      "end": 650.2,
+      "en": "So what we're going to do is we're going to use this info that we've defined in an override of two strings.",
+      "zh": "所以要在 ToString 的覆寫中，使用剛定義的 Info。"
+    },
+    {
+      "start": 650.2,
+      "end": 652.84,
+      "en": "So I'm going to override two string here.",
+      "zh": "在這裡覆寫 ToString。"
+    },
+    {
+      "start": 653.86,
+      "end": 654.76,
+      "en": "Oh, like so.",
+      "zh": "像這樣。"
+    },
+    {
+      "start": 654.76,
+      "end": 656.11,
+      "en": "And I'm going to use info.",
+      "zh": "我要使用 Info。"
+    },
+    {
+      "start": 656.11,
+      "end": 666.28,
+      "en": "So I'm going to return dollar and then I'll put the info here and then I will put the subject here as well, maybe with a line break in between.",
+      "zh": "回傳插補字串，放入 Info，再放入 subject，也許中間加換行。"
+    },
+    {
+      "start": 666.97,
+      "end": 668.93,
+      "en": "Okay, so let's go ahead and run this.",
+      "zh": "好，來執行。"
+    },
+    {
+      "start": 668.93,
+      "end": 672.49,
+      "en": "We should get more information now so you can see that we're getting statistics now.",
+      "zh": "現在應該有更多資訊，可以看到有統計資料。"
+    },
+    {
+      "start": 672.49,
+      "end": 674.53,
+      "en": "So we're getting statistics on the method calls.",
+      "zh": "有方法呼叫的統計。"
+    },
+    {
+      "start": 674.53,
+      "end": 678.37,
+      "en": "We called deposit one time and we call withdrawal one time.",
+      "zh": "Deposit 呼叫一次，Withdraw 呼叫一次。"
+    },
+    {
+      "start": 678.37,
+      "end": 680.17,
+      "en": "So we recorded all the information.",
+      "zh": "所以把資訊全部記錄了。"
+    },
+    {
+      "start": 680.17,
+      "end": 684.31,
+      "en": "And then we're getting also the two string from the original object as well.",
+      "zh": "另外也取得原物件的 ToString。"
+    },
+    {
+      "start": 684.31,
+      "end": 686.56,
+      "en": "So this is how you build a dynamic proxy.",
+      "zh": "這就是建立動態代理的方式。"
+    },
+    {
+      "start": 686.56,
+      "end": 696.13,
+      "en": "Obviously, you're paying the performance cost in terms of the dynamic construction of the object, but you're getting the flexibility and you certainly don't have to re-implement every single interface",
+      "zh": "顯然，動態建構物件需要付出效能成本，但得到彈性，而且確實不必重新實作每個介面"
+    },
+    {
+      "start": 696.13,
+      "end": 696.43,
+      "en": "member.",
+      "zh": "成員。"
+    },
+    {
+      "start": 696.43,
+      "end": 699.37,
+      "en": "You can just intercept them using try invoke member.",
+      "zh": "只要透過 TryInvokeMember 攔截。"
+    },
+    {
+      "start": 699.37,
+      "end": 708.4,
+      "en": "And the neat trick with the impromptu interface allows you to have your dynamic object acting as if it were implementing a particular interface, which is very handy.",
+      "zh": "再用 ImpromptuInterface 的巧妙技巧，讓動態物件表現得像實作了特定介面，非常方便。"
+    }
+  ]
+}

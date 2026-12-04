@@ -1,0 +1,925 @@
+{
+  "courseId": "1148688",
+  "lectureId": "8308620",
+  "title": "Acyclic Visitor",
+  "section": 25,
+  "language": "zh-Hant",
+  "sourceLanguage": "en",
+  "translator": "Codex",
+  "status": "complete",
+  "sourceHash": "3da476473a1f5a957ec6c74f3d455c8d87e167c06dc2d08345b206289379b311",
+  "cues": [
+    {
+      "start": 2.22,
+      "end": 6.71,
+      "en": "So you're probably familiar by now with the classic double dispatch visitor.",
+      "zh": "到現在，你應該已經熟悉典型的雙重分派訪問者。"
+    },
+    {
+      "start": 6.72,
+      "end": 10.26,
+      "en": "That's the visitor that we got from the Gang of Four Design Patterns book.",
+      "zh": "也就是出自四人幫《設計模式》一書的訪問者。"
+    },
+    {
+      "start": 10.29,
+      "end": 12.93,
+      "en": "Now, it's not a perfect implementation.",
+      "zh": "這個實作並不完美。"
+    },
+    {
+      "start": 12.93,
+      "end": 14.25,
+      "en": "There are downsides to it.",
+      "zh": "它有一些缺點。"
+    },
+    {
+      "start": 14.25,
+      "end": 23.31,
+      "en": "And one of the downsides is that ultimately this visitor is really difficult to modify if you have additional elements in the hierarchy, for example.",
+      "zh": "其中一個缺點是，例如階層中新增元素時，這個訪問者最終會很難修改。"
+    },
+    {
+      "start": 23.31,
+      "end": 27.57,
+      "en": "So you have your hierarchy, you have your base class and you have your inheritance.",
+      "zh": "你有自己的階層、基底類別和繼承關係。"
+    },
+    {
+      "start": 27.57,
+      "end": 30.09,
+      "en": "But the problem is code duplication.",
+      "zh": "問題在於程式碼重複。"
+    },
+    {
+      "start": 30.09,
+      "end": 39.03,
+      "en": "So you require a lot of repetitive code in the hierarchy classes to actually implement double dispatch, because essentially you need the accept method inside each of the elements.",
+      "zh": "要實作雙重分派，階層中的類別必須寫很多重複的程式，因為每個元素內都需要 Accept 方法。"
+    },
+    {
+      "start": 39.03,
+      "end": 46.17,
+      "en": "But in addition you also need the visit method corresponding to every single element in the hierarchy, like every single one.",
+      "zh": "除此之外，還要為階層中的每一個元素提供對應的 Visit 方法，一個都不能少。"
+    },
+    {
+      "start": 46.17,
+      "end": 55.02,
+      "en": "And this can be very constraining because essentially imagine the situation where the hierarchy is changing, where you're adding additional members or you're removing a member.",
+      "zh": "這會造成很大的限制。想像一下，階層正在變動，新增了一些成員，或是移除了某個成員。"
+    },
+    {
+      "start": 55.02,
+      "end": 56.19,
+      "en": "What's going to happen then?",
+      "zh": "這時會怎麼樣？"
+    },
+    {
+      "start": 56.19,
+      "end": 60.39,
+      "en": "Well, what's going to happen is that you're going to have to change lots of things.",
+      "zh": "你就必須修改許多地方。"
+    },
+    {
+      "start": 60.39,
+      "end": 61.5,
+      "en": "You're going to need to change.",
+      "zh": "你需要修改，"
+    },
+    {
+      "start": 61.59,
+      "end": 66.79,
+      "en": "Well, the visitor, obviously, but you will also need to re-implement every single visitor.",
+      "zh": "顯然包括訪問者，而且還要重新實作每一個訪問者。"
+    },
+    {
+      "start": 66.79,
+      "end": 77.02,
+      "en": "So you'll need to either add or remove the visit methods and you'll need to basically modify whoever it is that actually implements the expression visitor in this case.",
+      "zh": "所以必須新增或刪除 Visit 方法，基本上也得修改所有實作這裡 IExpressionVisitor 的元件。"
+    },
+    {
+      "start": 77.02,
+      "end": 79.3,
+      "en": "So this is a lot of work.",
+      "zh": "這要做很多工作。"
+    },
+    {
+      "start": 79.3,
+      "end": 80.41,
+      "en": "It's a lot of work.",
+      "zh": "工作量很大。"
+    },
+    {
+      "start": 80.41,
+      "end": 85.81,
+      "en": "And we can we can get away from this all by paying a performance cost.",
+      "zh": "我們可以付出效能代價，來避開這些問題。"
+    },
+    {
+      "start": 85.81,
+      "end": 88.72,
+      "en": "And that is what these acyclic visitor is all about.",
+      "zh": "這正是非循環訪問者的重點。"
+    },
+    {
+      "start": 88.72,
+      "end": 91.33,
+      "en": "So we're going to take a look at how that actually works.",
+      "zh": "接著來看看它實際如何運作。"
+    },
+    {
+      "start": 91.33,
+      "end": 96.88,
+      "en": "So the acyclic visitor is actually well, essentially it's using a bunch of tricks.",
+      "zh": "非循環訪問者基本上使用了一些技巧。"
+    },
+    {
+      "start": 96.88,
+      "end": 103.45,
+      "en": "It's using a marker interface and it's using also generic interfaces in order to allow you to effectively",
+      "zh": "它使用標記介面，也使用泛型介面，讓你能夠有效地"
+    },
+    {
+      "start": 103.45,
+      "end": 109.84,
+      "en": "specify what objects out of the whole array of objects out there that your visitor can actually visit.",
+      "zh": "指定，在所有可用物件之中，你的訪問者實際能訪問哪些物件。"
+    },
+    {
+      "start": 109.84,
+      "end": 111.75999999999999,
+      "en": "So let's start somewhere.",
+      "zh": "先找個地方開始。"
+    },
+    {
+      "start": 111.75999999999999,
+      "end": 113.97999999999999,
+      "en": "So we need to define an interface, first of all.",
+      "zh": "首先要定義一個介面。"
+    },
+    {
+      "start": 114.16,
+      "end": 116.65,
+      "en": "So we'll define an interface called I Visitor.",
+      "zh": "定義名叫 IVisitor 的介面。"
+    },
+    {
+      "start": 116.65,
+      "end": 123.24,
+      "en": "But this time around it's going to be a generic interface, which is going to take a type argument called T visitable.",
+      "zh": "不過這次是泛型介面，接受名叫 TVisitable 的型別引數。"
+    },
+    {
+      "start": 123.24,
+      "end": 128.4,
+      "en": "So essentially this interface is going to have a single method and this method is going to be called visit.",
+      "zh": "基本上這個介面只有一個方法，叫 Visit。"
+    },
+    {
+      "start": 128.7,
+      "end": 139.07999999999998,
+      "en": "So we have visit which takes a t visitable t visitable obj and then we have to implement this I visitor for whatever this that we're actually visiting.",
+      "zh": "Visit 接受 TVisitable obj，然後我們要針對實際訪問的型別，實作這個 IVisitor。"
+    },
+    {
+      "start": 139.07999999999998,
+      "end": 140.7,
+      "en": "We'll take a look at that in a moment.",
+      "zh": "稍後就會看到。"
+    },
+    {
+      "start": 140.73,
+      "end": 147.78,
+      "en": "Now, in addition, what we do is we add another interface called I Visitor, and this time around it's a non generic.",
+      "zh": "另外，我們再加入一個名叫 IVisitor 的介面，這次不是泛型。"
+    },
+    {
+      "start": 147.78,
+      "end": 151.11,
+      "en": "It's just an ordinary interface without any generic arguments.",
+      "zh": "只是一般介面，沒有任何泛型引數。"
+    },
+    {
+      "start": 151.11,
+      "end": 154.8,
+      "en": "And you are allowed to have both a generic and a non generic version.",
+      "zh": "泛型和非泛型版本是可以同時存在的。"
+    },
+    {
+      "start": 154.8,
+      "end": 165.36,
+      "en": "Now the reason why we're doing this is we're using this interface as a marker interface or what Robert C Martin would call a degenerate class or a degenerate interface.",
+      "zh": "之所以這麼做，是要把這個介面當成標記介面，也就是 Robert C. Martin 所稱的退化類別或退化介面。"
+    },
+    {
+      "start": 165.36,
+      "end": 172.2,
+      "en": "But essentially this degenerate interface is going to be used simply for indicating that some type is a visitor.",
+      "zh": "基本上，這個退化介面只用來表示某個型別是訪問者。"
+    },
+    {
+      "start": 172.2,
+      "end": 178.07999999999998,
+      "en": "So essentially you'll implement this interface without really having to implement any methods because it doesn't have any.",
+      "zh": "所以你會實作這個介面，卻不需要實作任何方法，因為它根本沒有方法。"
+    },
+    {
+      "start": 178.11,
+      "end": 178.47,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 178.47,
+      "end": 187.36,
+      "en": "So now let's talk about the actual types and how these types would typically accept the visitor in the first place.",
+      "zh": "現在來談真正的型別，以及這些型別通常如何接受訪問者。"
+    },
+    {
+      "start": 187.36,
+      "end": 190.63,
+      "en": "How would you accept the visitor in the case of a particular type?",
+      "zh": "對於某個特定型別，會如何接受訪問者？"
+    },
+    {
+      "start": 190.63,
+      "end": 195.52,
+      "en": "So let's suppose that we have some sort of base class or indeed base interface.",
+      "zh": "假設我們有某種基底類別，或者基底介面。"
+    },
+    {
+      "start": 195.52,
+      "end": 198.07,
+      "en": "I'll just make an abstract class called expression.",
+      "zh": "我就建立名叫 Expression 的抽象類別。"
+    },
+    {
+      "start": 198.07,
+      "end": 204.07,
+      "en": "So this is going to represent a numeric expression and essentially we're going to have two types of expressions.",
+      "zh": "它代表數值運算式，基本上我們會有兩種運算式。"
+    },
+    {
+      "start": 204.07,
+      "end": 206.05,
+      "en": "You can have a number like three, for example.",
+      "zh": "可以是一個數字，例如三。"
+    },
+    {
+      "start": 206.05,
+      "end": 207.73,
+      "en": "That's going to be a double expression.",
+      "zh": "這會是 DoubleExpression。"
+    },
+    {
+      "start": 208.57,
+      "end": 218.35,
+      "en": "And we're also going to have addition of two elements like one plus 2 or 1 plus, say one plus two plus",
+      "zh": "也會有兩個元素相加，例如一加二，或是一加，例如一加二加"
+    },
+    {
+      "start": 218.35,
+      "end": 218.65,
+      "en": "three.",
+      "zh": "三。"
+    },
+    {
+      "start": 218.65,
+      "end": 229.99,
+      "en": "And those are going to be addition expressions and they're all going to have this base class expression now in the classic visitor implementation, in a double dispatch, what you would be expected to do",
+      "zh": "這些就是 AdditionExpression，全都使用 Expression 作為基底類別。在典型的雙重分派訪問者實作中，你通常需要"
+    },
+    {
+      "start": 229.99,
+      "end": 232.21,
+      "en": "is to add an accept method.",
+      "zh": "加入 Accept 方法。"
+    },
+    {
+      "start": 232.21,
+      "end": 235.72,
+      "en": "And indeed, in this particular case, you can also add an accept method.",
+      "zh": "在這個例子裡，確實也可以加入 Accept 方法。"
+    },
+    {
+      "start": 235.72,
+      "end": 244.93,
+      "en": "But the difference is that you don't really have to you don't really have to give any indication as to what kind of visitor you're actually getting.",
+      "zh": "但差別是，你其實不必具體指出取得的是哪一種訪問者。"
+    },
+    {
+      "start": 244.93,
+      "end": 253.93,
+      "en": "So instead of specifying that you are taking a particular expression visitor, what you do is you just take an eye visitor and you don't really care what kind of eye visitor it is.",
+      "zh": "不用指定接受某個特定的運算式訪問者，只要接受 IVisitor，也不用在意它是哪一種 IVisitor。"
+    },
+    {
+      "start": 253.93,
+      "end": 263.59,
+      "en": "So in the base class, even though this is an abstract class, I can have a public virtual void method called accept which takes an eye visitor.",
+      "zh": "因此在基底類別裡，雖然這是抽象類別，我仍然可以有 public virtual void Accept，接受 IVisitor。"
+    },
+    {
+      "start": 264.4,
+      "end": 271.33,
+      "en": "And as you can see, we're making things very general because I visitor is a marker interface that can be attached to any visitor you can think of.",
+      "zh": "可以看到，我們把它做得非常通用，因為 IVisitor 是標記介面，可以附加到任何你想得到的訪問者上。"
+    },
+    {
+      "start": 271.36,
+      "end": 272.67,
+      "en": "So it doesn't really matter.",
+      "zh": "所以種類並不重要。"
+    },
+    {
+      "start": 272.68,
+      "end": 273.01,
+      "en": "Now.",
+      "zh": "現在，"
+    },
+    {
+      "start": 273.01,
+      "end": 279.64,
+      "en": "What's going to happen here is we need to determine whether this eye visitor is actually capable of visiting an expression.",
+      "zh": "這裡需要判斷，這個 IVisitor 是否真的能訪問 Expression。"
+    },
+    {
+      "start": 279.64,
+      "end": 281.74,
+      "en": "And the question is, well, how can we test that?",
+      "zh": "問題是，要怎麼測試？"
+    },
+    {
+      "start": 281.74,
+      "end": 283.45,
+      "en": "Well, we'll do an if here.",
+      "zh": "我們用一個 if。"
+    },
+    {
+      "start": 283.45,
+      "end": 291.67,
+      "en": "So we'll say if visitor is eye visitor of expression and this is going to be a typed visitor, then",
+      "zh": "寫 if (visitor is IVisitor<Expression> typed)，取得具體型別的訪問者，然後"
+    },
+    {
+      "start": 291.67,
+      "end": 296.17,
+      "en": "we say type dot visit providing this as the argument.",
+      "zh": "呼叫 typed.Visit，傳入 this 作為引數。"
+    },
+    {
+      "start": 296.2,
+      "end": 296.62,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 296.62,
+      "end": 301.78,
+      "en": "So obviously in our example, the base class expression isn't really visitable by.",
+      "zh": "顯然，在我們的範例中，基底類別 Expression 本身其實"
+    },
+    {
+      "start": 301.79,
+      "end": 305.5,
+      "en": "By itself, it doesn't really make much sense to visit something which is abstract.",
+      "zh": "不太適合被訪問，訪問抽象的東西並沒有太大意義。"
+    },
+    {
+      "start": 305.51,
+      "end": 310.6,
+      "en": "We might want to visit the derived types, but it's also interesting that you can do this.",
+      "zh": "我們可能想訪問衍生型別，但能這麼做也很有意思。"
+    },
+    {
+      "start": 310.61,
+      "end": 316.61,
+      "en": "You can have an accept method for the base class that you can subsequently specify a visitor for.",
+      "zh": "你可以替基底類別提供 Accept 方法，之後再為它指定訪問者。"
+    },
+    {
+      "start": 316.61,
+      "end": 321.17,
+      "en": "But much more interesting are the visitors for the double expression and the addition expression.",
+      "zh": "不過更有趣的是 DoubleExpression 和 AdditionExpression 的訪問者。"
+    },
+    {
+      "start": 321.17,
+      "end": 322.91,
+      "en": "So that's what we're going to take a look at.",
+      "zh": "所以接下來看這些。"
+    },
+    {
+      "start": 322.91,
+      "end": 326.21,
+      "en": "So first of all, we'll have a class called Double Expression.",
+      "zh": "首先，建立名叫 DoubleExpression 的類別。"
+    },
+    {
+      "start": 327.86,
+      "end": 331.46,
+      "en": "So a double expression is going to inherit from expression.",
+      "zh": "DoubleExpression 繼承 Expression。"
+    },
+    {
+      "start": 331.46,
+      "end": 338.54,
+      "en": "And here we'll have a double value, public double value, and I'll have a constructor which initializes this value.",
+      "zh": "這裡有 double 值，也就是 public double Value，並加上一個初始化它的建構函式。"
+    },
+    {
+      "start": 338.54,
+      "end": 344.39,
+      "en": "And then, of course, what I can do is I can take the accept method here and I can override it.",
+      "zh": "接著，當然可以覆寫這裡的 Accept 方法。"
+    },
+    {
+      "start": 344.57,
+      "end": 356.48,
+      "en": "So essentially what I can do is if I type accept like so I can perform the override, except that instead of just calling the base, what I'm going to do is similar to what we're doing here.",
+      "zh": "基本上，輸入 Accept 就能產生覆寫，不過不只是呼叫基底版本，而是做類似這裡的處理。"
+    },
+    {
+      "start": 356.48,
+      "end": 357.77,
+      "en": "I'm going to copy this.",
+      "zh": "我把這段複製過來。"
+    },
+    {
+      "start": 357.77,
+      "end": 363.89,
+      "en": "But of course the kind of visitor that we're interested in is an I visitor of a double expression.",
+      "zh": "不過，我們要的訪問者型別是 IVisitor<DoubleExpression>。"
+    },
+    {
+      "start": 363.89,
+      "end": 368.81,
+      "en": "So if a visitor can take a double expression, then yeah, that's that's okay.",
+      "zh": "如果訪問者能接受 DoubleExpression，這樣就沒問題。"
+    },
+    {
+      "start": 368.81,
+      "end": 370.85,
+      "en": "But if it doesn't, then it's a no op.",
+      "zh": "如果不能，就不做任何事。"
+    },
+    {
+      "start": 370.85,
+      "end": 373.73,
+      "en": "It's basically no operation happening here.",
+      "zh": "也就是這裡不進行任何操作。"
+    },
+    {
+      "start": 373.73,
+      "end": 376.28,
+      "en": "So let's set a class for addition expression.",
+      "zh": "再建立 AdditionExpression 類別。"
+    },
+    {
+      "start": 377.66,
+      "end": 381.53,
+      "en": "So in addition to expression also inherits from expression.",
+      "zh": "AdditionExpression 同樣繼承 Expression。"
+    },
+    {
+      "start": 381.53,
+      "end": 386.58,
+      "en": "And here we have the left and right hand sides of an addition, and those can be expressions themselves.",
+      "zh": "這裡有加法的左右兩側，它們本身也可以是運算式。"
+    },
+    {
+      "start": 386.58,
+      "end": 390.03,
+      "en": "So public expression left and right.",
+      "zh": "所以是 public Expression Left 和 Right。"
+    },
+    {
+      "start": 390.27,
+      "end": 393.06,
+      "en": "And we make a constructor for both of them.",
+      "zh": "為兩者建立建構函式。"
+    },
+    {
+      "start": 393.06,
+      "end": 402.57,
+      "en": "And then of course, once again and I can just do some cut and paste programming here, we can copy this implementation and put it in the right place, hopefully.",
+      "zh": "接著同樣可以用複製貼上的方式，把這個實作複製到正確位置，希望如此。"
+    },
+    {
+      "start": 402.57,
+      "end": 408.45,
+      "en": "So here you would obviously instead of accepting a double expression, you would take an addition expression.",
+      "zh": "這裡顯然不再接受 DoubleExpression，而是接受 AdditionExpression。"
+    },
+    {
+      "start": 408.45,
+      "end": 411.81,
+      "en": "But apart from that, the implementation is once again the same.",
+      "zh": "除此之外，實作又是相同的。"
+    },
+    {
+      "start": 411.81,
+      "end": 416.37,
+      "en": "Now you might say, Well, hold on, we wanted to get rid of some of the duplication.",
+      "zh": "你可能會說，等一下，我們不是想消除一些重複嗎？"
+    },
+    {
+      "start": 416.37,
+      "end": 418.26,
+      "en": "So why you duplicating things here?",
+      "zh": "為什麼又在這裡重複？"
+    },
+    {
+      "start": 418.26,
+      "end": 430.23,
+      "en": "Well, I am duplicating things, but remember, we're doing this in an acyclic way, so there is no cyclic dependency between the visitor interface and the actual implementations.",
+      "zh": "我的確重複了，但記住，這是非循環的做法，因此訪問者介面與真正的實作之間沒有循環相依。"
+    },
+    {
+      "start": 430.23,
+      "end": 435.09,
+      "en": "So even though those things are, well, they're still introducing a certain amount of duplication.",
+      "zh": "所以，雖然它們仍然帶來一定程度的重複，"
+    },
+    {
+      "start": 435.09,
+      "end": 444.51,
+      "en": "It's not the same kind of duplication in the sense that you can, for example, get rid of a visitor for a double expression completely and things will still work just fine.",
+      "zh": "但這不是同一種重複。例如，你可以完全移除 DoubleExpression 的訪問者，而程式仍然正常運作。"
+    },
+    {
+      "start": 444.51,
+      "end": 448.01,
+      "en": "And we're certainly going to take a look at exactly that in just a moment.",
+      "zh": "稍後就會實際看這個情況。"
+    },
+    {
+      "start": 448.01,
+      "end": 448.49,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 448.49,
+      "end": 455.3,
+      "en": "So now we need to make a visitor and I want to make a visitor, which actually prints both the double expressions and the addition expressions.",
+      "zh": "現在要建立訪問者，我想建立一個真正能列印 DoubleExpression 和 AdditionExpression 的訪問者。"
+    },
+    {
+      "start": 455.3,
+      "end": 458.27,
+      "en": "So let's have a class called expression printer.",
+      "zh": "因此建立名叫 ExpressionPrinter 的類別。"
+    },
+    {
+      "start": 458.9,
+      "end": 465.44,
+      "en": "Now, expression printer is first of all, going to implement the mocker interface, which is I visitor, but that's not so interesting.",
+      "zh": "首先，ExpressionPrinter 會實作標記介面 IVisitor，但這沒什麼特別。"
+    },
+    {
+      "start": 465.44,
+      "end": 469.79,
+      "en": "What's interesting is that it can now specify what kind of types it can actually visit.",
+      "zh": "有意思的是，它現在能指定實際可以訪問哪些型別。"
+    },
+    {
+      "start": 469.79,
+      "end": 476.51,
+      "en": "So here I can say that I can visit, for example, an expression and I can duplicate this a couple of times.",
+      "zh": "這裡可以說，我能訪問例如 Expression，然後複製幾次。"
+    },
+    {
+      "start": 476.75,
+      "end": 483.68,
+      "en": "Not too many though, and also indicate that I can visit a double expression or indeed an addition expression.",
+      "zh": "不過別複製太多，另外也標示能訪問 DoubleExpression，以及 AdditionExpression。"
+    },
+    {
+      "start": 484.37,
+      "end": 485.42,
+      "en": "There we go.",
+      "zh": "好了。"
+    },
+    {
+      "start": 485.42,
+      "end": 490.34,
+      "en": "Okay, so now I need to implement the accept method for each one of these.",
+      "zh": "現在必須為每個型別實作 Accept 方法。"
+    },
+    {
+      "start": 490.34,
+      "end": 492.47,
+      "en": "Actually, I think it's visit.",
+      "zh": "其實我想應該是 Visit。"
+    },
+    {
+      "start": 492.59,
+      "end": 493.73,
+      "en": "Is it visit?",
+      "zh": "是 Visit 嗎？"
+    },
+    {
+      "start": 493.73,
+      "end": 494.69,
+      "en": "Let's take a look.",
+      "zh": "看一下。"
+    },
+    {
+      "start": 494.72,
+      "end": 496.22,
+      "en": "Yes, of course I'm right.",
+      "zh": "沒錯，我說得對。"
+    },
+    {
+      "start": 496.22,
+      "end": 496.73,
+      "en": "It's visit.",
+      "zh": "是 Visit。"
+    },
+    {
+      "start": 496.73,
+      "end": 506.63,
+      "en": "So as you implement all of these visit methods, what you can do is you can make decisions as to what's actually going to happen as you process these types of expressions.",
+      "zh": "實作這些 Visit 方法時，就能決定處理這些運算式型別時，實際要發生什麼事。"
+    },
+    {
+      "start": 506.63,
+      "end": 513.57,
+      "en": "Now, for the route type, I don't think we're ever likely to come here because essentially what we",
+      "zh": "對根型別而言，我想我們不太可能走到這裡，因為基本上"
+    },
+    {
+      "start": 513.57,
+      "end": 521.37,
+      "en": "want is we want the concrete implementations to be processed, like for example, for the double expression, for example.",
+      "zh": "我們希望處理具體實作，例如 DoubleExpression。"
+    },
+    {
+      "start": 521.37,
+      "end": 531.9,
+      "en": "So I'm going to leave this empty, but this is a good location for you to perform some error handling, for example, or you can have a non abstract base type in which case everything is okay.",
+      "zh": "所以我把這裡留空，不過這也很適合加入錯誤處理；或者你的基底型別不是抽象的，那也沒問題。"
+    },
+    {
+      "start": 531.9,
+      "end": 535.44,
+      "en": "But we're interested in printing double expressions and addition expressions.",
+      "zh": "但我們關心的是列印 DoubleExpression 和 AdditionExpression。"
+    },
+    {
+      "start": 535.44,
+      "end": 538.74,
+      "en": "So for the double expression, the printing is actually very easy.",
+      "zh": "DoubleExpression 的列印其實很簡單。"
+    },
+    {
+      "start": 538.74,
+      "end": 547.02,
+      "en": "Let's make a stringbuilder here so I'll have a private Stringbuilder SB equals new Stringbuilder like so.",
+      "zh": "先在這裡建立 StringBuilder，private StringBuilder sb 等於 new StringBuilder，像這樣。"
+    },
+    {
+      "start": 547.02,
+      "end": 554.75,
+      "en": "And here what I'm going to do for the double expression is I'm going to say SB dot append and I'll append obj dot value.",
+      "zh": "對 DoubleExpression，我要呼叫 sb.Append，加入 obj.Value。"
+    },
+    {
+      "start": 554.76,
+      "end": 557.34,
+      "en": "So that's the value that I'm going to append.",
+      "zh": "這就是要附加的值。"
+    },
+    {
+      "start": 557.34,
+      "end": 562.2,
+      "en": "And for the addition expression, what we want to do is we want to put round brackets around the expression.",
+      "zh": "對 AdditionExpression，則要在運算式周圍加上圓括號。"
+    },
+    {
+      "start": 562.2,
+      "end": 568.5,
+      "en": "So I'll say SB dot append and I'll put an opening round bracket and I also have a closing round bracket.",
+      "zh": "所以呼叫 sb.Append，先加入左圓括號，另外還有右圓括號。"
+    },
+    {
+      "start": 568.5,
+      "end": 569.91,
+      "en": "I'll have the plus in the middle.",
+      "zh": "中間放加號。"
+    },
+    {
+      "start": 569.91,
+      "end": 576.06,
+      "en": "And then of course we have to visit the left and right hand sides of this addition expression and this is very easy to do.",
+      "zh": "接著當然要訪問這個加法運算式的左右兩側，這很容易。"
+    },
+    {
+      "start": 576.06,
+      "end": 580.14,
+      "en": "So we can say obj dot left dot, accept this.",
+      "zh": "可以寫 obj.Left.Accept(this)。"
+    },
+    {
+      "start": 580.14,
+      "end": 583.11,
+      "en": "Now notice it looks very much like a double dispatch visitor.",
+      "zh": "注意，這看起來非常像雙重分派訪問者。"
+    },
+    {
+      "start": 583.14,
+      "end": 589.83,
+      "en": "The only difference is that when you call accept what's going to happen is somebody will actually verify",
+      "zh": "唯一差別是，呼叫 Accept 時，會實際有人驗證"
+    },
+    {
+      "start": 589.83,
+      "end": 600.51,
+      "en": "that the kind of visitor you're passing in is capable of processing expressions, is capable of processing double expressions, is capable of processing addition expressions depending on what you what the actual",
+      "zh": "你傳入的訪問者，是否能處理 Expression、DoubleExpression 或 AdditionExpression，這取決於真正的"
+    },
+    {
+      "start": 600.51,
+      "end": 601.53,
+      "en": "argument is.",
+      "zh": "引數是哪一種。"
+    },
+    {
+      "start": 602.04,
+      "end": 602.34,
+      "en": "Okay.",
+      "zh": "好。"
+    },
+    {
+      "start": 602.34,
+      "end": 610.92,
+      "en": "So here in a similar fashion we would say obj dot, right dot accept this and that's how you implement the actual printer.",
+      "zh": "同樣地，這裡寫 obj.Right.Accept(this)，這就是列印器的實作。"
+    },
+    {
+      "start": 610.92,
+      "end": 618.33,
+      "en": "So now all I have to do is expose to string public override, string to string.",
+      "zh": "現在只要公開 ToString，也就是 public override string ToString。"
+    },
+    {
+      "start": 618.33,
+      "end": 621.75,
+      "en": "And here I'm just going to return Stringbuilder dot two string.",
+      "zh": "這裡直接回傳 StringBuilder.ToString()。"
+    },
+    {
+      "start": 622.17,
+      "end": 623.97,
+      "en": "That's how we're going to roll here.",
+      "zh": "我們就這樣做。"
+    },
+    {
+      "start": 623.97,
+      "end": 626.34,
+      "en": "And then I can actually write the demo where we.",
+      "zh": "接著就可以寫示範程式，"
+    },
+    {
+      "start": 626.38,
+      "end": 629.98,
+      "en": "Construct an expression and we actually use it.",
+      "zh": "建立並實際使用運算式。"
+    },
+    {
+      "start": 629.98,
+      "end": 632.32,
+      "en": "So let's stick a static void main in here.",
+      "zh": "在這裡放一個 static void Main。"
+    },
+    {
+      "start": 632.32,
+      "end": 634.96,
+      "en": "And now let me show you the expression itself.",
+      "zh": "現在展示運算式本身。"
+    },
+    {
+      "start": 634.96,
+      "end": 638.32,
+      "en": "I'm going to do one plus two plus three, very simple kind of stuff.",
+      "zh": "我會用一加二加三，非常簡單。"
+    },
+    {
+      "start": 638.32,
+      "end": 640,
+      "en": "So here is my addition expression.",
+      "zh": "這就是我的加法運算式。"
+    },
+    {
+      "start": 640,
+      "end": 646.36,
+      "en": "What I do now is I make an expression printer, just like with a double dispatch, I make a new expression printer.",
+      "zh": "現在建立 ExpressionPrinter，和雙重分派一樣，建立新的 ExpressionPrinter。"
+    },
+    {
+      "start": 646.96,
+      "end": 653.2,
+      "en": "And then of course I can say EP dot visit E, So I visit the expression and I can print it out.",
+      "zh": "接著可以呼叫 ep.Visit(e)，訪問運算式，再把它列印出來。"
+    },
+    {
+      "start": 653.2,
+      "end": 657.76,
+      "en": "So console dot write line EP to string.",
+      "zh": "所以用 Console.WriteLine 輸出 ep.ToString()。"
+    },
+    {
+      "start": 657.79,
+      "end": 658.6,
+      "en": "There we go.",
+      "zh": "好了。"
+    },
+    {
+      "start": 658.6,
+      "end": 661.51,
+      "en": "So this is how you implement an acyclic visitor.",
+      "zh": "這就是非循環訪問者的實作方式。"
+    },
+    {
+      "start": 661.51,
+      "end": 663.64,
+      "en": "Let's actually run this and see what we get.",
+      "zh": "實際執行，看看會得到什麼。"
+    },
+    {
+      "start": 663.91,
+      "end": 664.33,
+      "en": "All right.",
+      "zh": "好。"
+    },
+    {
+      "start": 664.33,
+      "end": 666.58,
+      "en": "So as you can see, we're printing the right thing.",
+      "zh": "可以看到，我們列印了正確內容。"
+    },
+    {
+      "start": 666.58,
+      "end": 673.63,
+      "en": "Now, I wanted to show you the flexibility in the acyclic visitor as opposed to the ordinary cyclic visitor.",
+      "zh": "現在我想展示，相較於一般的循環訪問者，非循環訪問者有什麼彈性。"
+    },
+    {
+      "start": 673.63,
+      "end": 679.48,
+      "en": "So, for example, let's suppose that you decide to neglect support for visiting double expressions.",
+      "zh": "例如，假設你決定不支援訪問 DoubleExpression。"
+    },
+    {
+      "start": 679.48,
+      "end": 681.37,
+      "en": "I can simply comment out this whole thing.",
+      "zh": "我可以直接把這整段註解掉。"
+    },
+    {
+      "start": 681.37,
+      "end": 687.68,
+      "en": "I can delete this method and surprise, surprise, things are still going to compile and the whole thing is still going to work.",
+      "zh": "刪掉這個方法，結果令人驚訝，程式仍然能編譯，整體也仍然可以運作。"
+    },
+    {
+      "start": 687.68,
+      "end": 689.54,
+      "en": "So let's compile it and let's see what we get.",
+      "zh": "來編譯看看結果。"
+    },
+    {
+      "start": 689.54,
+      "end": 692.09,
+      "en": "Now, as you can see, everything continues to work.",
+      "zh": "可以看到，一切持續運作。"
+    },
+    {
+      "start": 692.09,
+      "end": 697.88,
+      "en": "Now, obviously, instead of the double values, we don't print anything, but we still have the round brackets and the pluses.",
+      "zh": "當然，double 值的部分不會列印任何東西，但仍然保有圓括號和加號。"
+    },
+    {
+      "start": 697.88,
+      "end": 703.76,
+      "en": "So this is a good illustration of some of the additional flexibility that is afforded by the acyclic visitor.",
+      "zh": "這清楚示範了非循環訪問者所提供的一些額外彈性。"
+    },
+    {
+      "start": 703.76,
+      "end": 712.88,
+      "en": "But what you have to realize is there is a certain performance cost here because you're essentially checking the type of the visitor before you actually dispatch on the visitor.",
+      "zh": "但你必須了解，這裡有一定的效能代價，因為實際分派給訪問者前，基本上得先檢查訪問者的型別。"
+    },
+    {
+      "start": 712.88,
+      "end": 719.69,
+      "en": "So this is an alternative implementation of the visitor, which can be relevant in some development scenarios.",
+      "zh": "所以這是訪問者的另一種實作，在某些開發情境下可能適用。"
+    }
+  ]
+}
