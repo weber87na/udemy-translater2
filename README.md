@@ -69,7 +69,8 @@ Udemy 課程的繁體中文字幕，搭配 Chrome 中英雙語字幕外掛。
 | [Prep for the LPIC-1 Exam 101-500: Linux System Administrator](https://www.udemy.com/course/prep-for-the-lpic-1-exam-101-500-linux-system-administrator/) | 102 | 8,130 | [字幕資料夾](subtitles/prep-for-the-lpic-1-exam-101-500-linux-system-administrator/) |
 | [Linux for Network Engineers: Practical Linux with GNS3](https://www.udemy.com/course/linux-for-network-engineers-practical-linux-with-gns3/) | 119 | 8,870 | [字幕資料夾](subtitles/linux-for-network-engineers-practical-linux-with-gns3/) |
 | [Developing a C Compiler From Scratch - Module 1](https://www.udemy.com/course/creating-a-c-compiler-from-scratch-module-1/) | 102 | 10,496 | [字幕資料夾](subtitles/creating-a-c-compiler-from-scratch-module-1/) |
-| 合計 | **6587** | **606,343** | |
+| [AI Code Review & Legacy Modernization with GitHub Copilot](https://www.udemy.com/course/ai-assisted-legacy-code-review-and-modernization/) | 63 | 2,201 | [字幕資料夾](subtitles/ai-assisted-legacy-code-review-and-modernization/) |
+| 合計 | **6650** | **608,544** | |
 
 譯文由 Codex 直接依英文字幕製作，不使用 Google、iAI 或其他翻譯 API。程式識別字與影片敘述的版本、日期保留原文語意。
 
