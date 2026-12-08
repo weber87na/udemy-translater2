@@ -1,23 +1,15 @@
 /* Shared subtitle timing logic, also exercised by the Node test runner. */
 (() => {
   'use strict';
-  const courses = globalThis.UdemyZhCourses || [];
-  function lectureId(url) {
+  function route(url) {
     try {
       const u = new URL(url);
-      return u.origin === 'https://www.udemy.com' &&
-        new RegExp(`^/course/(?:${courses.join('|')})/learn/lecture/([1-9]\\d*)/?$`).exec(u.pathname)?.[1] || null;
+      if (u.origin !== 'https://www.udemy.com' || u.username || u.password) return null;
+      const match = /^\/course\/([a-z0-9]+(?:[-_][a-z0-9]+)*)\/learn\/lecture\/([1-9]\d*)\/?$/.exec(u.pathname);
+      return match ? {courseSlug: match[1], lectureId: match[2]} : null;
     } catch { return null; }
   }
-  function dataPath(index, id, url) {
-    if (lectureId(url) !== id) return null;
-    const entry = index?.lectures?.find(item => item.lectureId === id);
-    const course = index?.courses?.find(item => item.courseId === entry?.courseId);
-    if (entry?.status !== 'complete' || !course || !courses.includes(course.slug) ||
-        !/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/.test(course.slug) ||
-        new URL(url).pathname.split('/')[2] !== course.slug) return null;
-    return index.layout === 'by-course-slug' ? `data/${course.slug}/${id}.json` : `data/${id}.json`;
-  }
+  function lectureId(url) { return route(url)?.lectureId || null; }
   function validate(data, id, courseId) {
     if (data?.lectureId !== id || (courseId && data.courseId !== courseId) || data.language !== 'zh-Hant' || !Array.isArray(data.cues) || !data.cues.length) {
       throw new Error('字幕檔與本堂課不相符。');
@@ -57,5 +49,5 @@
       lift: Math.min(200, Math.max(40, Number(value.lift) || 80)),
     };
   }
-  globalThis.UdemyZhCore = Object.freeze({lectureId, dataPath, validate, cueAt, settings});
+  globalThis.UdemyZhCore = Object.freeze({route, lectureId, validate, cueAt, settings});
 })();

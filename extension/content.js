@@ -44,51 +44,52 @@
     <div id="subs" hidden><div id="zh" lang="zh-Hant"></div><div id="en" lang="en"></div></div>`;
   const ui = Object.fromEntries(['tools','toggle','panel','status','name','enabled','bilingual','fontSize','sizeValue','offset','lift','subs','zh','en'].map(id => [id, root.getElementById(id)]));
   let prefs = core.settings(), currentId = null, currentRoute = null, data = null, video = null, generation = 0;
-  let lastText = '', knownVideo = null, index = null, indexError = '';
+  let lastText = '', knownVideo = null, courseInstalled = false;
   const nativeStyle = document.createElement('style');
   nativeStyle.textContent = `html[data-agent-zh-active] [data-purpose="captions-cue-text"],html[data-agent-zh-active] [data-purpose="captions-display"],html[data-agent-zh-active] [class*="captions-display--captions-container"] { opacity:0!important; } video[data-agent-zh-active]::cue { color:transparent!important;background:transparent!important;text-shadow:none!important; }`;
   document.head.append(nativeStyle);
   document.body.append(host);
 
-  async function jsonResource(path) {
-    const res = await fetch(chrome.runtime.getURL(path));
-    if (!res.ok) throw new Error('找不到字幕檔。');
-    return res.json();
-  }
   function clearNative() {
     document.documentElement.removeAttribute('data-agent-zh-active');
     knownVideo?.removeAttribute('data-agent-zh-active');
     knownVideo = null;
   }
   function resetDisplay() { ui.subs.hidden = true; ui.zh.textContent = ''; ui.en.textContent = ''; lastText = ''; clearNative(); }
-  async function load(id) {
+  async function load(route) {
     const token = ++generation;
     currentRoute = new URL(location.href).pathname;
-    currentId = id; data = null; resetDisplay();
+    currentId = route?.lectureId || null;
+    data = null; courseInstalled = false; resetDisplay();
     ui.name.textContent = '';
-    if (!id) return;
-    ui.status.textContent = '正在讀取這堂課的字幕…';
+    ui.tools.hidden = true;
+    if (!route) return;
+    ui.status.textContent = '正在讀取本機字幕…';
     try {
-      const entry = index?.lectures?.find(item => item.lectureId === id);
-      if (entry?.status === 'article') {
-        ui.name.textContent = entry.title;
+      const result = await chrome.runtime.sendMessage({type: 'SUBS_GET_LECTURE', ...route});
+      if (token !== generation) return;
+      if (result?.error) throw new Error(result.error);
+      courseInstalled = result?.courseInstalled === true;
+      if (result?.status === 'article') {
+        ui.name.textContent = result.title || '';
         ui.status.textContent = '這個單元是文章，沒有影片時間軸。';
         return;
       }
-      if (!entry || entry.status !== 'complete') {
-        ui.status.textContent = indexError || '這堂課尚未附上繁中譯文；保留 Udemy 原字幕。';
-        ui.name.textContent = entry?.title || '';
+      if (result?.status !== 'complete') {
+        ui.status.textContent = result?.reason === 'disabled'
+          ? '此課的本機字幕已停用；保留 Udemy 原字幕。請從外掛圖示開啟字幕管理。'
+          : '這堂課尚未安裝字幕；保留 Udemy 原字幕。請從外掛圖示開啟字幕管理。';
         return;
       }
-      const resource = core.dataPath(index, id, location.href);
-      if (!resource) throw new Error('字幕課程與目前頁面不相符。');
-      const next = core.validate(await jsonResource(resource), id, entry.courseId);
-      if (token !== generation) return;
-      data = next;
-      ui.name.textContent = next.title;
-      ui.status.textContent = `已載入 ${next.cues.length} 段固定字幕。\n播放、暫停、快轉及變速均依影片時間同步。`;
+      if (!courseInstalled) throw new Error('字幕課程未安裝。');
+      data = core.validate(result.data, route.lectureId);
+      ui.name.textContent = data.title;
+      ui.status.textContent = `已載入 ${data.cues.length} 段本機字幕。\n播放、暫停、快轉及變速均依影片時間同步。`;
     } catch {
-      if (token === generation) { data = null; ui.status.textContent = '字幕檔讀取失敗。請重新載入外掛及課程頁面。'; }
+      if (token === generation) {
+        data = null; courseInstalled = false;
+        ui.status.textContent = '本機字幕讀取失敗；保留 Udemy 原字幕。請重新整理頁面。';
+      }
     }
   }
   function applyPrefs() {
@@ -116,7 +117,7 @@
     if (host.parentElement !== parent) parent.append(host);
     const rect = video?.getBoundingClientRect();
     const visible = rect && rect.width > 20 && rect.height > 20 && rect.bottom > 0 && rect.top < innerHeight;
-    ui.tools.hidden = !currentId;
+    ui.tools.hidden = !currentId || !courseInstalled;
     ui.tools.style.top = `${Math.max(12, Math.min((rect?.top || 0) + 12, innerHeight - 80))}px`;
     ui.tools.style.right = `${Math.max(12, innerWidth - (rect?.right || innerWidth) + 12)}px`;
     if (visible) {
@@ -129,8 +130,8 @@
     return visible;
   }
   function tick() {
-    const id = core.lectureId(location.href);
-    if (id !== currentId || new URL(location.href).pathname !== currentRoute) void load(id);
+    const route = core.route(location.href);
+    if ((route?.lectureId || null) !== currentId || new URL(location.href).pathname !== currentRoute) void load(route);
     const videos = [...document.querySelectorAll('video')];
     const nextVideo = videos.find(v => v.getBoundingClientRect().width > 20) || null;
     if (nextVideo !== video) { resetDisplay(); video = nextVideo; }
@@ -160,8 +161,12 @@
   async function start() {
     try { prefs = core.settings((await chrome.storage.local.get('appearance')).appearance); } catch { /* Defaults work without storage. */ }
     applyPrefs();
-    try { index = await jsonResource('data/index.json'); } catch { indexError = '找不到字幕目錄，請確認外掛 data 資料夾完整。'; }
-    await load(core.lectureId(location.href));
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== 'local') return;
+      if (changes.appearance) { prefs = core.settings(changes.appearance.newValue); applyPrefs(); }
+      if (changes.libraryRevision) void load(core.route(location.href)).then(tick);
+    });
+    await load(core.route(location.href));
     tick();
     setInterval(tick, 100);
   }
